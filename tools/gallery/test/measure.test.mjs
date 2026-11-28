@@ -17,6 +17,7 @@ before(async () => {
     const [, site, rest] = req.url.split("?")[0].split("/");
     const file = rest || "index.html";
     const p = new URL(`${site}/${file}`, SITES);
+    if (site === "ownapp") { res.writeHead(302, { location: "/ownlogin/" }); res.end(); return; }
     if (site === "redirect") { res.writeHead(302, { location: `http://localhost:${server.address().port}/login/` }); res.end(); return; }
     if (site === "hang" && file === "never.png") return; // never answers
     if (!existsSync(p)) { res.writeHead(404); res.end("not found"); return; }
@@ -111,4 +112,18 @@ test("stripContacts leaves clean text alone and doesn't take years or prices for
   assert.equal(stripContacts("Serving Karachi 2010 - 2024 with love"), "Serving Karachi 2010 - 2024 with love");
   assert.equal(stripContacts("Open 9:00 - 17:00 daily. Call 0300 1234567 today."), "Open 9:00 - 17:00 daily.");
   assert.equal(stripContacts("WhatsApp us on +923001234567. We deliver."), "We deliver.");
+});
+
+test("a student's app whose first screen is its own sign-in page is measured, not blocked", async () => {
+  const m = await measureSite(browser, `${base}/ownapp/`, { shotsDir, timeoutMs: 10000 });
+  assert.equal(m.status, "ok");
+  assert.equal(m.title, "Shop workspace sign in");
+});
+
+test("re-measuring some sites adds to the run's results instead of replacing them", async () => {
+  const { mergeResults } = await import("../measure.mjs");
+  const before = { runAt: "2026-11-28", results: { a: { status: "ok" }, b: { status: "blocked" } } };
+  assert.deepEqual(mergeResults(before, { b: { status: "ok" } }, "2026-11-29"),
+    { runAt: "2026-11-29", results: { a: { status: "ok" }, b: { status: "ok" } } });
+  assert.deepEqual(mergeResults(null, { c: { status: "ok" } }, "2026-11-29"), { runAt: "2026-11-29", results: { c: { status: "ok" } } });
 });

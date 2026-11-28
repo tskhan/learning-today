@@ -3,11 +3,11 @@
    errors, contrast, layout shift, images and fonts. It also takes the screenshots the Claude
    session judges from, and the fingerprints that tell whether a site changed.
 
-   PW_CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/gallery/measure.mjs [--only <url>]
+   PW_CHROMIUM_PATH=/opt/pw-browsers/chromium node tools/gallery/measure.mjs [--only <url>[,<url>…]]
 
    Writes data/gallery/.run/measurements.json and data/gallery/.shots/ (both git-ignored). */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -86,7 +86,6 @@ const READ = (tap) => {
     headings: [...document.querySelectorAll("h1,h2,h3")].filter(visible).map((h) => h.textContent.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 12),
     text: text.slice(0, 20000),
     outline,
-    passwordWall: !!document.querySelector("input[type=password]") && text.split(" ").length < 80,
     pageHeight: document.documentElement.scrollHeight,
   };
 };
@@ -114,15 +113,19 @@ async function dhashOf(browser, png) {
   }
 }
 
-const AUTH_HOSTS = ["vercel.com", "lovable.dev", "accounts.google.com", "app.base44.com", "github.com", "netlify.com", "bolt.new"];
+const AUTH_HOSTS = ["vercel.com", "lovable.dev", "accounts.google.com", "app.base44.com", "github.com", "netlify.com", "app.netlify.com", "bolt.new"];
 
-/** True when a visit to `requested` ended on a sign-in page somewhere else (a login wall). */
+/**
+ * True when a visit to `requested` ended on another host's sign-in page: a platform login wall
+ * (Lovable preview, Netlify or Vercel protection, Google). A sign-in page on the student's own site
+ * is their app's first screen and is measured like any other page.
+ */
 export function landedOnSignIn(requested, final) {
   const a = new URL(requested), b = new URL(final);
-  const same = a.hostname.replace(/^www\./, "") === b.hostname.replace(/^www\./, "") && a.pathname.replace(/\/+$/, "") === b.pathname.replace(/\/+$/, "");
-  if (same) return false;
-  return AUTH_HOSTS.includes(b.hostname.replace(/^www\./, "")) || /^(accounts|auth|login|sso|signin)\./.test(b.hostname) ||
-    /(^|\/)(log-?in|sign-?in|sign-?up|sso|auth|oauth|session)(\/|$|\?)/i.test(b.pathname);
+  const host = (u) => u.hostname.replace(/^www\./, "");
+  if (host(a) === host(b)) return false;
+  return AUTH_HOSTS.includes(host(b)) || /^(accounts|auth|login|sso|signin)\./.test(b.hostname) ||
+    /(^|\/)(log-?in|sign-?in|sign-?up|sso|auth|oauth|session|edge-access)(\/|$|\?)/i.test(b.pathname);
 }
 
 function frameable(headers) {
@@ -174,7 +177,7 @@ async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName }
       await page.screenshot({ path: shot });
     }
     return {
-      status: (response && response.status() >= 400) || r.passwordWall || landedOnSignIn(url, page.url()) ? "blocked" : "ok",
+      status: (response && response.status() >= 400) || landedOnSignIn(url, page.url()) ? "blocked" : "ok",
       headers: response ? await response.allHeaders() : {},
       read: r,
       shot,
@@ -224,6 +227,11 @@ export async function measureSite(browser, url, { shotsDir, timeoutMs = 30000 } 
   };
 }
 
+/** Adds a run's results to an earlier run's (re-measuring a few sites keeps the rest). */
+export function mergeResults(previous, results, runAt) {
+  return { runAt, results: { ...(previous?.results ?? {}), ...results } };
+}
+
 /** Runs `fn` over `items`, `n` at a time. */
 async function pool(items, n, fn) {
   let next = 0;
@@ -237,7 +245,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const data = path.join(root, "data/gallery");
   const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
   const { links } = JSON.parse(readFileSync(path.join(data, "links.json"), "utf8"));
-  const urls = links.map((l) => l.url).filter((u) => !only || u === only);
+  const onlyList = only ? only.split(",") : null;
+  const urls = links.map((l) => l.url).filter((u) => !onlyList || onlyList.includes(u));
   const shotsDir = path.join(data, ".shots");
   mkdirSync(path.join(data, ".run"), { recursive: true });
   // The published page as it was before this regeneration, for the pull request summary.
@@ -251,8 +260,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`[${done}/${urls.length}] ${results[url].status.padEnd(7)} ${url}${results[url].error ? `  (${results[url].error})` : ""}`);
   });
   await browser.close();
-  const out = { runAt: new Date().toISOString().slice(0, 10), results };
-  writeFileSync(path.join(data, ".run/measurements.json"), JSON.stringify(out, null, 2) + "\n");
+  const file = path.join(data, ".run/measurements.json");
+  const previous = only && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+  const out = mergeResults(previous, results, new Date().toISOString().slice(0, 10));
+  writeFileSync(file, JSON.stringify(out, null, 2) + "\n");
   const counts = Object.values(results).reduce((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {});
   console.log(`Measured ${urls.length}: ${JSON.stringify(counts)}. Wrote data/gallery/.run/measurements.json.`);
   if ((counts.offline ?? 0) > urls.length / 2) {
