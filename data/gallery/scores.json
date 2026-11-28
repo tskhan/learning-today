@@ -2838,7 +2838,7 @@
       "starter": false
     },
     "https://cargo-logistics.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Karachi Sea & Air Logistics — Freight Forwarding Pakistan & Worldwide",
       "description": "Track shipments, calculate freight, book cargo and manage payments. Air, ocean, road and rail logistics from Pakistan to the world.",
       "host": "cargo-logistics.lovable.app",
@@ -2882,7 +2882,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 86,
+        "designLook": 84,
+        "kind": "Business",
+        "reason": "A full freight platform with shipment tracking, a freight calculator, booking and an AI helper, in a polished layout.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 79,
         "concept": 81,
@@ -2894,7 +2901,7 @@
       "starter": false
     },
     "https://cricketic.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Silly Point — Cricket Facts You Didn't Know",
       "description": "Surprising, record-breaking and strange facts from the history of cricket.",
       "host": "cricketic.lovable.app",
@@ -2938,7 +2945,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 86,
+        "designLook": 82,
+        "kind": "Learning",
+        "reason": "A charming cricket trivia site with a scorebook of odd records and a playful bowl-another button; a fresh idea.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 81,
         "concept": 74,
@@ -2950,7 +2964,7 @@
       "starter": false
     },
     "https://fintech-finora.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Finora — Make Smarter Financial Decisions",
       "description": "Discover, compare and understand financial products in one place, with clear information and free calculators.",
       "host": "fintech-finora.lovable.app",
@@ -2994,7 +3008,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 84,
+        "designLook": 84,
+        "kind": "App or game",
+        "reason": "A clear personal finance hub with product comparison, calculators and Islamic finance, honestly marked as demo data.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 83,
         "concept": 88,
@@ -3006,7 +3027,7 @@
       "starter": false
     },
     "https://hair-craft-elegance.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Imran Bashir Saloon | Luxury Men's Grooming",
       "description": "Experience premium men's grooming at Imran Bashir Saloon. Expert haircuts, beard styling, hot shaves, and luxury grooming services in an elegant atmosphere.",
       "host": "hair-craft-elegance.lovable.app",
@@ -3050,7 +3071,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 72,
+        "designLook": 78,
+        "kind": "Business",
+        "reason": "A classy men's salon site with booking and a moody hero; the services and packages sit further down.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 80,
         "concept": 77,
@@ -3062,7 +3090,7 @@
       "starter": false
     },
     "https://khs-service-finder.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "KHS — Find, Compare & Hire Home Experts in Karachi",
       "description": "Compare trusted plumbers, AC technicians, electricians and more across Karachi by price, rating and area.",
       "host": "khs-service-finder.lovable.app",
@@ -3106,7 +3134,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 86,
+        "designLook": 84,
+        "kind": "App or game",
+        "reason": "A Karachi home-services marketplace with search by service and neighbourhood and expert cards with prices and ratings.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 86,
         "concept": 91,
@@ -3118,7 +3153,7 @@
       "starter": false
     },
     "https://nexorastudio-daim.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "NEXORA AI — Practical AI Automation for Modern Business",
       "description": "A startup concept offering AI chatbots, workflow automation, and customer support automation for small and medium-sized businesses.",
       "host": "nexorastudio-daim.lovable.app",
@@ -3162,7 +3197,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 80,
+        "kind": "Business",
+        "reason": "A minimal AI automation agency with a workflow demo and pricing; the sections below the hero load slowly.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 85,
         "concept": 100,
@@ -3174,7 +3216,7 @@
       "starter": false
     },
     "https://nidapirmuhammad.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Nida — Educator & Data Analyst | Karachi",
       "description": "Personal portfolio of Nida, secondary school teacher, data analyst and Python learner based in Karachi, Pakistan.",
       "host": "nidapirmuhammad.lovable.app",
@@ -3218,7 +3260,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 66,
+        "designLook": 78,
+        "kind": "Portfolio",
+        "reason": "An elegant educator and data analyst introduction with a typing headline; the experience follows below a large dark space.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 75,
         "concept": 77,
@@ -3230,7 +3279,7 @@
       "starter": false
     },
     "https://professionalaa.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Professional — Solutions for Your Business Growth",
       "description": "Reliable HR, administration, industrial relations, security and workplace safety solutions tailored to help your organization grow.",
       "host": "professionalaa.lovable.app",
@@ -3274,7 +3323,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 80,
+        "kind": "Business",
+        "reason": "A clean HR, administration and safety services company site with values, services and a quote button.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 78,
         "concept": 91,
@@ -3286,7 +3342,7 @@
       "starter": false
     },
     "https://quran-learner-lantern.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Online Quran Classes 24/7 | Quran Learners Academy",
       "description": "Learn Quran online with qualified male and female teachers. One-to-one Tajweed, Hifz online and Noorani Qaida classes for kids and adults in the USA, UK, Canada and worldwide. Free trial.",
       "host": "quran-learner-lantern.lovable.app",
@@ -3330,7 +3386,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 82,
+        "designLook": 82,
+        "kind": "Learning",
+        "reason": "A well-organised online Quran academy with courses, fees, timings and a free trial, in calm green and gold.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 79,
         "concept": 92,
@@ -3342,7 +3405,7 @@
       "starter": false
     },
     "https://rafaysheikh-portfolio.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Rafay Sheikh — Developer & UI/UX Designer",
       "description": "I design and build clean, reliable web applications — from interface to database.",
       "host": "rafaysheikh-portfolio.lovable.app",
@@ -3386,7 +3449,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 66,
+        "designLook": 78,
+        "kind": "Portfolio",
+        "reason": "A stylish developer and UI designer intro with elegant type; the work section isn't visible on the first screens.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 78,
         "concept": 86,
@@ -3398,7 +3468,7 @@
       "starter": false
     },
     "https://red-thread-data-portfolio.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Raif Rashid | Data Science Portfolio",
       "description": "Meet Raif Rashid, a data science student and aspiring intern building practical skills in Python, analytics, statistics, SQL, and machine learning.",
       "host": "red-thread-data-portfolio.lovable.app",
@@ -3442,7 +3512,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 84,
+        "kind": "Portfolio",
+        "reason": "A bold data science learner portfolio with strong red and black type and an honest, well-written about section.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 77,
         "concept": 92,
@@ -3454,7 +3531,7 @@
       "starter": false
     },
     "https://roshniplanner.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Roshni — Plan your power cut before it plans you",
       "description": "See how long your battery really lasts during load-shedding, which appliances drain it, and which backup fits your home.",
       "host": "roshniplanner.lovable.app",
@@ -3498,7 +3575,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 92,
+        "designLook": 86,
+        "kind": "App or game",
+        "reason": "A clever load-shedding planner that shows hour by hour how long a home battery lasts; useful and original.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 80,
         "concept": 81,
@@ -3510,7 +3594,7 @@
       "starter": false
     },
     "https://task-tuned-algorithm-visualizer.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "AlgoFlow — Build & Visualize Algorithms",
       "description": "Create algorithms step by step and watch the flowchart update instantly.",
       "host": "task-tuned-algorithm-visualizer.lovable.app",
@@ -3554,7 +3638,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 88,
+        "designLook": 78,
+        "kind": "App or game",
+        "reason": "A working flowchart builder that turns steps into a diagram you can run; a genuinely useful learning tool.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 66,
         "concept": 53,
@@ -3566,7 +3657,7 @@
       "starter": false
     },
     "https://umar-atif-dev.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Umar Atif — MERN Stack Developer | Aspiring AI Engineer",
       "description": "Portfolio of Umar Atif, a MERN Stack Developer from Karachi, Pakistan, now learning AI and Agentic AI.",
       "host": "umar-atif-dev.lovable.app",
@@ -3610,7 +3701,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 64,
+        "designLook": 74,
+        "kind": "Portfolio",
+        "reason": "A tidy MERN developer intro with a clear headline; the projects and skills sit below a mostly empty first screen.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 78,
         "concept": 89,
@@ -3622,7 +3720,7 @@
       "starter": false
     },
     "https://yumna-atta-portfolio.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Yumna Atta — Software Engineering Student, SMIU Karachi",
       "description": "Portfolio of Yumna Atta, Software Engineering student at Sindh Madressatul Islam University, Karachi.",
       "host": "yumna-atta-portfolio.lovable.app",
@@ -3666,7 +3764,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 74,
+        "designLook": 82,
+        "kind": "Portfolio",
+        "reason": "A polished student portfolio with stats, about and skills sections and a friendly chat helper.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 73,
         "concept": 84,
@@ -3678,7 +3783,7 @@
       "starter": false
     },
     "https://abdulwahab761.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "NOIR — Beyond Ordinary",
       "description": "NOIR is an independent digital studio designing the unimagined — immersive brands, real-time 3D worlds and award-winning interaction design.",
       "host": "abdulwahab761.lovable.app",
@@ -3722,7 +3827,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 70,
+        "designLook": 84,
+        "kind": "Business",
+        "reason": "A dramatic studio site with a striking 3D shape and bold outline type; the work and capabilities wait below the intro.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 78,
         "concept": 78,
@@ -3734,7 +3846,7 @@
       "starter": false
     },
     "https://athlete-gear.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "STRIDE — Sports Equipment & Accessories",
       "description": "Gear for athletes: cricket, football, basketball, tennis, badminton, swimming, boxing, golf, cycling and fitness gear at honest prices.",
       "host": "athlete-gear.lovable.app",
@@ -3778,7 +3890,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 70,
+        "designLook": 82,
+        "kind": "Shop",
+        "reason": "A punchy sports gear store with a powerful hero and neon accents; the products sit below the first screen.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 85,
         "concept": 77,
@@ -3790,7 +3909,7 @@
       "starter": false
     },
     "https://azhanarshad.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Azhan Arshad",
       "description": "Personal portfolio of Azhan Arshad.",
       "host": "azhanarshad.lovable.app",
@@ -3834,7 +3953,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 50,
+        "designLook": 70,
+        "kind": "Portfolio",
+        "reason": "A warm, simple personal page with a quote and a short about note; it is a good start that is still waiting for content.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 73,
         "concept": 65,
@@ -3867,7 +3993,7 @@
       }
     },
     "https://muhammad-zaid1999.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Muhammad Zaid — MERN Stack Developer",
       "description": "Portfolio of Muhammad Zaid, a MERN stack developer in Karachi building complete web applications with React, Next.js, Node.js and NestJS.",
       "host": "muhammad-zaid1999.lovable.app",
@@ -3911,7 +4037,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 80,
+        "kind": "Portfolio",
+        "reason": "A friendly MERN developer portfolio with a real photo, tech ribbon, a detailed about section and services.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 83,
         "concept": 96,
@@ -3923,7 +4056,7 @@
       "starter": false
     },
     "https://nayabtalentbridge.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Talent Bridge — Connecting Talent with Opportunity",
       "description": "Discover local artisans, students and home-based creators and shop unique handmade products.",
       "host": "nayabtalentbridge.lovable.app",
@@ -3967,7 +4100,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 84,
+        "designLook": 84,
+        "kind": "Shop",
+        "reason": "A creator marketplace for handmade work with categories and creator profiles; a kind, well-presented idea.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 80,
@@ -3979,7 +4119,7 @@
       "starter": false
     },
     "https://nooruddin.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "NoorUddin — AI Student & Agentic AI Developer",
       "description": "I build AI agents that automate real work. Projects, skills, and upcoming AI courses by NoorUddin from Karachi.",
       "host": "nooruddin.lovable.app",
@@ -4023,7 +4163,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 68,
+        "designLook": 78,
+        "kind": "Portfolio",
+        "reason": "An AI agent builder portfolio with an animated network background; the projects sit further down the page.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 81,
         "concept": 84,
@@ -4035,7 +4182,7 @@
       "starter": false
     },
     "https://pakistan-hospital-finder.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Pakistan Hospital Finder — Find the Right Hospital, Closer to You",
       "description": "Search hospitals across Karachi, Lahore, Islamabad, Rawalpindi and Peshawar by city, specialty and type.",
       "host": "pakistan-hospital-finder.lovable.app",
@@ -4079,7 +4226,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 88,
+        "designLook": 82,
+        "kind": "App or game",
+        "reason": "A useful hospital directory with search by city and specialty and real hospital cards; a practical public service.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 80,
         "concept": 70,
@@ -4091,7 +4245,7 @@
       "starter": false
     },
     "https://personal-building-place.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Baseline Co Ltd. — Cables & Electrical Services, Karachi",
       "description": "LV, MV and fiber cables plus installation, jointing, testing and maintenance in Karachi.",
       "host": "personal-building-place.lovable.app",
@@ -4135,7 +4289,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 78,
+        "designLook": 80,
+        "kind": "Business",
+        "reason": "A clean company site for a cable business with vision, values, products and contact details.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 72,
         "concept": 65,
@@ -4147,7 +4308,7 @@
       "starter": false
     },
     "https://quran-learners-worldwide.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Quran Learners Academy | Online Quran Classes 24/7",
       "description": "Learn the Holy Quran online with male and female teachers, 24/7, in English and Urdu. Book a free trial class today.",
       "host": "quran-learners-worldwide.lovable.app",
@@ -4191,7 +4352,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 80,
+        "designLook": 82,
+        "kind": "Learning",
+        "reason": "A graceful online Quran academy with a free trial, teachers and course details in English and Urdu.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 77,
         "concept": 91,
@@ -4203,7 +4371,7 @@
       "starter": false
     },
     "https://screenshot-to-spark-409.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Imran Book House & Printing | Photocopy Shop in Orangi Town Karachi",
       "description": "Photocopying, color printing, books, stationery, business cards and graphic design in Orangi Town, Karachi. Order easily on WhatsApp.",
       "host": "screenshot-to-spark-409.lovable.app",
@@ -4247,7 +4415,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 78,
+        "designLook": 80,
+        "kind": "Business",
+        "reason": "A calm, elegant print and stationery shop site with clear services and WhatsApp ordering.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 81,
         "concept": 97,
@@ -4259,7 +4434,7 @@
       "starter": false
     },
     "https://x-m.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Axiom Arcade — Level Up Your Math",
       "description": "Play your way from fractions to derivatives. Adaptive math games with XP, levels, streaks and achievements — progress saved in your browser.",
       "host": "x-m.lovable.app",
@@ -4303,7 +4478,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 90,
+        "designLook": 86,
+        "kind": "App or game",
+        "reason": "A playful maths arcade with three adaptive games, XP, streaks and trophies; an original learning idea, well made.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 79,
         "concept": 74,
@@ -4315,7 +4497,7 @@
       "starter": false
     },
     "https://axan-hotel.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Aurelis Grand Hotel — A World Apart. A Stay Beyond.",
       "description": "A five-star boutique sanctuary where exceptional hospitality meets timeless design. Suites, villas, fine dining and spa on the edge of the sea.",
       "host": "axan-hotel.lovable.app",
@@ -4359,7 +4541,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 74,
+        "designLook": 84,
+        "kind": "Business",
+        "reason": "A luxurious boutique hotel site with a date and guests booking bar over a sunset photo; a familiar hotel layout.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 86,
         "concept": 89,
@@ -4392,7 +4581,7 @@
       }
     },
     "https://compute-history-verse.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Digital Era House — The Evolution of Computers",
       "description": "An interactive journey through computing history: pioneers, historical machines, modern hardware and future concepts.",
       "host": "compute-history-verse.lovable.app",
@@ -4436,7 +4625,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 62,
+        "designLook": 76,
+        "kind": "Learning",
+        "reason": "An attractive intro to the history of computers; most of the content waits behind the first screen.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 55,
         "concept": 37,
@@ -4448,7 +4644,7 @@
       "starter": false
     },
     "https://hammadraees.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Hammad Raees — Sales Team Lead | Web, Design & Ebooks",
       "description": "Hammad Raees is a Karachi-based Sales Team Lead closing web, design and ebook deals on Upwork and beyond.",
       "host": "hammadraees.lovable.app",
@@ -4492,7 +4688,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 72,
+        "designLook": 80,
+        "kind": "Portfolio",
+        "reason": "A confident sales lead profile with a bold headline, real photo and clear figures; the services section is still sparse.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 76,
         "concept": 77,
@@ -4504,7 +4707,7 @@
       "starter": false
     },
     "https://luxe-mobile-store.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "LuxeCell — Premium Mobile Store",
       "description": "Shop sealed flagship smartphones — iPhone, Samsung, BlackBerry, Android, Vivo and Oppo — with next-day delivery and a 2-year warranty.",
       "host": "luxe-mobile-store.lovable.app",
@@ -4548,7 +4751,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 78,
+        "designLook": 84,
+        "kind": "Shop",
+        "reason": "A sleek phone store with brand categories, prices from each model and a cart, in a premium dark style.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 79,
         "concept": 88,
@@ -4581,7 +4791,7 @@
       }
     },
     "https://noorkarachipropertyhub.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Muhammad Junaid | Real Estate Consultant in Karachi — Noor Property Hub",
       "description": "Buy, sell or rent property in Gulshan-e-Iqbal, Gulistan-e-Jauhar, Scheme 33 and DHA City Karachi with trusted consultant Muhammad Junaid.",
       "host": "noorkarachipropertyhub.lovable.app",
@@ -4625,7 +4835,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 74,
+        "designLook": 82,
+        "kind": "Real estate",
+        "reason": "An elegant property consultant site with a striking dusk photo and direct call and WhatsApp buttons.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 86,
@@ -4637,7 +4854,7 @@
       "starter": false
     },
     "https://penta-karachi-builders.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Penta Estate — Builders, Contractors & Engineers in Karachi",
       "description": "Penta Estate, Scheme 33 Karachi: property, construction, contracting, engineering and web development services.",
       "host": "penta-karachi-builders.lovable.app",
@@ -4681,7 +4898,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 80,
+        "designLook": 82,
+        "kind": "Real estate",
+        "reason": "A clear builder and contractor site with six well-described services, from plots to engineering, in Scheme 33.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 75,
         "concept": 75,
@@ -4693,7 +4917,7 @@
       "starter": false
     },
     "https://screenshot-sprite-studio-47.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Beautitrend — Curated Skincare, Accessories & Lifestyle",
       "description": "Shop a considered edit of skincare, accessories and lifestyle pieces. Free returns and secure checkout.",
       "host": "screenshot-sprite-studio-47.lovable.app",
@@ -4737,7 +4961,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 90,
+        "kind": "Shop",
+        "reason": "A beautifully art-directed beauty and lifestyle shop with warm photography and refined type.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 84,
         "concept": 90,
@@ -4749,7 +4980,7 @@
       "starter": false
     },
     "https://syncsai.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "SyncAi — Custom AI Systems That Reclaim Lost Revenue",
       "description": "Enterprise AI & automation agency. Revenue Leak Audit first, then surgical automation.",
       "host": "syncsai.lovable.app",
@@ -4793,7 +5024,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 74,
+        "designLook": 82,
+        "kind": "Business",
+        "reason": "A sharp AI automation agency with an ROI calculator idea; it openly marks its figures as placeholders.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 85,
         "concept": 90,
@@ -4805,7 +5043,7 @@
       "starter": false
     },
     "https://zaiqa-karachi-menu.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Zaiqa Restaurant — Authentic Pakistani Cuisine in Karachi",
       "description": "Charcoal BBQ, karahi, nihari and Karachi biryani at Zaiqa Restaurant, DHA Karachi.",
       "host": "zaiqa-karachi-menu.lovable.app",
@@ -4849,7 +5087,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 84,
+        "designLook": 86,
+        "kind": "Food & drink",
+        "reason": "An appetising Pakistani restaurant site with signature dishes and prices, its story and table reservations.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 73,
         "concept": 58,
@@ -4861,7 +5106,7 @@
       "starter": false
     },
     "https://aiwafood.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "AIWA Foods — Pure Hydration. Trusted Quality. | Karachi",
       "description": "Shop SALSABEEL and NEXTLAY bottled drinking water in 500ml, 1.5L and 6L. Retail and wholesale delivery across Karachi.",
       "host": "aiwafood.lovable.app",
@@ -4905,7 +5150,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 80,
+        "designLook": 82,
+        "kind": "Shop",
+        "reason": "A fresh bottled water shop with two brands, every bottle size and wholesale ordering across Karachi.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 83,
         "concept": 82,
@@ -4917,7 +5169,7 @@
       "starter": false
     },
     "https://anshrakhanporfolio.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Anshra Khan — Software Engineering Undergraduate & AI Enthusiast",
       "description": "Hi, I'm Anshra Khan — a Software Engineering undergraduate passionate about AI, web development and problem-solving.",
       "host": "anshrakhanporfolio.lovable.app",
@@ -4961,7 +5213,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 66,
+        "designLook": 82,
+        "kind": "Portfolio",
+        "reason": "A soft, charming student portfolio with a cosy illustration; the projects section is still light.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 72,
         "concept": 63,
@@ -4973,7 +5232,7 @@
       "starter": false
     },
     "https://arsal-scent-atlas.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Arsalan Ahmed Khan — Arabic & French Perfumes in Pakistan",
       "description": "Luxury Arabic oud, attar and French perfumes by Arsalan Ahmed Khan. Free delivery across Pakistan, order on WhatsApp with Cash on Delivery.",
       "host": "arsal-scent-atlas.lovable.app",
@@ -5017,7 +5276,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 84,
+        "kind": "Shop",
+        "reason": "A rich perfume shop with Arabic and French scents, cash on delivery and WhatsApp ordering, in deep amber tones.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 79,
         "concept": 71,
@@ -5029,7 +5295,7 @@
       "starter": false
     },
     "https://bari-blueprint-journey.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "BARI — Digital Portfolio | ADSE Student & Aspiring Developer",
       "description": "Personal portfolio of an ADSE student at Aptech and aspiring software developer.",
       "host": "bari-blueprint-journey.lovable.app",
@@ -5073,7 +5339,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 64,
+        "designLook": 76,
+        "kind": "Portfolio",
+        "reason": "An upbeat student portfolio with a bold headline and photo; the sections below the first screen load late.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 81,
         "concept": 86,
@@ -5085,7 +5358,7 @@
       "starter": false
     },
     "https://boundary-bash-arena.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Floodlit Cricket — Play T20, ODI & Test cricket online",
       "description": "A tactical cricket game: pick deliveries and shots ball by ball. International teams, custom squads, vs CPU or friends online.",
       "host": "boundary-bash-arena.lovable.app",
@@ -5129,7 +5402,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 90,
+        "designLook": 84,
+        "kind": "App or game",
+        "reason": "A tactical ball-by-ball cricket game with T20, ODI and Test formats, online rooms and a team builder.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 71,
         "concept": 51,
@@ -5141,7 +5421,7 @@
       "starter": false
     },
     "https://career-story-spotlight.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Zohaib Khan — AI Filmmaker & Creative Storyteller",
       "description": "CV of Zohaib Khan, Higgsfield-certified AI filmmaker turning ideas into cinematic stories with AI.",
       "host": "career-story-spotlight.lovable.app",
@@ -5185,7 +5465,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 86,
+        "kind": "Portfolio",
+        "reason": "A bold, poster-style AI filmmaker profile with a striking portrait, clear objective and experience.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 80,
         "concept": 85,
@@ -5197,7 +5484,7 @@
       "starter": false
     },
     "https://clicksafe-piaic.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "ClickSafe — Think Before You Click",
       "description": "Learn to spot online scams, phishing messages, fake prizes and unsafe links with free interactive challenges, a quiz and a URL detective.",
       "host": "clicksafe-piaic.lovable.app",
@@ -5241,7 +5528,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 92,
+        "designLook": 86,
+        "kind": "Learning",
+        "reason": "An interactive scam-spotting trainer with real message examples, a quiz and a URL detective; useful and engaging.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 78,
@@ -5253,7 +5547,7 @@
       "starter": false
     },
     "https://danial-zain.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Danial Zain — UI/UX Designer & Digital Designer",
       "description": "Danial Zain is a UI/UX and digital designer with 7+ years of agency experience designing websites, SaaS products and dashboards for international teams.",
       "host": "danial-zain.lovable.app",
@@ -5297,7 +5591,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 86,
+        "kind": "Portfolio",
+        "reason": "A polished designer portfolio with a strong portrait and big type; the about text is low-contrast on dark.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 100,
@@ -5309,7 +5610,7 @@
       "starter": false
     },
     "https://hovercrafted-personal-brand.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Muhammad Azlan — IT Sales & Business Development",
       "description": "Senior Business Development Executive helping agencies win web design & development projects through bidding, proposals and client acquisition.",
       "host": "hovercrafted-personal-brand.lovable.app",
@@ -5353,7 +5654,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 74,
+        "designLook": 82,
+        "kind": "Portfolio",
+        "reason": "A crisp business development profile with clear figures, a skills ribbon and service cards.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 74,
         "concept": 80,
@@ -5365,7 +5673,7 @@
       "starter": false
     },
     "https://icecard.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "ICE Card — Your medical info, one scan away",
       "description": "Make a free emergency QR code for your phone lock screen. Helpers scan it to see your blood type, allergies and who to call.",
       "host": "icecard.lovable.app",
@@ -5409,7 +5717,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 88,
+        "designLook": 82,
+        "kind": "App or game",
+        "reason": "A thoughtful emergency medical ID maker for the phone lock screen; a simple, genuinely useful idea.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 75,
         "concept": 61,
