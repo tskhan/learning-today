@@ -5736,7 +5736,7 @@
       "starter": false
     },
     "https://imran-wali-creator-hub.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Muhammad Imran Wali — Banker & Digital Creator",
       "description": "VP eCIB Reporting at Meezan Bank, RPA & AI enthusiast, and digital creator of AI videos, poetry and Pakistan updates. Leave a review.",
       "host": "imran-wali-creator-hub.lovable.app",
@@ -5780,7 +5780,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 78,
+        "designLook": 80,
+        "kind": "Portfolio",
+        "reason": "A rich profile for a banker and creator with a creator series, an experience timeline and honours.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 72,
         "concept": 74,
@@ -5792,7 +5799,7 @@
       "starter": false
     },
     "https://journey-in-a-nutshell.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Maaz Ali — Accounting & Finance Professional in Karachi",
       "description": "Maaz Ali helps companies keep accurate books: reconciliations, payables, tax compliance and period-end close. 6+ years of experience.",
       "host": "journey-in-a-nutshell.lovable.app",
@@ -5836,7 +5843,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 80,
+        "designLook": 86,
+        "kind": "Portfolio",
+        "reason": "An elegant accounting profile with clear figures, three services and a warm editorial style.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 74,
         "concept": 70,
@@ -5848,7 +5862,7 @@
       "starter": false
     },
     "https://khanzada-candle-soap-co.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "SF Khanzada — Handmade Candles & Soaps in Karachi",
       "description": "SF Khanzada ke handmade candles aur natural soaps — haath se banaye, sukoon bhari khushboo. Apni pasand batayein aur WhatsApp par order karein.",
       "host": "khanzada-candle-soap-co.lovable.app",
@@ -5892,7 +5906,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 84,
+        "designLook": 86,
+        "kind": "Shop",
+        "reason": "A lovely handmade candle and soap shop in Roman Urdu with an AI scent advisor and WhatsApp ordering.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 74,
         "concept": 53,
@@ -5904,7 +5925,7 @@
       "starter": false
     },
     "https://littlewonder-pk-kids-shop.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "LittleWonder.pk — Everything Your Little One Loves",
       "description": "Pakistan's premium kids store: safe toys, baby clothes, school items and essentials. Free delivery over Rs. 3,000 and Cash on Delivery.",
       "host": "littlewonder-pk-kids-shop.lovable.app",
@@ -5948,7 +5969,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 82,
+        "designLook": 84,
+        "kind": "Shop",
+        "reason": "A cheerful, complete kids store with categories, best sellers, prices and cash on delivery.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 85,
         "concept": 85,
@@ -5960,7 +5988,7 @@
       "starter": false
     },
     "https://lively-work-gallery.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Rao Ezan Raza — Full-Stack Developer",
       "description": "Portfolio of Rao Ezan Raza, BSCS student and MERN stack developer in Karachi building responsive React web apps.",
       "host": "lively-work-gallery.lovable.app",
@@ -6004,7 +6032,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 66,
+        "designLook": 80,
+        "kind": "Portfolio",
+        "reason": "A clean developer intro with a playful 3D cube and skills ribbon; the projects sit below the first screen.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 76,
         "concept": 87,
@@ -6016,7 +6051,7 @@
       "starter": false
     },
     "https://mariam-amtullah.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Mariam Amtullah — Software Engineering Student & Aspiring Developer",
       "description": "Mariam Amtullah is a Software Engineering student at Salim Habib University, Karachi, building practical software with C#, Java and web technologies.",
       "host": "mariam-amtullah.lovable.app",
@@ -6060,7 +6095,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 80,
+        "designLook": 84,
+        "kind": "Portfolio",
+        "reason": "A thoughtful student portfolio with three real projects in databases, networking and encryption, linked to GitHub.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 78,
         "concept": 87,
@@ -6072,7 +6114,7 @@
       "starter": false
     },
     "https://matbakh-e-mashriq.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Masalay, Spice Powders & Pastes in Karachi | Matbakh-e-Mashriq",
       "description": "Shop masalay, spice powders, sauces and pastes from Matbakh-e-Mashriq, delivered across Karachi and Pakistan.",
       "host": "matbakh-e-mashriq.lovable.app",
@@ -6116,7 +6158,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 82,
+        "designLook": 84,
+        "kind": "Shop",
+        "reason": "An appetising spice and masala shop with clear categories, delivery details and a warm green palette.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 77,
         "concept": 73,
@@ -6128,7 +6177,7 @@
       "starter": false
     },
     "https://muhammad-anus.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Muhammad Anus — Senior CMS Developer & AI Engineering",
       "description": "Portfolio of Muhammad Anus: Senior CMS Developer building digital experiences and expanding into AI agents, Python, MCP and API integrations.",
       "host": "muhammad-anus.lovable.app",
@@ -6172,7 +6221,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 72,
+        "designLook": 80,
+        "kind": "Portfolio",
+        "reason": "A polished developer profile with a professional photo and skill tags; the work sections come later.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 81,
         "concept": 94,
@@ -6184,7 +6240,7 @@
       "starter": false
     },
     "https://nexora-intelligent-solutions.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "NEXORA AI — AI Solutions & Custom Software Development",
       "description": "NEXORA AI builds custom software, AI agents, CRM systems, business automation and modern web applications.",
       "host": "nexora-intelligent-solutions.lovable.app",
@@ -6228,7 +6284,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 70,
+        "designLook": 80,
+        "kind": "Business",
+        "reason": "A sleek AI software agency hero with a live dashboard visual; the services load further down.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 78,
         "concept": 85,
@@ -6240,7 +6303,7 @@
       "starter": false
     },
     "https://pakistani-plate-stories.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Dastarkhwan — Pakistani Recipes & Food Stories",
       "description": "Authentic Pakistani recipes with photos: biryani, karahi, nihari, seekh kebab and more.",
       "host": "pakistani-plate-stories.lovable.app",
@@ -6284,7 +6347,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 82,
+        "designLook": 86,
+        "kind": "Food & drink",
+        "reason": "A beautiful Pakistani recipe blog with regional dishes, cooking times and the stories behind them.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 72,
         "concept": 57,
@@ -6296,7 +6366,7 @@
       "starter": false
     },
     "https://personal-brand-playbook.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Intelligence meets justice | Deans AI and Law Academy",
       "description": "Discover Deans AI and Law Academy, an initiative by Shahzad Pasha bringing AI and legal education together. Head office in Karachi, branch in Faisalabad.",
       "host": "personal-brand-playbook.lovable.app",
@@ -6340,7 +6410,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 80,
+        "designLook": 86,
+        "kind": "Learning",
+        "reason": "A dignified academy site joining AI and law, with programmes and two campuses, honestly marked as proposed.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 76,
         "concept": 74,
@@ -6352,7 +6429,7 @@
       "starter": false
     },
     "https://piaic-new-website.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "PIAIC — Build the Future of AI | Redesign Concept",
       "description": "An immersive 3D redesign concept for PIAIC: explore AI, agentic systems, cloud, IoT, and Web3 learning pathways.",
       "host": "piaic-new-website.lovable.app",
@@ -6396,14 +6473,21 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 72,
+        "designLook": 82,
+        "kind": "Learning",
+        "reason": "A bold PIAIC redesign concept with a striking orbit visual and a clear call to explore programmes.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "kind": "Other"
       },
       "starter": false
     },
     "https://pixel-perfect-replay-5408.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Mairaj Alam — Cybersecurity & Agentic AI Learner",
       "description": "Portfolio of Mairaj Alam, BSCS student at GUtech learning cybersecurity and agentic AI. Network labs, CTFs and learning journey.",
       "host": "pixel-perfect-replay-5408.lovable.app",
@@ -6447,7 +6531,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 64,
+        "designLook": 74,
+        "kind": "Portfolio",
+        "reason": "A neat terminal-style profile for a cybersecurity learner; the projects and writing load further down.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 82,
@@ -6459,7 +6550,7 @@
       "starter": false
     },
     "https://shahamfaisallovableapp.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Shahama Faisal — Multidisciplinary Designer & Digital Creator",
       "description": "Portfolio of Shahama Faisal, multidisciplinary designer and digital creator — graphic design, video animation, digital marketing, UI/UX and emerging technology.",
       "host": "shahamfaisallovableapp.lovable.app",
@@ -6503,7 +6594,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 84,
+        "kind": "Portfolio",
+        "reason": "A soft, inventive designer portfolio with a phone mock-up that steps through six skills and their sources.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 70,
         "concept": 74,
@@ -6515,7 +6613,7 @@
       "starter": false
     },
     "https://shariqpardesi.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Apex Motors — Luxury Car Showroom",
       "description": "A hand-picked collection of the world's finest automobiles — private viewings, bespoke financing and white-glove delivery at Apex Motors.",
       "host": "shariqpardesi.lovable.app",
@@ -6559,7 +6657,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 70,
+        "designLook": 80,
+        "kind": "Shop",
+        "reason": "A moody luxury car showroom with brand ribbon and a test drive button; the phone view opens on a long intro.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 84,
         "concept": 85,
@@ -6571,7 +6676,7 @@
       "starter": false
     },
     "https://shariqshahid.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Shariq Shahid — Full-Stack Developer Portfolio",
       "description": "Shariq Shahid is a Karachi-based full-stack developer building modern, responsive websites with React, PHP, ASP.NET and AI-assisted development.",
       "host": "shariqshahid.lovable.app",
@@ -6615,7 +6720,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 72,
+        "designLook": 78,
+        "kind": "Portfolio",
+        "reason": "A lively developer portfolio with service tiles and a tech ribbon; the intro text is faint on the phone.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 99,
@@ -6627,7 +6739,7 @@
       "starter": false
     },
     "https://soleora.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "SOLEORA | Elegance in Every Step — Women's Footwear Pakistan",
       "description": "Shop handcrafted women's heels, traditional Pakistani khussas, everyday slides, ballerinas, and designer sneakers in Pakistan. Cash on Delivery nationwide.",
       "host": "soleora.lovable.app",
@@ -6671,7 +6783,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 82,
+        "designLook": 88,
+        "kind": "Shop",
+        "reason": "A graceful women's footwear store with khussas to heels, clear categories, prices and cash on delivery.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 80,
         "concept": 85,
@@ -6683,7 +6802,7 @@
       "starter": false
     },
     "https://table-and-thyme.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Ember & Oak — Wood-Fired Dining",
       "description": "Ember & Oak: seasonal wood-fired cooking, candlelit tables and a curated wine list.",
       "host": "table-and-thyme.lovable.app",
@@ -6727,7 +6846,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 86,
+        "kind": "Food & drink",
+        "reason": "An atmospheric wood-fired restaurant with a tabbed menu and prices, its story and table booking.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 79,
         "concept": 72,
@@ -6739,7 +6865,7 @@
       "starter": false
     },
     "https://carverseofficial.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "CarVerse — Discover Every Generation",
       "description": "Explore automotive history, legendary designs and the evolution of iconic vehicles.",
       "host": "carverseofficial.lovable.app",
@@ -6783,7 +6909,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 84,
+        "designLook": 84,
+        "kind": "Learning",
+        "reason": "A car encyclopedia that lets you browse by brand and generation and compare models; a fresh idea, well styled.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 69,
@@ -6795,7 +6928,7 @@
       "starter": false
     },
     "https://flexwell-gym-manager.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Staff sign in — IronDesk",
       "description": "Sign in to the IronDesk gym staff workspace.",
       "host": "flexwell-gym-manager.lovable.app",
@@ -6839,7 +6972,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 74,
+        "designLook": 82,
+        "kind": "App or game",
+        "reason": "A gym front-desk app for members, plans and check-ins; visitors see a clean staff sign-in screen first.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 63,
         "concept": 41,
@@ -6851,7 +6991,7 @@
       "starter": false
     },
     "https://nexusgameszone.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "NEXUS GAMING HUB — The Next Evolution of Gaming",
       "description": "Discover trending titles, live price drops and global multiplayer hubs in an immersive 3D arena.",
       "host": "nexusgameszone.lovable.app",
@@ -6895,7 +7035,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 72,
+        "designLook": 78,
+        "kind": "App or game",
+        "reason": "A flashy gaming hub with genre filters, search and deals; the featured games load below the hero.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 80,
         "concept": 63,
@@ -6907,7 +7054,7 @@
       "starter": false
     },
     "https://pageturner-digital-bookshop.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Qalam & Qissa — Stories worth keeping, e-books worth owning",
       "description": "A candle-lit library of e-books. Buy securely from Pakistan with JazzCash, Easypaisa or bank, or from anywhere in the world.",
       "host": "pageturner-digital-bookshop.lovable.app",
@@ -6951,7 +7098,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 82,
+        "designLook": 84,
+        "kind": "Shop",
+        "reason": "A warm digital bookshop for the subcontinent with local payment options; the book list loads further down.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 80,
         "concept": 76,
@@ -6963,7 +7117,7 @@
       "starter": false
     },
     "https://propertyfy-malir-heights.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Loyal Properties — Malir Heights Apartments & Shops, Karachi",
       "description": "Premium residential apartments and commercial shops at Malir Heights, Malir Town Karachi.",
       "host": "propertyfy-malir-heights.lovable.app",
@@ -7007,7 +7161,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 80,
+        "designLook": 80,
+        "kind": "Real estate",
+        "reason": "A focused project page for Malir Heights apartments and shops with a clear discount offer and video tour.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 80,
         "concept": 88,
@@ -7019,7 +7180,7 @@
       "starter": false
     },
     "https://sadaf-global-tax-advisors.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "AltraBona | US Tax Filing & IRS Representation by Sadaf, EA, CMA",
       "description": "AltraBona: US tax returns, IRS representation, bookkeeping and audit support led by Sadaf, an IRS Enrolled Agent and CMA with 25 years of experience.",
       "host": "sadaf-global-tax-advisors.lovable.app",
@@ -7063,7 +7224,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 86,
+        "designLook": 86,
+        "kind": "Business",
+        "reason": "A trustworthy US tax adviser site with clear credentials, services for expats and a free consultation.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 81,
         "concept": 88,
@@ -7075,7 +7243,7 @@
       "starter": false
     },
     "https://sir-muhammad-owais-boss-ka-khaas-banda.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Junaid — Thank You Sir Syed Muhammad Owais Ahmed Khan",
       "description": "An audio tribute of gratitude from Junaid Ul Haque Sheikh to his mentor Sir Owais.",
       "host": "sir-muhammad-owais-boss-ka-khaas-banda.lovable.app",
@@ -7119,7 +7287,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 82,
+        "designLook": 84,
+        "kind": "Other",
+        "reason": "A heartfelt bilingual thank-you page with Urdu calligraphy and play-along voice in Urdu and English.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 71,
         "concept": 70,
@@ -7131,7 +7306,7 @@
       "starter": false
     },
     "https://taskmate-study-compass.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "TaskMate – Student Task Manager",
       "description": "Track assignments, subjects and deadlines. Never miss a due date again.",
       "host": "taskmate-study-compass.lovable.app",
@@ -7175,7 +7350,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 80,
+        "kind": "App or game",
+        "reason": "A clean student task manager with subjects, deadlines and progress; simple and to the point.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 68,
         "concept": 50,
@@ -7187,7 +7369,7 @@
       "starter": false
     },
     "https://loyal-properties-learning-malir-heights.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Jamshed Ul Haque Sheikh — Trainer, Guides & Urdu Explainers",
       "description": "Aasan Urdu guides, English–Urdu presentations aur deep learning training. Special discount offer — abhi rabta karein.",
       "host": "loyal-properties-learning-malir-heights.lovable.app",
@@ -7231,7 +7413,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 70,
+        "designLook": 80,
+        "kind": "Learning",
+        "reason": "A personal trainer page that explains software in Urdu, with three clear services and contact numbers.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 60,
         "concept": 60,
@@ -7243,7 +7432,7 @@
       "starter": false
     },
     "https://loyal-properties-malir-heights.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Loyal Properties — Trusted Real Estate in Karachi",
       "description": "Personal real estate advisory in Karachi: buying, selling and investing in premium property with honesty and care.",
       "host": "loyal-properties-malir-heights.lovable.app",
@@ -7287,7 +7476,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 74,
+        "designLook": 86,
+        "kind": "Real estate",
+        "reason": "An elegant real estate profile with a night skyline, key figures and a heartfelt promise to clients.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 70,
         "concept": 61,
@@ -7299,7 +7495,7 @@
       "starter": false
     },
     "https://malir-heights-tools-loyal-properties.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Junaid – Loyal Properties | PropertyFy Seekhein",
       "description": "PropertyFy CRM ko Urdu aur English awaaz ke saath step-by-step seekhein. Special discount offer.",
       "host": "malir-heights-tools-loyal-properties.lovable.app",
@@ -7343,7 +7539,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 72,
+        "designLook": 70,
+        "kind": "Real estate",
+        "reason": "An interactive Urdu and English walkthrough of a property tool with audio; useful but short.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 62,
         "concept": 43,
@@ -7355,7 +7558,7 @@
       "starter": false
     },
     "https://propertyfy-loyal-language-bridge.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Jamshed Ul Haque Sheikh — Mushkil ko Aasan Banana",
       "description": "Software guides, English–Urdu presentations aur deep learning — sab kuch aasan Urdu mein.",
       "host": "propertyfy-loyal-language-bridge.lovable.app",
@@ -7399,7 +7602,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 68,
+        "designLook": 82,
+        "kind": "Learning",
+        "reason": "A polished green version of the trainer page, with Urdu calligraphy and a PDF guide; close to its sibling site.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 60,
         "concept": 56,
@@ -7411,7 +7621,7 @@
       "starter": false
     },
     "https://propertyfy-personal-portfolio.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Junaid — Real Estate Tech & Sales Systems",
       "description": "Junaid builds PropertyFy, a lead CRM that helps real estate sales teams never lose a lead.",
       "host": "propertyfy-personal-portfolio.lovable.app",
@@ -7455,7 +7665,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 86,
+        "designLook": 84,
+        "kind": "Portfolio",
+        "reason": "A focused profile built around a real estate lead CRM, with six clear features and a sharp dark design.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 75,
         "concept": 72,
@@ -7467,7 +7684,7 @@
       "starter": false
     },
     "https://promptforgeaii.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "PromptForge AI — Your Ideas Deserve Better Prompts",
       "description": "Turn rough ideas into structured, ready-to-use AI prompts with a guided builder and a curated prompt library.",
       "host": "promptforgeaii.lovable.app",
@@ -7511,7 +7728,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 88,
+        "designLook": 84,
+        "kind": "App or game",
+        "reason": "A guided prompt builder with 40 curated prompts across 16 categories and a live example; genuinely useful.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 97,
@@ -7523,7 +7747,7 @@
       "starter": false
     },
     "https://shonen-shelf-pk.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Shonen Shelf — Top 25 manga in Pakistan",
       "description": "Shop the top-ranked Japanese manga with Cash on Delivery across Pakistan. Prices in PKR.",
       "host": "shonen-shelf-pk.lovable.app",
@@ -7567,7 +7791,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 86,
+        "designLook": 84,
+        "kind": "Shop",
+        "reason": "A clear manga shop for Pakistan with a weekly top 25, rupee prices, stock labels and cash on delivery.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 79,
         "concept": 87,
@@ -7579,7 +7810,7 @@
       "starter": false
     },
     "https://titanix.lovable.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Titanex LLM — Modular AI Assistant",
       "description": "Titanex: a modular AI assistant platform with a replaceable LLM engine, memory and knowledge retrieval.",
       "host": "titanix.lovable.app",
@@ -7623,7 +7854,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 80,
+        "kind": "App or game",
+        "reason": "A clean AI chat workspace with model choice and history; a familiar chat layout, nicely finished.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 69,
         "concept": 47,
@@ -7635,7 +7873,7 @@
       "starter": false
     },
     "https://thegracefulgrammarhigherschool.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "THE GRACE FUL GRAMMAR HIGHER SECONDARY SCHOOL",
       "description": "",
       "host": "thegracefulgrammarhigherschool.netlify.app",
@@ -7679,7 +7917,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 56,
+        "designLook": 64,
+        "kind": "Learning",
+        "reason": "A school principal portal that opens on its admin sign-in box; the rest of the app sits behind it.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 76,
         "concept": 69,
@@ -7691,7 +7936,7 @@
       "starter": false
     },
     "https://muhmmad-shayan-portfolio.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Portfolio | Muhammad Shayan",
       "description": "",
       "host": "muhmmad-shayan-portfolio.netlify.app",
@@ -7735,7 +7980,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 64,
+        "designLook": 76,
+        "kind": "Portfolio",
+        "reason": "A friendly front-end portfolio with a sketched portrait and typing headline; the work sits further down.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 84,
         "concept": 92,
@@ -7747,7 +7999,7 @@
       "starter": false
     },
     "https://sheruspace.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "index.html",
       "description": "",
       "host": "sheruspace.netlify.app",
@@ -7791,7 +8043,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 84,
+        "designLook": 78,
+        "kind": "Learning",
+        "reason": "A playful space-themed AI lesson with a pixel lion guide and a side-by-side 2023 versus 2026 demo.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 78,
         "concept": 68,
@@ -7803,7 +8062,7 @@
       "starter": false
     },
     "https://bilalslab1.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Lab 1 Master Brief: 30-slide deck",
       "description": "",
       "host": "bilalslab1.netlify.app",
@@ -7847,7 +8106,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 76,
+        "designLook": 70,
+        "kind": "Learning",
+        "reason": "A 30-slide lab brief on accounts payable automation with friendly robot guides; small on the phone.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 71,
         "concept": 64,
@@ -7859,7 +8125,7 @@
       "starter": false
     },
     "https://enrolled-agent-learning.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Sadaf The EA",
       "description": "Learn the Enrolled Agent (EA) course the easy way — US tax explained step by step, starting with Filing Status.",
       "host": "enrolled-agent-learning.netlify.app",
@@ -7903,7 +8169,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 88,
+        "designLook": 86,
+        "kind": "Learning",
+        "reason": "A warm course on US tax for the EA exam with short lessons, Roman Urdu notes, a status finder and a quiz.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 73,
         "concept": 50,
@@ -7915,7 +8188,7 @@
       "starter": false
     },
     "https://muhammadsaad-portfolio.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Muhammad Saad | Developer & Designer",
       "description": "",
       "host": "muhammadsaad-portfolio.netlify.app",
@@ -7959,7 +8232,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 72,
+        "designLook": 66,
+        "kind": "Portfolio",
+        "reason": "A developer portfolio with six live project previews; the matrix-style intro is busy and cut off on the phone.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 81,
         "concept": 72,
@@ -7971,7 +8251,7 @@
       "starter": false
     },
     "https://abdul-samad-ai.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Abdul Samad — Agentic AI Architect (in progress)",
       "description": "Abdul Samad — learning Agentic AI Architecture at PIAIC. Prompt writing, automation and web basics.",
       "host": "abdul-samad-ai.netlify.app",
@@ -8015,7 +8295,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 64,
+        "designLook": 78,
+        "kind": "Portfolio",
+        "reason": "An upbeat agentic AI learner page with a code card and stats; honest that it is still in progress.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 79,
         "concept": 83,
@@ -8048,7 +8335,7 @@
       }
     },
     "https://sellmate-draft.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "SellMate — Seller Workspace",
       "description": "SellMate — orders, stock, payments and smart WhatsApp/Instagram replies for small sellers.",
       "host": "sellmate-draft.netlify.app",
@@ -8092,7 +8379,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 74,
+        "designLook": 80,
+        "kind": "App or game",
+        "reason": "A seller workspace app in English and Urdu with a guest mode and phone sign-in; visitors meet the login first.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 73,
         "concept": 69,
@@ -8104,7 +8398,7 @@
       "starter": false
     },
     "https://build-your-confidence-by-sahabiya.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Build Your Confidence",
       "description": "A 30-day confidence performance system. Daily protocols, interactive modules and progress analytics — private, local-first and offline-ready.",
       "host": "build-your-confidence-by-sahabiya.netlify.app",
@@ -8148,7 +8442,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 90,
+        "designLook": 84,
+        "kind": "App or game",
+        "reason": "A thoughtful 30-day confidence app with daily tasks in English, Roman Urdu and Urdu, streaks and a guide.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 82,
         "concept": 84,
@@ -8160,7 +8461,7 @@
       "starter": false
     },
     "https://civixai.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "CIVIX AI",
       "description": "",
       "host": "civixai.netlify.app",
@@ -8204,7 +8505,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 86,
+        "designLook": 78,
+        "kind": "App or game",
+        "reason": "A civic reporting dashboard with a city health index and priority queue for problems like waste and road damage.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 69,
         "concept": 47,
@@ -8216,7 +8524,7 @@
       "starter": false
     },
     "https://ghulam-muhammad.netlify.app": {
-      "methodVersion": 0,
+      "methodVersion": 1,
       "title": "Ghulam Muhammad — Import & Export Specialist | Off-Dock Terminal",
       "description": "Ghulam Muhammad is an import and export specialist based at an off-dock terminal in Karachi — customs clearance, HS classification, export documentation and end-to-end cargo coordination.",
       "host": "ghulam-muhammad.netlify.app",
@@ -8260,7 +8568,14 @@
           }
         }
       },
-      "judged": null,
+      "judged": {
+        "concept": 80,
+        "designLook": 86,
+        "kind": "Portfolio",
+        "reason": "A sharp import and export specialist profile with a live consignment card and clear experience figures.",
+        "judgedAt": "2026-11-28",
+        "rubricVersion": 1
+      },
       "legacy": {
         "overall": 83,
         "concept": 94,
