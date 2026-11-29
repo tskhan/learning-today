@@ -95,7 +95,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
 
 ## Good to know
 
-- **Email confirmation:** people who join get a 6-digit code (and a link) by email and must confirm before their account works. Supabase's own "Confirm email" setting stays **off**: the portal sends this email itself through Resend. Admin → Members shows joiners who haven't confirmed as **Waiting for email**.
+- **Email confirmation:** people who join get a code (and a link) by email and must confirm before their account works. Supabase's own "Confirm email" setting stays **off**: the portal sends this email itself through Resend. Admin → Members shows joiners who haven't confirmed as **Waiting for email**.
 - **New-class emails:** the first time a class guide is published, every active member who hasn't turned it off in Profile gets an email (the admin who published it doesn't). Admin → Classes shows when members were emailed; if sending failed or `RESEND_API_KEY` wasn't set yet, an **Email members** button appears there. Old classes are never announced. Resend's free plan sends up to 100 emails a day and 3,000 a month, enough for one email per class to a batch of under 100.
 
 - **Updating the database later:** each new file in `supabase/migrations/` says at the top whether to run it before or after merging the matching change. Run it once, in the SQL Editor, in date order.

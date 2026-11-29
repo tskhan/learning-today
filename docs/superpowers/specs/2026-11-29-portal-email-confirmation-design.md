@@ -13,7 +13,7 @@ Our own confirmation email through Resend, the same way as the new-class emails,
 ## Behaviour
 
 1. **Join form:** the join code is checked first, as now. Then the account is created **unconfirmed**, marked `app_metadata.joined_with_code = true` (only the server can set it). Its profile stays `removed`, as every new account already does.
-2. **The email:** it contains a 6-digit code and a "Confirm my email" link (both come from Supabase `generateLink({ type: "magiclink" })`). The person lands on `/verify-email`, which says "Check your email" and offers **Send a new code** (at most one a minute per account).
+2. **The email:** it contains a code (6 to 10 digits, set by the Supabase project; the live project sends 8) and a "Confirm my email" link (both come from Supabase `generateLink({ type: "magiclink" })`). The person lands on `/verify-email`, which says "Check your email" and offers **Send a new code** (at most one a minute per account).
 3. **Confirming:** entering the code (`verifyOtp` with type `email`) or opening the link (`/auth/confirm?token_hash=…&type=email`) confirms the email and signs the person in. The server then activates the profile, but only if the account has `joined_with_code` and has never been activated before (`app_metadata.activated_at`). They land on the dashboard ("Welcome, Name").
 4. **Logging in before confirming:** Supabase answers `email_not_confirmed` only after checking the password, so a wrong password still says "Email or password is wrong". With the right password, a fresh code is sent and the person goes to `/verify-email`.
 5. **Admin → Members:** a removed profile whose email isn't confirmed shows **Waiting for email**.

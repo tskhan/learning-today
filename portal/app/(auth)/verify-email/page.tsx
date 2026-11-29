@@ -20,7 +20,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
           <p className="error" role="alert">We couldn&apos;t send the confirmation email just now. Use &quot;Send a new code&quot; below in a few minutes.</p>
         ) : null}
         <p className="muted">
-          We sent a 6-digit code{email ? <> to <b>{email}</b></> : null}. Enter it below, or open the link in the email. It expires in an hour; check your spam folder if you can&apos;t see it.
+          We sent a code{email ? <> to <b>{email}</b></> : null}. Enter it below, or open the link in the email. It expires in an hour; check your spam folder if you can&apos;t see it.
         </p>
       </div>
       <VerifyForm email={email} />

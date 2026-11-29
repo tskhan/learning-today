@@ -32,3 +32,15 @@ describe("canSendAnotherCode", () => {
     expect(canSendAnotherCode("2026-11-29T09:58:59Z", now)).toBe(true);
   });
 });
+
+describe("isConfirmationCode", () => {
+  it("accepts the code Supabase sends, 6 to 10 digits (projects can set 8), with spaces ignored", async () => {
+    const { isConfirmationCode } = await import("@/lib/confirm-email");
+    expect(isConfirmationCode("123456")).toBe(true);
+    expect(isConfirmationCode("12345678")).toBe(true);
+    expect(isConfirmationCode("1234 5678")).toBe(true);
+    expect(isConfirmationCode("12345")).toBe(false);
+    expect(isConfirmationCode("12345678901")).toBe(false);
+    expect(isConfirmationCode("12ab56")).toBe(false);
+  });
+});

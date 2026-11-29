@@ -23,7 +23,7 @@ export async function findUserByEmail(email: string): Promise<User | null> {
 }
 
 /**
- * Emails a fresh 6-digit code and link to an account that joined with the join code but hasn't
+ * Emails a fresh code and link to an account that joined with the join code but hasn't
  * confirmed its email yet. At most one a minute; a new code replaces the previous one.
  */
 export async function sendConfirmationCode(user: User): Promise<SendResult> {
