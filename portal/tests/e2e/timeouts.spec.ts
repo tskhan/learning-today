@@ -1,0 +1,103 @@
+import { expect, test } from "@playwright/test";
+import { createMember, loginAs } from "../helpers/members";
+import { SECRET_KEY } from "../helpers/env";
+import { signTime } from "../../lib/signed-time";
+
+const MIN = 60_000;
+/** A form timestamp or last-seen cookie signed like the server does, `minutesAgo` minutes in the past. */
+const signedAgo = (purpose: string, minutesAgo: number) => signTime(Date.now() - minutesAgo * MIN, `${purpose}:${SECRET_KEY}`);
+
+test("a sign-in form sent after 10 minutes is refused, keeps the email, and works when sent again", async ({ page }) => {
+  await page.goto("/forgot-password");
+  await page.locator('input[name="form_ts"]').evaluate((el, v) => ((el as HTMLInputElement).value = v), await signedAgo("form", 11));
+  await page.getByLabel("Email").fill("someone@test.dev");
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByText("This page timed out after 10 minutes. Please try again.")).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveValue("someone@test.dev");
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByText("If that email has an account, a reset link is on its way.")).toBeVisible();
+});
+
+test("logging in from a page left open over 10 minutes asks again, without keeping the password", async ({ page }) => {
+  const m = await createMember();
+  await page.goto("/login");
+  await page.locator('input[name="form_ts"]').evaluate((el, v) => ((el as HTMLInputElement).value = v), await signedAgo("form", 11));
+  await page.getByLabel("Email").fill(m.email);
+  await page.getByLabel("Password").fill(m.password);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByText("This page timed out after 10 minutes.")).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveValue(m.email);
+  await expect(page.getByLabel("Password")).toHaveValue("");
+  await page.getByLabel("Password").fill(m.password);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("every sign-in form carries a timestamp", async ({ page }) => {
+  for (const [path, forms] of [["/login", 1], ["/signup", 1], ["/forgot-password", 1], ["/verify-email?email=a%40b.cd", 2]] as const) {
+    await page.goto(path);
+    expect(await page.locator('form input[name="form_ts"]').count(), path).toBe(forms);
+  }
+  // the new-password form only shows to someone signed in from a reset link
+  const m = await createMember();
+  await loginAs(page, m);
+  await page.goto("/reset-password");
+  await expect(page.locator('form input[name="form_ts"]')).toHaveCount(1);
+});
+
+test("a sign-in page says when it has timed out", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/login");
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText(/timed out/)).toHaveCount(0);
+  await page.clock.fastForward(10 * MIN + 1000);
+  await expect(page.getByText("This page has timed out. Sending it will ask you to try again.")).toBeVisible();
+});
+
+test("a member inactive for over 30 minutes is signed out, then sent back after logging in", async ({ page, context }) => {
+  const m = await createMember();
+  await loginAs(page, m);
+  await context.addCookies([{ name: "lt_seen", value: await signedAgo("seen", 31), url: "http://localhost:3000" }]);
+  await page.goto("/classes");
+  await expect(page).toHaveURL(/\/login\?.*timeout=1/);
+  await expect(page.getByText("You were signed out after 30 minutes without activity.")).toBeVisible();
+  await page.getByLabel("Email").fill(m.email);
+  await page.getByLabel("Password").fill(m.password);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL("/classes");
+});
+
+test("a recently active member isn't signed out", async ({ page, context }) => {
+  const m = await createMember();
+  await loginAs(page, m);
+  await context.addCookies([{ name: "lt_seen", value: await signedAgo("seen", 20), url: "http://localhost:3000" }]);
+  await page.goto("/classes");
+  await expect(page).toHaveURL("/classes");
+});
+
+test("the portal warns a minute before signing out, and Stay signed in keeps you in", async ({ page }) => {
+  await page.clock.install();
+  const m = await createMember();
+  await loginAs(page, m);
+  await page.clock.fastForward(29 * MIN + 1000);
+  const dialog = page.getByRole("dialog", { name: "You'll be signed out soon" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Stay signed in" }).click();
+  await expect(dialog).toBeHidden();
+  await page.clock.fastForward(20 * MIN);
+  await expect(page).toHaveURL("/");
+  await page.clock.fastForward(11 * MIN);
+  await expect(page).toHaveURL(/\/login\?.*timeout=1/);
+  await expect(page.getByText("You were signed out after 30 minutes without activity.")).toBeVisible();
+});
+
+test("typing counts as activity, so writing a long reply doesn't time out", async ({ page }) => {
+  await page.clock.install();
+  const m = await createMember();
+  await loginAs(page, m);
+  await page.clock.fastForward(25 * MIN);
+  await page.keyboard.press("Shift");
+  await page.clock.fastForward(25 * MIN);
+  await expect(page.getByRole("dialog", { name: "You'll be signed out soon" })).toHaveCount(0);
+  await expect(page).toHaveURL("/");
+});

@@ -2,14 +2,16 @@
 import { useKeptActionState } from "@/app/components/useKeptActionState";
 import { signUp } from "../actions";
 import { FormMessage } from "@/app/components/FormMessage";
+import { FormStamp } from "@/app/components/FormStamp";
 import { SubmitButton } from "@/app/components/SubmitButton";
 
-export function SignupForm() {
+export function SignupForm({ formToken }: { formToken: string }) {
   const [state, action] = useKeptActionState(signUp, ["full_name", "email", "join_code"]);
   const v = state?.values ?? {};
   return (
     <form action={action}>
       <FormMessage state={state} />
+      <FormStamp key={state?.token ?? formToken} token={state?.token ?? formToken} />
       <div className="form-row">
         <label htmlFor="full_name">Full name</label>
         <input id="full_name" name="full_name" type="text" autoComplete="name" maxLength={80} defaultValue={v.full_name ?? ""} required />

@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_URL } from "./url";
 import { contentSecurityPolicy, newNonce } from "@/lib/csp";
+import { signTime } from "@/lib/signed-time";
+import { idleExpired, SEEN_COOKIE, timeKey } from "@/lib/session-idle";
 
 export const PUBLIC_PATHS = ["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/auth/confirm"];
 
@@ -57,6 +59,26 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     Object.entries(cacheHeaders).forEach(([key, value]) => redirect.headers.set(key, value));
     return redirect;
+  }
+
+  // Signed-in members are signed out after 30 minutes without a request (lib/session-idle.ts).
+  if (signedIn && !isPublic(request.nextUrl.pathname)) {
+    const key = timeKey("seen");
+    if (await idleExpired(request.cookies.get(SEEN_COOKIE)?.value, key)) {
+      await supabase.auth.signOut();
+      const url = request.nextUrl.clone();
+      const next = request.nextUrl.pathname + request.nextUrl.search;
+      url.pathname = "/login";
+      url.search = `?timeout=1&next=${encodeURIComponent(next)}`;
+      const redirect = NextResponse.redirect(url);
+      response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+      redirect.cookies.delete(SEEN_COOKIE);
+      Object.entries(cacheHeaders).forEach(([k, value]) => redirect.headers.set(k, value));
+      return redirect;
+    }
+    response.cookies.set(SEEN_COOKIE, await signTime(Date.now(), key), {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24,
+    });
   }
   return response;
 }

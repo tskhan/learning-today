@@ -10,11 +10,13 @@ import { ipFromHeaders, JOIN_CODE_LIMIT, recordWrongCode, tooManyWrongCodes } fr
 import { loginErrorMessage, REMOVED_MESSAGE as REMOVED, unavailableMessage } from "@/lib/errors";
 import { activateConfirmedJoiner, findUserByEmail, SEND_ERRORS, sendConfirmationCode } from "@/lib/email-confirmation";
 import { isConfirmationCode } from "@/lib/confirm-email";
+import { withinFormLimit } from "@/lib/form-limit";
+import { forgetActivity, markActive } from "@/lib/session-idle-server";
 
 const verifyPage = (email: string, extra = "") => `/verify-email?email=${encodeURIComponent(email)}${extra}`;
 
 
-export async function signUp(_prev: FormState, fd: FormData): Promise<FormState> {
+async function signUpNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const fullName = cleanText(field(fd, "full_name"), LIMITS.name);
   const email = field(fd, "email").trim().toLowerCase();
   const password = field(fd, "password");
@@ -64,7 +66,7 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
 }
 
 /** Checks the code from the confirmation email, then activates the account and signs in. */
-export async function verifyEmail(_prev: FormState, fd: FormData): Promise<FormState> {
+async function verifyEmailNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const email = field(fd, "email").trim().toLowerCase();
   const code = field(fd, "code").replace(/\s+/g, "");
   if (!isEmail(email)) return { error: "Enter the email you joined with." };
@@ -78,11 +80,12 @@ export async function verifyEmail(_prev: FormState, fd: FormData): Promise<FormS
     await supabase.auth.signOut();
     return { error: REMOVED };
   }
+  await markActive();
   redirect("/");
 }
 
 /** Sends a new confirmation code (at most one a minute). */
-export async function resendConfirmation(_prev: FormState, fd: FormData): Promise<FormState> {
+async function resendConfirmationNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const email = field(fd, "email").trim().toLowerCase();
   if (!isEmail(email)) return { error: "Enter the email you joined with." };
   const user = await findUserByEmail(email);
@@ -92,7 +95,7 @@ export async function resendConfirmation(_prev: FormState, fd: FormData): Promis
   return { ok: "A new code is on its way. Check your inbox and spam folder." };
 }
 
-export async function logIn(_prev: FormState, fd: FormData): Promise<FormState> {
+async function logInNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const email = field(fd, "email").trim().toLowerCase();
   const password = field(fd, "password");
   const next = safeNext(fd.get("next"));
@@ -116,16 +119,26 @@ export async function logIn(_prev: FormState, fd: FormData): Promise<FormState> 
     await supabase.auth.signOut();
     return { error: REMOVED };
   }
+  await markActive();
   redirect(next);
 }
 
 export async function logOut(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  await forgetActivity();
   redirect("/login");
 }
 
-export async function requestReset(_prev: FormState, fd: FormData): Promise<FormState> {
+/** Signs out a member who was inactive for 30 minutes; after logging in again they return to `path`. */
+export async function signOutAfterIdle(path: string): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  await forgetActivity();
+  redirect(`/login?timeout=1&next=${encodeURIComponent(safeNext(path))}`);
+}
+
+async function requestResetNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const email = field(fd, "email").trim().toLowerCase();
   if (!isEmail(email)) return { error: "Enter a valid email address." };
   const supabase = await createClient();
@@ -135,7 +148,7 @@ export async function requestReset(_prev: FormState, fd: FormData): Promise<Form
   return { ok: "If that email has an account, a reset link is on its way. Check your inbox and spam folder." };
 }
 
-export async function setNewPassword(_prev: FormState, fd: FormData): Promise<FormState> {
+async function setNewPasswordNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const password = field(fd, "password");
   const confirm = field(fd, "confirm");
   if (password.length < 8) return { error: "Choose a password of at least 8 characters." };
@@ -151,5 +164,26 @@ export async function setNewPassword(_prev: FormState, fd: FormData): Promise<Fo
     }
     return { error: "We couldn't save your new password. Please try again." };
   }
+  await markActive();
   redirect("/?reset=1");
+}
+
+// Every sign-in form expires 10 minutes after its page (or its last answer) was sent (lib/form-limit.ts).
+export async function signUp(prev: FormState, fd: FormData): Promise<FormState> {
+  return withinFormLimit(fd, () => signUpNow(prev, fd));
+}
+export async function verifyEmail(prev: FormState, fd: FormData): Promise<FormState> {
+  return withinFormLimit(fd, () => verifyEmailNow(prev, fd));
+}
+export async function resendConfirmation(prev: FormState, fd: FormData): Promise<FormState> {
+  return withinFormLimit(fd, () => resendConfirmationNow(prev, fd));
+}
+export async function logIn(prev: FormState, fd: FormData): Promise<FormState> {
+  return withinFormLimit(fd, () => logInNow(prev, fd));
+}
+export async function requestReset(prev: FormState, fd: FormData): Promise<FormState> {
+  return withinFormLimit(fd, () => requestResetNow(prev, fd));
+}
+export async function setNewPassword(prev: FormState, fd: FormData): Promise<FormState> {
+  return withinFormLimit(fd, () => setNewPasswordNow(prev, fd));
 }

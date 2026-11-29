@@ -2,6 +2,7 @@
 import { useKeptActionState } from "@/app/components/useKeptActionState";
 import { resendConfirmation, verifyEmail } from "../actions";
 import { FormMessage } from "@/app/components/FormMessage";
+import { FormStamp } from "@/app/components/FormStamp";
 import { SubmitButton } from "@/app/components/SubmitButton";
 
 /** The email field: shown when the page didn't get one, hidden otherwise. */
@@ -15,11 +16,12 @@ function EmailField({ email, id }: { email: string; id: string }) {
   );
 }
 
-export function VerifyForm({ email }: { email: string }) {
+export function VerifyForm({ email, formToken }: { email: string; formToken: string }) {
   const [state, action] = useKeptActionState(verifyEmail, ["code"]);
   return (
     <form action={action}>
       <FormMessage state={state} />
+      <FormStamp key={state?.token ?? formToken} token={state?.token ?? formToken} />
       <EmailField email={email} id="verify-email" />
       <div className="form-row">
         <label htmlFor="code">Confirmation code</label>
@@ -40,11 +42,12 @@ export function VerifyForm({ email }: { email: string }) {
   );
 }
 
-export function ResendForm({ email }: { email: string }) {
+export function ResendForm({ email, formToken }: { email: string; formToken: string }) {
   const [state, action] = useKeptActionState(resendConfirmation, []);
   return (
     <form action={action}>
       <FormMessage state={state} />
+      <FormStamp key={state?.token ?? formToken} token={state?.token ?? formToken} />
       <EmailField email={email} id="resend-email" />
       <button type="submit" className="link-button">Send a new code</button>
     </form>
