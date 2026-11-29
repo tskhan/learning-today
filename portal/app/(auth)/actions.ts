@@ -8,6 +8,9 @@ import { field, safeNext, type FormState } from "@/lib/forms";
 import { isEmail } from "@/lib/email-address";
 import { ipFromHeaders, JOIN_CODE_LIMIT, recordWrongCode, tooManyWrongCodes } from "@/lib/signup-throttle";
 import { loginErrorMessage, REMOVED_MESSAGE as REMOVED, unavailableMessage } from "@/lib/errors";
+import { activateConfirmedJoiner, findUserByEmail, SEND_ERRORS, sendConfirmationCode } from "@/lib/email-confirmation";
+
+const verifyPage = (email: string, extra = "") => `/verify-email?email=${encodeURIComponent(email)}${extra}`;
 
 
 export async function signUp(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -37,11 +40,14 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
     return { error: "That join code isn't right. Ask in the Batch 91 WhatsApp group for the current code." };
   }
 
+  // The account starts unconfirmed (and, like every new account, removed). Confirming the email
+  // activates it; only accounts marked joined_with_code here can be activated that way.
   const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
     password,
-    email_confirm: true,
+    email_confirm: false,
     user_metadata: { full_name: fullName },
+    app_metadata: { joined_with_code: true },
   });
   if (createError) {
     if (createError.code === "email_exists" || /already/i.test(createError.message)) {
@@ -52,18 +58,37 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
     return { error: "We couldn't create your account. Please try again." };
   }
 
-  // The database starts every new account as removed; only this form, after checking the join code, activates it.
-  const { error: activateError } = await admin.from("profiles").update({ status: "active" }).eq("id", created.user.id);
-  if (activateError) {
-    console.error("signUp: could not activate the new account", activateError);
-    await admin.auth.admin.deleteUser(created.user.id);
-    return { error: "We couldn't create your account. Please try again." };
-  }
+  const sent = await sendConfirmationCode(created.user);
+  redirect(verifyPage(email, "ok" in sent ? "" : "&unsent=1"));
+}
 
+/** Checks the 6-digit code from the confirmation email, then activates the account and signs in. */
+export async function verifyEmail(_prev: FormState, fd: FormData): Promise<FormState> {
+  const email = field(fd, "email").trim().toLowerCase();
+  const code = field(fd, "code").replace(/\s+/g, "");
+  if (!isEmail(email)) return { error: "Enter the email you joined with." };
+  if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from the email." };
   const supabase = await createClient();
-  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-  if (signInError) redirect("/login");
+  const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+  if (error || !data.user) return { error: "That code isn't right or has expired. Check the latest email, or send a new code." };
+  await activateConfirmedJoiner(data.user.id);
+  const { data: profile } = await createAdminClient().from("profiles").select("status").eq("id", data.user.id).maybeSingle();
+  if (profile?.status !== "active") {
+    await supabase.auth.signOut();
+    return { error: REMOVED };
+  }
   redirect("/");
+}
+
+/** Sends a new confirmation code (at most one a minute). */
+export async function resendConfirmation(_prev: FormState, fd: FormData): Promise<FormState> {
+  const email = field(fd, "email").trim().toLowerCase();
+  if (!isEmail(email)) return { error: "Enter the email you joined with." };
+  const user = await findUserByEmail(email);
+  if (!user) return { error: SEND_ERRORS["not-found"] };
+  const sent = await sendConfirmationCode(user);
+  if ("error" in sent) return { error: SEND_ERRORS[sent.error] };
+  return { ok: "A new code is on its way. Check your inbox and spam folder." };
 }
 
 export async function logIn(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -74,6 +99,12 @@ export async function logIn(_prev: FormState, fd: FormData): Promise<FormState> 
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  // Supabase says "email not confirmed" only after the password was right.
+  if (error?.code === "email_not_confirmed") {
+    const user = await findUserByEmail(email);
+    if (user) await sendConfirmationCode(user);
+    redirect(verifyPage(email, "&from=login"));
+  }
   if (error) return { error: loginErrorMessage(error) };
   const { data: profile } = await createAdminClient()
     .from("profiles")

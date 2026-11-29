@@ -16,9 +16,13 @@ export default async function MembersPage() {
     admin.from("homework_status").select("user_id"),
   ]);
   const emails = new Map<string, string>();
+  const waiting = new Set<string>(); // joined, but the email isn't confirmed yet
   for (let page = 1; page <= 20; page++) {
     const { data } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    for (const u of data?.users ?? []) emails.set(u.id, u.email ?? "");
+    for (const u of data?.users ?? []) {
+      emails.set(u.id, u.email ?? "");
+      if (!u.email_confirmed_at && u.app_metadata?.joined_with_code) waiting.add(u.id);
+    }
     if (!data || data.users.length < 1000) break;
   }
   const count = (rows: Array<{ user_id: string }> | null) => {
@@ -52,7 +56,15 @@ export default async function MembersPage() {
                     <span className="small muted">Joined {formatDate(p.joined_at)}</span>
                   </td>
                   <td>{p.role}</td>
-                  <td>{p.status === "active" ? <span className="badge badge-done">active</span> : <span className="badge badge-overdue">removed</span>}</td>
+                  <td>
+                    {p.status === "active" ? (
+                      <span className="badge badge-done">active</span>
+                    ) : waiting.has(p.id) ? (
+                      <span className="badge" title="Joined with the join code, but hasn't confirmed the email yet">Waiting for email</span>
+                    ) : (
+                      <span className="badge badge-overdue">removed</span>
+                    )}
+                  </td>
                   <td className="small">{reviews.get(p.id) ?? 0} classes reviewed<br />{done.get(p.id) ?? 0} homework done</td>
                   <td>
                     {self ? (

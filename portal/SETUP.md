@@ -52,7 +52,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Username: `resend`
    - Password: the Resend key from step 4
    - Click **Save**.
-6. **A key for the new-class emails.** Back in Resend, **API Keys → Create API key** again: name it `portal-class-emails`, permission **Sending access**, domain `learning-today.com`. Copy it (shown once) for the `RESEND_API_KEY` variable in step 3. (If the portal is already live: Vercel → your project → **Settings → Environment Variables → Add**, name `RESEND_API_KEY`, mark it **Sensitive**, then **Deployments → … → Redeploy**.)
+6. **A key for the portal's own emails** (email-confirmation codes when someone joins, and new-class emails). Back in Resend, **API Keys → Create API key** again: name it `portal-class-emails`, permission **Sending access**, domain `learning-today.com`. Copy it (shown once) for the `RESEND_API_KEY` variable in step 3. (If the portal is already live: Vercel → your project → **Settings → Environment Variables → Add**, name `RESEND_API_KEY`, mark it **Sensitive**, then **Deployments → … → Redeploy**.)
 
 ## 3. Vercel: hosting the portal
 
@@ -68,7 +68,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
      | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | your `sb_publishable_…` key |
      | `SUPABASE_SECRET_KEY` | your `sb_secret_…` key |
      | `NEXT_PUBLIC_SITE_URL` | `https://portal.learning-today.com` |
-     | `RESEND_API_KEY` | a Resend API key for the new-class emails (see step 2.6); mark it **Sensitive** |
+     | `RESEND_API_KEY` | a Resend API key for the confirmation and new-class emails (see step 2.6); mark it **Sensitive**. Without it nobody can finish joining |
 
 3. Click **Deploy** and wait for the confetti. Vercel gives you a temporary address ending in `.vercel.app`.
 4. Under **Settings → Git**, check that the **Production Branch** is `main`. From now on, every change merged into `main` updates the portal automatically.
@@ -95,6 +95,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
 
 ## Good to know
 
+- **Email confirmation:** people who join get a 6-digit code (and a link) by email and must confirm before their account works. Supabase's own "Confirm email" setting stays **off**: the portal sends this email itself through Resend. Admin → Members shows joiners who haven't confirmed as **Waiting for email**.
 - **New-class emails:** the first time a class guide is published, every active member who hasn't turned it off in Profile gets an email (the admin who published it doesn't). Admin → Classes shows when members were emailed; if sending failed or `RESEND_API_KEY` wasn't set yet, an **Email members** button appears there. Old classes are never announced. Resend's free plan sends up to 100 emails a day and 3,000 a month, enough for one email per class to a batch of under 100.
 
 - **Updating the database later:** each new file in `supabase/migrations/` says at the top whether to run it before or after merging the matching change. Run it once, in the SQL Editor, in date order.

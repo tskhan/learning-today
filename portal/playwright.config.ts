@@ -12,15 +12,22 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"]],
   use: { baseURL: "http://localhost:3000", trace: "off" },
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000/",
-    reuseExistingServer: true,
-    // Class emails go to a stand-in for Resend that the notification tests run (port 54399),
-    // never to the real service.
-    env: { RESEND_API_KEY: "test-key", RESEND_API_URL: "http://127.0.0.1:54399/emails/batch" },
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      // Emails (class guides, email confirmation) go to a stand-in for Resend, never the real service.
+      command: "node tests/helpers/resend-standin.mjs",
+      url: "http://127.0.0.1:54399/",
+      reuseExistingServer: true,
+      timeout: 20_000,
+    },
+    {
+      command: "npm run dev",
+      url: "http://localhost:3000/",
+      reuseExistingServer: true,
+      env: { RESEND_API_KEY: "test-key", RESEND_API_URL: "http://127.0.0.1:54399/emails/batch" },
+      timeout: 180_000,
+    },
+  ],
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], launchOptions }, grepInvert: /@phone/ },
     { name: "phone", use: { ...devices["Pixel 7"], launchOptions }, grep: /@phone/ },

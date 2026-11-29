@@ -216,7 +216,7 @@ test("change the join code", async ({ page, browser }) => {
   await signup("batch91-change-me");
   await expect(sp.getByText("That join code isn't right.")).toBeVisible();
   await signup("newcode-2026");
-  await expect(sp).toHaveURL("/");
+  await expect(sp).toHaveURL(/\/verify-email/);
   await ctx.close();
 });
 
@@ -241,4 +241,21 @@ test("deleting a class needs its number typed", async ({ page }) => {
   await page.getByRole("button", { name: "Delete class" }).click();
   await expect(page).toHaveURL("/admin/classes");
   await expect(page.getByText("Delete this class")).toHaveCount(0);
+});
+
+test("Admin → Members shows a joiner who hasn't confirmed yet as waiting for email", async ({ page, browser }) => {
+  const ctx = await browser.newContext();
+  const sp = await ctx.newPage();
+  const email = `waiting${Date.now()}@test.dev`;
+  await sp.goto("/signup");
+  await sp.getByLabel("Full name").fill("Waiting Joiner");
+  await sp.getByLabel("Email").fill(email);
+  await sp.getByLabel("Password").fill("password-123");
+  await sp.getByLabel("Join code").fill("batch91-change-me");
+  await sp.getByRole("button", { name: "Join the batch" }).click();
+  await expect(sp).toHaveURL(/\/verify-email/);
+  await ctx.close();
+  const admin = await createMember({ role: "admin" });
+  await loginAs(page, admin, "/admin/members");
+  await expect(page.locator("tr", { hasText: email }).getByText("Waiting for email")).toBeVisible();
 });

@@ -1,21 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { activateConfirmedJoiner } from "@/lib/email-confirmation";
 
 /**
- * Opens a password-reset link: verifies the one-time token, then goes to the page for choosing a
- * new password. Only password-reset links are accepted (other kinds of Supabase link aren't used
- * by the portal, and accepting them would let someone sign a visitor into the wrong account), and
- * where it goes next is fixed, never taken from the link.
+ * Opens links from the portal's emails: password resets (type=recovery, then the page for choosing a
+ * new password) and email confirmation after joining (type=email, which activates the new account).
+ * Other kinds of Supabase link aren't accepted, and where each goes next is fixed, never taken from
+ * the link.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type");
+  const go = (path: string) => NextResponse.redirect(new URL(path, request.url));
 
   if (tokenHash && type === "recovery") {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL("/reset-password", request.url));
+    if (!error) return go("/reset-password");
+    return go("/forgot-password?expired=1");
   }
-  return NextResponse.redirect(new URL("/forgot-password?expired=1", request.url));
+  if (tokenHash && type === "email") {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
+    if (!error && data.user) {
+      await activateConfirmedJoiner(data.user.id);
+      return go("/");
+    }
+    return go("/verify-email?expired=1");
+  }
+  return go("/forgot-password?expired=1");
 }
