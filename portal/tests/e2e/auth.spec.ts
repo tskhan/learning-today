@@ -3,11 +3,11 @@ import { adminClient, clearSignupAttempts, createMember, loginAs } from "../help
 import { latestLinkTo } from "../helpers/mailpit";
 import { clearOutbox, sentEmails } from "../helpers/outbox";
 
-/** The 6-digit code from the latest confirmation email sent to `email`. */
+/** The code (6 to 10 digits) from the latest confirmation email sent to `email`. */
 async function confirmationCode(email: string): Promise<string> {
   await expect.poll(async () => (await sentEmails(email)).filter((m) => m.subject.includes("Confirm your email")).length, { timeout: 15_000 }).toBeGreaterThan(0);
   const mails = (await sentEmails(email)).filter((m) => m.subject.includes("Confirm your email"));
-  return mails.at(-1)!.text.match(/\b(\d{6})\b/)![1];
+  return mails.at(-1)!.text.match(/\b(\d{6,10})\b/)![1];
 }
 
 test.beforeEach(async () => {

@@ -28,9 +28,9 @@ export function VerifyForm({ email }: { email: string }) {
           name="code"
           inputMode="numeric"
           autoComplete="one-time-code"
-          pattern="\d{6}"
-          maxLength={6}
-          placeholder="123456"
+          pattern="\s*(\d\s*){6,10}"
+          maxLength={14}
+          placeholder="12345678"
           defaultValue={state?.values?.code ?? ""}
           required
         />

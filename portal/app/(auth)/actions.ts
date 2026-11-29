@@ -9,6 +9,7 @@ import { isEmail } from "@/lib/email-address";
 import { ipFromHeaders, JOIN_CODE_LIMIT, recordWrongCode, tooManyWrongCodes } from "@/lib/signup-throttle";
 import { loginErrorMessage, REMOVED_MESSAGE as REMOVED, unavailableMessage } from "@/lib/errors";
 import { activateConfirmedJoiner, findUserByEmail, SEND_ERRORS, sendConfirmationCode } from "@/lib/email-confirmation";
+import { isConfirmationCode } from "@/lib/confirm-email";
 
 const verifyPage = (email: string, extra = "") => `/verify-email?email=${encodeURIComponent(email)}${extra}`;
 
@@ -62,12 +63,12 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
   redirect(verifyPage(email, "ok" in sent ? "" : "&unsent=1"));
 }
 
-/** Checks the 6-digit code from the confirmation email, then activates the account and signs in. */
+/** Checks the code from the confirmation email, then activates the account and signs in. */
 export async function verifyEmail(_prev: FormState, fd: FormData): Promise<FormState> {
   const email = field(fd, "email").trim().toLowerCase();
   const code = field(fd, "code").replace(/\s+/g, "");
   if (!isEmail(email)) return { error: "Enter the email you joined with." };
-  if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from the email." };
+  if (!isConfirmationCode(code)) return { error: "Enter the code from the email (only the digits)." };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
   if (error || !data.user) return { error: "That code isn't right or has expired. Check the latest email, or send a new code." };

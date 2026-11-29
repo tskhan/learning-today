@@ -1,3 +1,11 @@
+/**
+ * True for a code as Supabase sends it: digits only, 6 to 10 of them (the length is a project
+ * setting; the live project uses 8). Spaces are ignored.
+ */
+export function isConfirmationCode(code: string): boolean {
+  return /^\d{6,10}$/.test(code.replace(/\s+/g, ""));
+}
+
 /** At most one confirmation code a minute per account. */
 export const CONFIRM_RESEND_SECONDS = 60;
 
@@ -11,7 +19,7 @@ const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
 /**
- * The "confirm your email" message sent after joining: a 6-digit code to type on the portal and a
+ * The "confirm your email" message sent after joining: a code to type on the portal and a
  * link that does the same. Plain and short, like the class emails.
  */
 export function buildConfirmEmail({ name, code, link }: { name: string; code: string; link: string }): { subject: string; text: string; html: string } {
