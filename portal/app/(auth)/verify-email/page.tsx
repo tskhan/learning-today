@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { issueFormToken } from "@/lib/form-limit";
 import Link from "next/link";
 import { ResendForm, VerifyForm } from "./VerifyForms";
 
@@ -6,6 +7,7 @@ export const metadata: Metadata = { title: "Confirm your email" };
 
 export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ email?: string; from?: string; unsent?: string; expired?: string }> }) {
   const { email = "", from, unsent, expired } = await searchParams;
+  const formToken = await issueFormToken();
   return (
     <div className="stack">
       <div>
@@ -23,8 +25,8 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
           We sent a code{email ? <> to <b>{email}</b></> : null}. Enter it below, or open the link in the email. It expires in an hour; check your spam folder if you can&apos;t see it.
         </p>
       </div>
-      <VerifyForm email={email} />
-      <ResendForm email={email} />
+      <VerifyForm email={email} formToken={formToken} />
+      <ResendForm email={email} formToken={formToken} />
       <p className="small">
         <Link href="/login">Back to log in</Link>
       </p>

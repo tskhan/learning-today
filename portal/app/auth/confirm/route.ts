@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { activateConfirmedJoiner } from "@/lib/email-confirmation";
+import { markActive } from "@/lib/session-idle-server";
 
 /**
  * Opens links from the portal's emails: password resets (type=recovery, then the page for choosing a
@@ -17,7 +18,10 @@ export async function GET(request: NextRequest) {
   if (tokenHash && type === "recovery") {
     const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: tokenHash });
-    if (!error) return go("/reset-password");
+    if (!error) {
+      await markActive();
+      return go("/reset-password");
+    }
     return go("/forgot-password?expired=1");
   }
   if (tokenHash && type === "email") {
@@ -25,6 +29,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await supabase.auth.verifyOtp({ type: "email", token_hash: tokenHash });
     if (!error && data.user) {
       await activateConfirmedJoiner(data.user.id);
+      await markActive();
       return go("/");
     }
     return go("/verify-email?expired=1");

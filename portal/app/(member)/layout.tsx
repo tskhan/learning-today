@@ -3,6 +3,7 @@ import { Nav } from "@/app/components/Nav";
 import { Suspense } from "react";
 import { requireMember } from "@/lib/auth";
 import { FlashError } from "@/app/components/FlashError";
+import { SessionTimeout } from "@/app/components/SessionTimeout";
 
 export default async function MemberLayout({ children }: { children: React.ReactNode }) {
   const member = await requireMember();
@@ -18,6 +19,7 @@ export default async function MemberLayout({ children }: { children: React.React
         </Suspense>
         {children}
       </main>
+      <SessionTimeout />
     </>
   );
 }

@@ -1,4 +1,4 @@
-export type FormState = { error?: string; ok?: string; values?: Record<string, string> } | undefined;
+export type FormState = { error?: string; ok?: string; values?: Record<string, string>; token?: string } | undefined;
 
 const BASE = "https://portal.invalid";
 

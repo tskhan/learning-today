@@ -1,0 +1,41 @@
+import { describe, expect, it } from "vitest";
+import { signTime, readSignedTime } from "@/lib/signed-time";
+import { FORM_LIMIT_MS, formTokenExpired } from "@/lib/form-limit-core";
+import { IDLE_LIMIT_MS, idleExpired } from "@/lib/session-idle";
+
+const KEY = "test-secret";
+const NOW = Date.parse("2026-11-29T10:00:00Z");
+
+describe("signed times", () => {
+  it("round-trips a time and refuses edited or foreign tokens", async () => {
+    const t = await signTime(NOW, KEY);
+    expect(await readSignedTime(t, KEY)).toBe(NOW);
+    expect(await readSignedTime(t.replace(/^\d+/, String(NOW + 60_000)), KEY)).toBeNull();
+    expect(await readSignedTime(t, "other-key")).toBeNull();
+    expect(await readSignedTime("", KEY)).toBeNull();
+    expect(await readSignedTime("nonsense", KEY)).toBeNull();
+  });
+});
+
+describe("sign-in forms time out after 10 minutes", () => {
+  it("allows up to 10 minutes and refuses later, missing or tampered tokens", async () => {
+    expect(FORM_LIMIT_MS).toBe(10 * 60_000);
+    const t = await signTime(NOW, KEY);
+    expect(await formTokenExpired(t, KEY, NOW + 9 * 60_000)).toBe(false);
+    expect(await formTokenExpired(t, KEY, NOW + 10 * 60_000 + 1)).toBe(true);
+    expect(await formTokenExpired(null, KEY, NOW)).toBe(true);
+    expect(await formTokenExpired(t + "x", KEY, NOW)).toBe(true);
+  });
+});
+
+describe("signed-in members time out after 30 minutes idle", () => {
+  it("expires only a valid cookie older than 30 minutes", async () => {
+    expect(IDLE_LIMIT_MS).toBe(30 * 60_000);
+    const seen = await signTime(NOW, KEY);
+    expect(await idleExpired(seen, KEY, NOW + 29 * 60_000)).toBe(false);
+    expect(await idleExpired(seen, KEY, NOW + 30 * 60_000 + 1)).toBe(true);
+    // no or unreadable cookie: not expired (it is set fresh), so members aren't signed out by a deploy
+    expect(await idleExpired(undefined, KEY, NOW)).toBe(false);
+    expect(await idleExpired("garbage", KEY, NOW)).toBe(false);
+  });
+});

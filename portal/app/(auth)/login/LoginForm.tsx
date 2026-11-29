@@ -2,13 +2,15 @@
 import { useKeptActionState } from "@/app/components/useKeptActionState";
 import { logIn } from "../actions";
 import { FormMessage } from "@/app/components/FormMessage";
+import { FormStamp } from "@/app/components/FormStamp";
 import { SubmitButton } from "@/app/components/SubmitButton";
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, formToken }: { next: string; formToken: string }) {
   const [state, action] = useKeptActionState(logIn, ["email"]);
   return (
     <form action={action}>
       <FormMessage state={state} />
+      <FormStamp key={state?.token ?? formToken} token={state?.token ?? formToken} />
       <input type="hidden" name="next" value={next} />
       <div className="form-row">
         <label htmlFor="email">Email</label>
