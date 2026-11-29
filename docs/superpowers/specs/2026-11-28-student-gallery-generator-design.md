@@ -69,7 +69,7 @@ Screenshots are working files only: written to a git-ignored `data/gallery/.shot
 
 ## Scoring (methodVersion 1)
 
-All four categories are 0–100. **Overall = plain average of the four, rounded half to even** (the existing contract). Ranks: competition ranks among rated sites (the existing contract).
+All four categories are 0–100. **Overall = weighted average: concept 40%, design 25%, usability 20%, uniqueness 15%, rounded half to even** (changed from the plain average on 29 Nov 2026, after the first run showed thin pages outranking strong ones; see `docs/student-gallery.md`). Ranks: competition ranks among rated sites (the existing contract).
 
 ### Usability (measured, 100%)
 

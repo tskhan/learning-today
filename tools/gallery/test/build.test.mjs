@@ -54,7 +54,7 @@ test("seeded sites with no judgment yet use their legacy scores", () => {
   assert.equal(c.kind, "Business");
 });
 
-test("new-method scores: concept judged, design half and half, uniqueness across the gallery, overall averaged", () => {
+test("new-method scores: concept judged, design half and half, uniqueness across the gallery, overall weighted", () => {
   const two = { methodVersion: 1, rubricVersion: 1, sites: {
     [URL1]: site(),
     "https://copy.lovable.app": site({ host: "copy.lovable.app" }),
@@ -65,7 +65,7 @@ test("new-method scores: concept judged, design half and half, uniqueness across
   assert.equal(c.scores.design, 73);       // (70 + 76) / 2
   assert.equal(c.scores.usability, 80);
   assert.equal(c.scores.uniqueness, 0);    // an exact copy of the other site
-  assert.equal(c.scores.overall, 59);      // (82 + 0 + 73 + 80) / 4 = 58.75
+  assert.equal(c.scores.overall, 67);      // (40×82 + 25×73 + 20×80 + 15×0) / 100 = 67.05
   assert.equal(c.kind, "Food & drink");
   assert.equal(c.posted, "20 Oct");
   assert.equal(c.timesPosted, 2);

@@ -2,7 +2,7 @@
    doc). `raw` has a `desktop` and a `phone` object, each with:
    lcpMs, overflow, smallTapFraction, axeSerious, errors, failedRequests,
    contrastFailures, cls, badImages, fontFamilies. measure.mjs writes exactly these fields. */
-import { roundHalfEven } from "../../check-student-gallery.mjs";
+import { overallOf, roundHalfEven } from "../../check-student-gallery.mjs";
 import { hamming, textSimilarity } from "./unique.mjs";
 
 /** 100 at `best`, 0 at `worst`, linear between, clamped and rounded. */
@@ -34,8 +34,8 @@ export function designMeasuredScore(raw) {
 /** Design = half measured, half judged look. */
 export const designScore = (measured, look) => roundHalfEven((measured + look) / 2);
 
-/** Overall = plain average of the four, rounded half to even. */
-export const overallScore = (s) => roundHalfEven((s.concept + s.uniqueness + s.design + s.usability) / 4);
+/** Overall = the weighted average of the four (weights in tools/check-student-gallery.mjs), rounded half to even. */
+export const overallScore = overallOf;
 
 /** True when a site must be (re)judged: new, never judged, changed, or judged under an older rubric. */
 export function needsJudging(saved, fresh, rubricVersion) {

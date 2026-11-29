@@ -33,11 +33,13 @@ test("measured design: contrast 40%, layout shift 30%, images 15%, fonts 15%", (
   assert.equal(designMeasuredScore(raw({ fontFamilies: 7 })), 85);
 });
 
-test("design and overall round half to even", () => {
+test("design rounds half to even; overall is weighted towards concept", () => {
   assert.equal(designScore(85, 84), 84);
   assert.equal(designScore(86, 85), 86);
-  assert.equal(overallScore({ concept: 85, uniqueness: 84, design: 84, usability: 85 }), 84);
-  assert.equal(overallScore({ concept: 86, uniqueness: 85, design: 85, usability: 86 }), 86);
+  // concept 40%, design 25%, usability 20%, uniqueness 15%
+  assert.equal(overallScore({ concept: 80, uniqueness: 80, design: 82, usability: 80 }), 80); // 80.5
+  assert.equal(overallScore({ concept: 81, uniqueness: 80, design: 82, usability: 80 }), 81); // 80.9
+  assert.equal(overallScore({ concept: 62, uniqueness: 82, design: 88, usability: 91 }), 77);
 });
 
 test("needsJudging: new, unjudged, changed or rubric-changed sites only", () => {

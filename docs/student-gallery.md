@@ -30,7 +30,7 @@ The general rule behind both: **every number on the page is computed from the fi
 - Lovable sites go in `<section id="lovable">`, everything else in `<section id="other">`. In each section, `data-i` runs 0, 1, 2… in order.
 - A **rated** site has all five attributes `data-overall`, `data-concept`, `data-uniqueness`, `data-design`, `data-usability`. An **unrated** site (offline or blocking checks) has none of them, no score badge and no rank line.
 - The four numbers shown on a rated card (Concept, Uniqueness, Design, Usability) equal its data attributes.
-- **Overall = the plain average of the four, rounded half to even** (Python's `round()`: 84.5 → 84, 85.5 → 86).
+- **Overall = the weighted average of the four: concept 40%, design 25%, usability 20%, uniqueness 15%, rounded half to even** (Python's `round()`: 80.5 → 80, 81.5 → 82). The weights live in `OVERALL_WEIGHTS` in `tools/check-student-gallery.mjs`. Until 29 November 2026 the overall was the plain average; it changed because a nearly empty page passed the measured checks and outranked strong sites.
 
 ### Ranks
 - Let **R** = the number of rated cards on the page.
