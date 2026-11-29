@@ -2,11 +2,12 @@
    website links students posted. Only links and the dates they were posted are kept: no names,
    phone numbers or message text. The export itself is never copied into the repository.
 
-   node tools/gallery/extract.mjs "<path to the export .txt>" [--export-date YYYY-MM-DD]
+   node tools/gallery/extract.mjs "<path to the export .zip or .txt>" [--export-date YYYY-MM-DD]
 
    Reads Android ("24/11/2026, 21:05 - Name: text") and iPhone ("[24/11/2026, 21:05:33] Name: text")
    exports, day-first or month-first (detected from the file). No dependencies. */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { inflateRawSync } from "node:zlib";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { normaliseUrl } from "./lib/model.mjs";
@@ -16,6 +17,39 @@ const LINE = /^‎?\[?(\d{1,2})[/.](\d{1,2})[/.](\d{2,4}),? [^\]\-]*?(?:\] | - )
 const URL_RE = /\bhttps?:\/\/[^\s<>"'`]+/gi;
 // Links pasted without "https://", on the hosts students use.
 const BARE_RE = /(?<![\w./-])(?:[a-z0-9-]+\.)+(?:lovable\.app|vercel\.app|netlify\.app|github\.io|base44\.app|bolt\.host|freebuff\.app)(?:\/[^\s<>"'`]*)?/gi;
+
+/** The files inside a zip archive, by name (stored or deflated entries; enough for WhatsApp exports). */
+function unzip(buf) {
+  let end = buf.length - 22;
+  while (end >= 0 && buf.readUInt32LE(end) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("This .zip file couldn't be read.");
+  const count = buf.readUInt16LE(end + 10);
+  let p = buf.readUInt32LE(end + 16);
+  const files = new Map();
+  for (let i = 0; i < count; i++) {
+    const method = buf.readUInt16LE(p + 10), size = buf.readUInt32LE(p + 20);
+    const nameLen = buf.readUInt16LE(p + 28), extraLen = buf.readUInt16LE(p + 30), commentLen = buf.readUInt16LE(p + 32);
+    const local = buf.readUInt32LE(p + 42);
+    const name = buf.toString("utf8", p + 46, p + 46 + nameLen);
+    files.set(name, () => {
+      const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
+      const data = buf.subarray(start, start + size);
+      return method === 0 ? data : inflateRawSync(data);
+    });
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  return files;
+}
+
+/** The chat text of a WhatsApp export: a .txt file, or the .zip WhatsApp makes (iPhone "_chat.txt", Android "WhatsApp Chat with …txt"). */
+export function readChatExport(file) {
+  const buf = readFileSync(file);
+  if (buf.readUInt32LE(0) !== 0x04034b50) return buf.toString("utf8");
+  const files = unzip(buf);
+  const name = [...files.keys()].find((n) => /(^|\/)(_chat\.txt|WhatsApp Chat[^/]*\.txt)$/i.test(n)) ?? [...files.keys()].find((n) => /\.txt$/i.test(n));
+  if (!name) throw new Error("There's no WhatsApp chat (.txt) inside this .zip file.");
+  return files.get(name)().toString("utf8");
+}
 
 /** Links that are never student websites: chat and video, documents, social networks, AI tools,
     news, code hosting (github.io pages are kept) and this site itself. Anything else that isn't a
@@ -141,7 +175,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const file = args.find((a) => !a.startsWith("--"));
   const exportDateArg = args.includes("--export-date") ? args[args.indexOf("--export-date") + 1] : null;
   if (!file) {
-    console.error('Usage: node tools/gallery/extract.mjs "<path to the WhatsApp export .txt>" [--export-date YYYY-MM-DD]');
+    console.error('Usage: node tools/gallery/extract.mjs "<path to the WhatsApp export .zip or .txt>" [--export-date YYYY-MM-DD]');
     process.exit(1);
   }
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -149,10 +183,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const removedFile = path.join(root, "data/gallery/removed.json");
   const existing = existsSync(linksFile) ? JSON.parse(readFileSync(linksFile, "utf8")) : { exportDate: null, links: [] };
   const removed = existsSync(removedFile) ? JSON.parse(readFileSync(removedFile, "utf8")) : [];
-  const text = readFileSync(file, "utf8");
+  const text = readChatExport(file);
   const found = parseChat(text);
   if (found.length === 0) {
-    console.error("No links found. Is this a WhatsApp chat export (.txt)?");
+    console.error("No links found. Is this a WhatsApp chat export (.zip or .txt)?");
     process.exit(1);
   }
   const { links, added, skipped } = mergeLinks(existing, found, removed);

@@ -75,3 +75,12 @@ test("social, AI-tool, news and code-hosting links are never student websites", 
   assert.deepEqual(parseChat(text), []);
   assert.deepEqual(parseChat("24/11/2026, 10:00 - Someone: https://user.github.io/portfolio"), [{ url: "https://user.github.io/portfolio", date: "2026-11-24" }]);
 });
+
+test("a WhatsApp .zip export is read directly (iPhone _chat.txt or Android 'WhatsApp Chat with …')", async () => {
+  const { readChatExport } = await import("../extract.mjs");
+  const at = (f) => new URL(`./fixtures/${f}`, import.meta.url).pathname;
+  assert.deepEqual(parseChat(readChatExport(at("chat-iphone.zip"))), EXPECTED);
+  assert.deepEqual(parseChat(readChatExport(at("chat-android.zip"))), EXPECTED);
+  assert.deepEqual(parseChat(readChatExport(at("chat-android.txt"))), EXPECTED);
+  assert.throws(() => readChatExport(at("not-a-chat.zip")), /no WhatsApp chat/i);
+});

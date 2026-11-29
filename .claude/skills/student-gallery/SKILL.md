@@ -1,6 +1,6 @@
 ---
 name: student-gallery
-description: Regenerate student-websites.html after a WhatsApp export: measure every site, judge the new or changed ones, build, check and open a pull request. Use when the owner says "regenerate the gallery" or has pushed a new data/gallery/links.json.
+description: Regenerate student-websites.html from a WhatsApp chat export the owner attaches (or a pushed data/gallery/links.json): extract the links, measure every site, judge the new or changed ones, build, check, and merge. Use when the owner shares a WhatsApp export or says "regenerate the gallery".
 ---
 
 # Regenerate the student websites gallery
@@ -9,9 +9,15 @@ The generator lives in `tools/gallery/`; the rules the page must meet are in `do
 
 ## 0. Before you start
 
-- `data/gallery/links.json` must be up to date. The owner makes it on their PC with
-  `node tools/gallery/extract.mjs "<WhatsApp export .txt>"` and pushes it. Never ask for the chat export and never commit it.
-- If a link in `links.json` isn't a student's website (a tool, an article, a profile), add it to `data/gallery/removed.json` as `{ "url": "…", "reason": "not-a-site" }` and remove it from `links.json`; the build then drops it everywhere.
+**If the owner attached a WhatsApp export** (`.zip` or `.txt`), that is the whole request: run every step below without asking anything. Start on a branch made fresh from `origin/main`.
+
+1. Leave the file where the upload put it; never copy or move it into the repository. Run
+   `node tools/gallery/extract.mjs "<path to the attached file>"` from the repo root. It reads the chat (zip or text), keeps only links and the dates they were posted, and updates `data/gallery/links.json`.
+2. Delete the uploaded file once extract has run (if the upload sits inside the repo folder, delete it before anything is committed). `git status` must show no chat file; `.gitignore` and `tools/gallery/test/privacy.test.mjs` back this up.
+3. Check every link extract prints as **new**: open it (or its title in measure's output later) and decide whether it's a student's website. Anything that isn't (a tool, an article, a profile, a video) goes in `data/gallery/removed.json` as `{ "url": "…", "reason": "not-a-site" }`; then run extract again so links.json drops it.
+
+Never ask for the chat export, never paste its contents anywhere, and never commit it. Without an attachment, `data/gallery/links.json` must already be up to date (the owner can still run extract on their PC and push it).
+- If a link in `links.json` isn't a student's website, add it to `removed.json` as above and remove it from `links.json`; the build then drops it everywhere.
 - This needs to reach students' sites (lovable.app, vercel.app, netlify.app, …). In a cloud session, check with `get_environment`; if those hosts are blocked, propose a personal environment with open internet access for this repository (the owner approves) and stop until it's in place. On the owner's PC it works as it is.
 
 ## 1. Measure
@@ -78,10 +84,11 @@ npm test                              # PW_CHROMIUM_PATH=/opt/pw-browsers/chromi
 
 `build.mjs` writes nothing unless the checker passes. It updates `student-websites.html`, `data/gallery/scores.json` and the Student websites counts in `index.html` and `README.md`, and prints a summary.
 
-## 4. Pull request
+## 4. Pull request and merge
 
-Commit `student-websites.html`, `data/gallery/`, `index.html` and `README.md` (never `.run/` or `.shots/`) and open a PR into `main`. In its description, from build.mjs's summary:
-- the new sites;
+Commit `student-websites.html`, `data/gallery/`, `index.html` and `README.md` (never `.run/`, `.shots/` or a chat file) and open a PR into `main`. In its description, from build.mjs's summary:
+- the new sites, and links marked not-a-site;
 - sites whose overall moved by 5 or more (old → new);
-- sites offline or unrated this run;
-- for the first run under this method, the five anchors and their scores, for the owner to confirm.
+- sites offline or unrated this run.
+
+**The owner has authorised merging this PR without asking** (28 Nov 2026), as long as `node tools/check-student-gallery.mjs` prints OK, `cd tools/gallery && npm test` passes and `cd portal && npx vitest run tests/unit` passes. Merge it, then tell the owner in a few lines: how many sites, the new ones, the biggest moves, anything unrated. If any check fails, don't merge: fix the generator if you can (with a test), otherwise stop at the PR and say what failed. The authorisation covers only this gallery PR (page, data/gallery, the two counts), nothing else.
