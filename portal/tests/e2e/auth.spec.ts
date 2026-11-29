@@ -1,9 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { adminClient, clearSignupAttempts, createMember, loginAs } from "../helpers/members";
 import { latestLinkTo } from "../helpers/mailpit";
+import { clearOutbox, sentEmails } from "../helpers/outbox";
+
+/** The 6-digit code from the latest confirmation email sent to `email`. */
+async function confirmationCode(email: string): Promise<string> {
+  await expect.poll(async () => (await sentEmails(email)).filter((m) => m.subject.includes("Confirm your email")).length, { timeout: 15_000 }).toBeGreaterThan(0);
+  const mails = (await sentEmails(email)).filter((m) => m.subject.includes("Confirm your email"));
+  return mails.at(-1)!.text.match(/\b(\d{6})\b/)![1];
+}
 
 test.beforeEach(async () => {
   await clearSignupAttempts();
+  await clearOutbox();
 });
 
 function uniqueEmail() {
@@ -31,10 +40,15 @@ test("wrong join code is refused", async ({ page }) => {
   expect(await userExists(email)).toBe(false);
 });
 
-test("right join code signs up and lands on the dashboard", async ({ page }) => {
+test("right join code signs up and, once the emailed code is entered, lands on the dashboard", async ({ page }) => {
   const email = uniqueEmail();
   await fillSignup(page, email, "BATCH91-CHANGE-ME");
+  await expect(page).toHaveURL(/\/verify-email/);
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.getByLabel("Confirmation code").fill(await confirmationCode(email));
+  await page.getByRole("button", { name: "Confirm email" }).click();
   await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Welcome, Bilal", exact: true })).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Portal" });
   await expect(nav.getByRole("link", { name: "Dashboard" })).toBeVisible();
   await expect(nav.getByRole("link", { name: "Classes" })).toBeVisible();
@@ -130,4 +144,74 @@ test("admin sees the Admin link", async ({ page }) => {
   const admin = await createMember({ role: "admin" });
   await loginAs(page, admin);
   await expect(page.getByRole("navigation", { name: "Portal" }).getByRole("link", { name: "Admin" })).toBeVisible();
+});
+
+test("an unconfirmed account can't use the portal: it stays inactive until the email is confirmed", async ({ page }) => {
+  const email = uniqueEmail();
+  await fillSignup(page, email, "batch91-change-me");
+  await expect(page).toHaveURL(/\/verify-email/);
+  const { data } = await adminClient().auth.admin.listUsers({ perPage: 1000 });
+  const user = data.users.find((u) => u.email === email)!;
+  expect(user.email_confirmed_at ?? null).toBeNull();
+  const { data: profile } = await adminClient().from("profiles").select("status").eq("id", user.id).single();
+  expect(profile?.status).toBe("removed");
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("the link in the confirmation email confirms too", async ({ page }) => {
+  const email = uniqueEmail();
+  await fillSignup(page, email, "batch91-change-me");
+  await expect.poll(async () => (await sentEmails(email)).length, { timeout: 15_000 }).toBe(1);
+  const mail = (await sentEmails(email))[0];
+  const link = mail.html.match(/href="([^"]*\/auth\/confirm[^"]*)"/)![1].replace(/&amp;/g, "&");
+  await page.goto(link.replace(/^https?:\/\/[^/]+/, ""));
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Welcome, Bilal", exact: true })).toBeVisible();
+});
+
+test("a wrong code is refused, and a new code can be sent (but not twice in a minute)", async ({ page }) => {
+  const email = uniqueEmail();
+  await fillSignup(page, email, "batch91-change-me");
+  await expect(page).toHaveURL(/\/verify-email/);
+  const first = await confirmationCode(email);
+  await page.getByLabel("Confirmation code").fill(first === "000000" ? "111111" : "000000");
+  await page.getByRole("button", { name: "Confirm email" }).click();
+  await expect(page.getByText("That code isn't right or has expired.")).toBeVisible();
+  await page.getByRole("button", { name: "Send a new code" }).click();
+  await expect(page.getByText("Please wait a minute before asking for another code.")).toBeVisible();
+  expect((await sentEmails(email)).length).toBe(1);
+});
+
+test("logging in before confirming sends a new code and asks for it", async ({ page }) => {
+  const email = uniqueEmail();
+  await fillSignup(page, email, "batch91-change-me");
+  await expect(page).toHaveURL(/\/verify-email/);
+  await expect.poll(async () => (await sentEmails(email)).length, { timeout: 15_000 }).toBe(1);
+  // allow the next code at once (the one-a-minute limit is checked in the previous test)
+  const { data } = await adminClient().auth.admin.listUsers({ perPage: 1000 });
+  const user = data.users.find((u) => u.email === email)!;
+  await adminClient().auth.admin.updateUserById(user.id, { app_metadata: { ...user.app_metadata, confirm_sent_at: null } });
+
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("wrong-password-9");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByText("Email or password is wrong.")).toBeVisible();
+  await page.getByLabel("Password").fill("password-123");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page).toHaveURL(/\/verify-email/);
+  await expect(page.getByText("Confirm your email first")).toBeVisible();
+  await expect.poll(async () => (await sentEmails(email)).length, { timeout: 15_000 }).toBe(2);
+  await page.getByLabel("Confirmation code").fill(await confirmationCode(email));
+  await page.getByRole("button", { name: "Confirm email" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("a removed member can't re-activate their account through the confirmation page", async ({ page }) => {
+  const m = await createMember({ status: "removed" });
+  await page.goto(`/verify-email?email=${encodeURIComponent(m.email)}`);
+  await page.getByRole("button", { name: "Send a new code" }).click();
+  await expect(page.getByText(/already confirmed|Log in/)).toBeVisible();
+  expect(await sentEmails(m.email)).toHaveLength(0);
 });
