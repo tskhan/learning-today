@@ -13,7 +13,8 @@ The members-only portal for PIAIC Batch 91 at **https://portal.learning-today.co
 - **Dashboard:** "Welcome, Name" on the day they join and "Welcome back, Name" after that; overdue and due-next homework, optional catch-up homework for late joiners, the class list, and the latest discussions in a side column.
 - **Classes:** every published class with Reviewed / Not reviewed and homework progress, and a **Your progress** card (reading and homework bars, what to do next).
 - **Class guide:** what was discussed, the material, homework with deadlines, hand-in links and a private note, "I've reviewed this class", classmates' work, and the class's question thread beside the guide on wide screens.
-- **Discussions:** threads with reply counts, pinned threads, class badges and quick links to every class's question thread. Authors edit or delete their own posts.
+- **Discussions:** threads with reply counts, pinned threads, class badges and quick links to every class's question thread. Authors edit or delete their own posts. **What's new:** discussions with replies you haven't seen show **N new** (and someone else's new discussion **New**), and open at a "New since your last visit" line. **Answers:** the asker (or an admin) can mark one reply as the answer; it's highlighted, summarised under the question, and the list shows **✓ Solved**. Filters: All, Unanswered (no replies yet), Solved.
+- **Notifications:** when someone replies to your discussion or quotes you, the bell in the menu (Notifications) shows a count and the Notifications page lists it; you also get an email, unless you turn reply emails off in Profile.
 - **Writing a message:** a formatting-as-you-type editor (bold, italic, underline, strikethrough, lists, quote, code, links) and up to 4 pictures per message, pasted (Ctrl+V), dropped or picked with 📎. Pictures are shrunk in the browser (1600 px, WebP) before upload, which also drops hidden details such as location, and are shown under the message; a reply can be pictures only. Hovering a picture shows a magnifier; clicking opens it large in the page (← → between pictures; Esc, a click outside or × closes).
 - **Replying to a particular message:** Reply on any reply quotes it (author and first line) at the top of the new reply, linking back to it, like WhatsApp; if the original is deleted the quote says so.
 
@@ -38,7 +39,7 @@ Deleting asks in the portal's own dialog (never the browser's pop-up). One-click
 
 ### The database (`supabase/migrations/`)
 
-Ten tables: `profiles`, `classes`, `class_materials`, `homework`, `class_reviews`, `homework_status`, `threads`, `posts`, `settings` (the join code; only the server can read it) and `signup_attempts` (wrong join codes, kept 24 hours; only the server can use it). Pictures are listed in `threads.images`, `posts.images`, `classes.summary_images` and `homework.images`; the files live in the `post-images` storage bucket.
+Twelve tables: `profiles`, `classes`, `class_materials`, `homework`, `class_reviews`, `homework_status`, `threads`, `posts`, `thread_reads` (when each member last read each discussion; private), `notifications` (reply and quote notices, made by a trigger; private), `settings` (the join code; only the server can read it) and `signup_attempts` (wrong join codes, kept 24 hours; only the server can use it). Pictures are listed in `threads.images`, `posts.images`, `classes.summary_images` and `homework.images`; the files live in the `post-images` storage bucket.
 
 | File | What it adds |
 |---|---|
@@ -50,6 +51,7 @@ Ten tables: `profiles`, `classes`, `class_materials`, `homework`, `class_reviews
 | `20261124000002_rich_posts.sql` | Pictures (columns, the `post-images` bucket and its rules), quoted replies, picture-only replies, `save_class_with_images()` |
 | `20261124000003_class_notifications.sql` | `classes.published_at` (New badge), `classes.notified_at` (each class emailed once; old classes count as done), `profiles.email_new_classes` (the Profile switch) |
 | `20261124000004_picture_cleanup.sql` | Members read only their own picture files, removed members can't delete pictures, and `unused_images()` for the clean-up |
+| `20261129000001_discussion_activity.sql` | Unread markers (`thread_reads`, `thread_activity()`, `mark_thread_read()`, `profiles.reads_since`), reply and quote notifications (`notifications` and its trigger, `profiles.email_replies`), and the answer to a discussion (`threads.answer_post_id`, `set_thread_answer()`) |
 
 Each file says at the top whether to run it in the live project's SQL Editor **before or after** merging the matching code. Never edit a file that has already run; add a new one.
 
@@ -59,10 +61,10 @@ Each file says at the top whether to run it in the live project's SQL Editor **b
 |---|---|
 | `app/(auth)/` | Log in, join the batch, confirm the email (`verify-email/`), forgot and reset password (`actions.ts` has the server actions) |
 | `app/auth/confirm/` | Opens password-reset links |
-| `app/(member)/` | Everything behind the login: dashboard (`page.tsx`), `classes/`, `discussions/`, `profile/`, `admin/` |
+| `app/(member)/` | Everything behind the login: dashboard (`page.tsx`), `classes/`, `discussions/`, `notifications/`, `profile/`, `admin/` |
 | `app/components/` | Header and nav, thread view, the message editor with pictures (`Composer`), pictures in messages and the in-page viewer (`PostImages`, `ImageGallery`), dialogs on the native `<dialog>` (`Modal`, `ConfirmButton`), homework control, progress card, the error banner (`FlashError`), forms |
 | `app/actions/` | Server actions shared across pages: picture upload and discard (`images.ts`) |
-| `lib/` | `auth` (member and admin guards), `progress` and `status` (due, overdue, catch-up), `greeting`, `flash` (error codes and messages), `csp` (the Content-Security-Policy), `signed-time`, `form-limit` and `session-idle` (time limits), `email-address`, `signup-throttle`, `markdown` (rendering and quote excerpts), `images` and `images-server` (picture rules, signed links, clean-up), `shrink-image` (in the browser), `notify` and `class-email` (the new-class email and sending it once), `email-confirmation` and `confirm-email` (the join confirmation code, its email and activating the account), `time`, `limits`, `errors`, `forms`, and `supabase/` clients |
+| `lib/` | `auth` (member and admin guards), `progress` and `status` (due, overdue, catch-up), `greeting`, `flash` (error codes and messages), `csp` (the Content-Security-Policy), `signed-time`, `form-limit` and `session-idle` (time limits), `email-address`, `signup-throttle`, `markdown` (rendering and quote excerpts), `images` and `images-server` (picture rules, signed links, clean-up), `shrink-image` (in the browser), `notify` and `class-email` (the new-class email and sending it once), `email-confirmation` and `confirm-email` (the join confirmation code, its email and activating the account), `reply-email` and `reply-notify` (reply and quote emails), `time`, `limits`, `errors`, `forms`, and `supabase/` clients |
 | `proxy.ts` | Refreshes the login cookie, sends signed-out visitors to `/login`, and sets each page's Content-Security-Policy |
 | `supabase/` | Local stack config (`config.toml`), the reset-email template and the migrations |
 | `tests/unit/` | Logic, plus checks on the main site: menu links and the student gallery (`../tools/check-student-gallery.mjs`) |

@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -10,6 +11,7 @@ import { LIMITS } from "@/lib/limits";
 import { withError } from "@/lib/flash";
 import { droppedImages, parseImageList } from "@/lib/images";
 import { removeImages } from "@/lib/images-server";
+import { emailReplyNotifications } from "@/lib/reply-notify";
 
 function checkTitle(raw: string): { value?: string; error?: string } {
   const value = raw.trim();
@@ -72,6 +74,8 @@ export async function replyToThread(_prev: FormState, fd: FormData): Promise<For
     .select("id")
     .single();
   if (error || !data) return { error: friendlyError(error) };
+  // Email whoever the database notified (the discussion's author, anyone quoted), after answering.
+  after(() => emailReplyNotifications(data.id));
   refresh(`/discussions/${threadId}`, returnTo);
   // Back to the discussion without the quote, scrolled to the new reply.
   redirect(`${returnTo}#post-${data.id}`);
@@ -145,4 +149,26 @@ export async function setPinned(fd: FormData): Promise<void> {
   if (error) redirect(withError(`/discussions/${threadId}`, "save_failed"));
   if (!data?.length) redirect(withError("/discussions", "gone"));
   refresh(`/discussions/${threadId}`);
+}
+
+/** Marks a reply as the discussion's answer, or clears it (the asker or an admin; checked in the database). */
+export async function setAnswer(fd: FormData): Promise<void> {
+  await requireMember();
+  const threadId = Number(field(fd, "thread_id"));
+  const postRaw = field(fd, "post_id");
+  const returnTo = safeNext(fd.get("return_to"));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_thread_answer", { p_thread: threadId, p_post: postRaw ? Number(postRaw) : null });
+  if (error) redirect(withError(returnTo, error.message.includes("NOT_ALLOWED") ? "not_yours" : "save_failed"));
+  refresh(`/discussions/${threadId}`, returnTo);
+  redirect(postRaw ? `${returnTo}#post-${postRaw}` : returnTo);
+}
+
+/** Marks all of the signed-in member's notifications as read. */
+export async function markAllNotificationsRead(): Promise<void> {
+  const member = await requireMember();
+  const supabase = await createClient();
+  await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", member.id).is("read_at", null);
+  revalidatePath("/", "layout");
+  redirect("/notifications");
 }

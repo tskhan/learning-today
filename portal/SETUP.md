@@ -22,6 +22,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make a sixth **New query** and do the same with [`20261124000002_rich_posts.sql`](supabase/migrations/20261124000002_rich_posts.sql). This adds pictures in messages and class guides (it creates the private `post-images` storage bucket for you) and replies that quote an earlier reply.
    - Make a seventh **New query** and do the same with [`20261124000003_class_notifications.sql`](supabase/migrations/20261124000003_class_notifications.sql). This lets the portal email members when a new class guide is published, and adds the "New" badge and the email switch in Profile.
    - Make an eighth **New query** and do the same with [`20261124000004_picture_cleanup.sql`](supabase/migrations/20261124000004_picture_cleanup.sql). This keeps each member's picture files private to them (pictures still show to everyone in the portal) and lets the portal delete pictures nobody used.
+   - Make a ninth **New query** and do the same with [`20261129000001_discussion_activity.sql`](supabase/migrations/20261129000001_discussion_activity.sql). This adds unread markers in Discussions, notifications (and emails) when someone replies to you or quotes you, and marking a reply as the answer.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.

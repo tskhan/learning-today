@@ -72,8 +72,8 @@ test("members can turn class emails off in their profile", async ({ page }) => {
   const box = page.getByLabel("Email me when a new class guide is posted");
   await expect(box).toBeChecked();
   await box.uncheck();
-  await page.getByRole("button", { name: "Save email setting" }).click();
-  await expect(page.getByText("Class emails are off.")).toBeVisible();
+  await page.getByRole("button", { name: "Save email settings" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
   const { data } = await adminClient().from("profiles").select("email_new_classes").eq("id", m.id).single();
   expect(data?.email_new_classes).toBe(false);
   await page.reload();

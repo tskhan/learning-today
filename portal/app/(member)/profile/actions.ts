@@ -17,13 +17,15 @@ export async function updateProfile(_prev: FormState, fd: FormData): Promise<For
   return { ok: "Name saved." };
 }
 
-/** Turns the "new class guide" emails on or off for the signed-in member. */
-export async function setClassEmails(_prev: FormState, fd: FormData): Promise<FormState> {
+/** Saves the signed-in member's email switches (new class guides; replies and quotes). */
+export async function setEmailSettings(_prev: FormState, fd: FormData): Promise<FormState> {
   const member = await requireMember();
-  const on = field(fd, "email_new_classes") === "on";
   const supabase = await createClient();
-  const { error } = await supabase.from("profiles").update({ email_new_classes: on }).eq("id", member.id);
+  const { error } = await supabase
+    .from("profiles")
+    .update({ email_new_classes: field(fd, "email_new_classes") === "on", email_replies: field(fd, "email_replies") === "on" })
+    .eq("id", member.id);
   if (error) return { error: friendlyError(error) };
   revalidatePath("/profile");
-  return { ok: on ? "You'll get an email when a new class guide is posted." : "Class emails are off." };
+  return { ok: "Saved." };
 }
