@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { checkGallery, competitionRanks, roundHalfEven } from "../../../tools/check-student-gallery.mjs";
+import { checkGallery, competitionRanks, overallOf, roundHalfEven } from "../../../tools/check-student-gallery.mjs";
 
 const root = path.resolve(__dirname, "../../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
@@ -21,6 +21,17 @@ describe("student websites gallery (rules in docs/student-gallery.md)", () => {
     expect(roundHalfEven(85.5)).toBe(86);
     expect(roundHalfEven(84.25)).toBe(84);
     expect(roundHalfEven(84.75)).toBe(85);
+  });
+
+  it("weights the overall score: concept 40%, design 25%, usability 20%, uniqueness 15%", () => {
+    expect(overallOf({ concept: 90, uniqueness: 67, design: 96, usability: 68 })).toBe(84);
+    expect(overallOf({ concept: 62, uniqueness: 82, design: 88, usability: 91 })).toBe(77);
+    expect(overallOf({ concept: 80, uniqueness: 80, design: 82, usability: 80 })).toBe(80); // 80.5 rounds to even
+  });
+
+  it("catches an overall that doesn't follow the weights", () => {
+    const gallery = read("student-websites.html").replace(/data-overall="(\d+)"/, (_m, n) => `data-overall="${Number(n) + 3}"`);
+    expect(checkGallery({ gallery }).problems.some((p) => p.includes("weighted"))).toBe(true);
   });
 
   it("catches a rank counted over more sites than are rated", () => {

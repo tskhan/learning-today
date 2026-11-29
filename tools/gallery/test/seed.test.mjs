@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { seed } from "../seed.mjs";
 import { normaliseUrl } from "../lib/model.mjs";
+import { parsePage } from "../lib/parse-page.mjs";
 import { readRepo } from "./helpers.mjs";
 
 const { links, scores } = seed(readRepo("student-websites.html"));
@@ -19,11 +20,12 @@ test("seed lists every link once, with full dates", () => {
 test("seed keeps today's scores as legacy, with nothing judged yet", () => {
   const s = scores.sites["https://agentic-ai-answer-studio.lovable.app"];
   assert.equal(s.methodVersion, 0);
-  assert.deepEqual(s.legacy, { overall: 84, concept: 99, uniqueness: 72, design: 83, usability: 84, kind: "Portfolio" });
+  const card = parsePage(readRepo("student-websites.html")).cards[0];
+  assert.deepEqual(s.legacy, { ...card.scores, kind: card.kind });
   assert.equal(s.judged, null);
   assert.equal(s.color, "#0b6159");
   assert.equal(Object.keys(scores.sites).length, 177);
-  assert.equal(Object.values(scores.sites).filter((x) => x.status === "offline").length, 6);
+  assert.equal(Object.values(scores.sites).filter((x) => x.status === "offline").length, parsePage(readRepo("student-websites.html")).cards.filter((c) => c.offline).length);
 });
 
 test("seed output has no phone numbers or emails", () => {

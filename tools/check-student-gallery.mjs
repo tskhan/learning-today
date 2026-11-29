@@ -24,6 +24,14 @@ export function roundHalfEven(x) {
   return Math.round(x);
 }
 
+/** How much each category counts in the overall score, in percent (scoring method 2, from 29 Nov 2026). */
+export const OVERALL_WEIGHTS = { concept: 40, design: 25, usability: 20, uniqueness: 15 };
+
+/** The overall score: the weighted average of the four, rounded half to even. */
+export function overallOf(scores) {
+  return roundHalfEven(Object.entries(OVERALL_WEIGHTS).reduce((n, [k, w]) => n + w * scores[k], 0) / 100);
+}
+
 /** Competition ranking ("1224"): 1 + the number of scores strictly higher. */
 export function competitionRanks(scores) {
   return scores.map((x) => 1 + scores.filter((o) => o > x).length);
@@ -70,8 +78,7 @@ export function checkGallery({ gallery, index = null, readme = null }) {
       continue;
     }
     if (c.four.join() !== CATS.map((k) => c.scores[k]).join()) fail(`${c.href}: the four scores shown (${c.four}) differ from its data attributes.`);
-    const mean = CATS.reduce((n, k) => n + c.scores[k], 0) / 4;
-    if (roundHalfEven(mean) !== c.scores.overall) fail(`${c.href}: overall ${c.scores.overall} isn't the average of the four (${mean}, rounded half to even = ${roundHalfEven(mean)}).`);
+    if (overallOf(c.scores) !== c.scores.overall) fail(`${c.href}: overall ${c.scores.overall} isn't the weighted average of the four (should be ${overallOf(c.scores)}).`);
   }
 
   // ---- ranks: among the rated cards on the page only ---------------------------------------

@@ -1,1 +1,7 @@
-[]
+[
+  { "url": "https://mr-bilal-hassan.vercel.app", "concept": 90, "designLook": 92, "reason": "A polished developer portfolio: clear services, real projects and a confident first screen on desktop and phone." },
+  { "url": "https://ember-afterglow-studio.lovable.app", "concept": 80, "designLook": 88, "reason": "A bold studio site with striking type and a clear offer; the content is solid but fairly standard for an agency." },
+  { "url": "https://personal-building-place.lovable.app", "concept": 78, "designLook": 80, "reason": "A clean company site for a cable business with vision, values, products and contact details." },
+  { "url": "https://malir-heights-tools-loyal-properties.lovable.app", "concept": 72, "designLook": 70, "reason": "An interactive Urdu and English walkthrough of a property tool with audio; useful but short." },
+  { "url": "https://compute-history-verse.lovable.app", "concept": 62, "designLook": 76, "reason": "An attractive intro to the history of computers; most of the content waits behind the first screen." }
+]
