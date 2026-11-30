@@ -1,7 +1,10 @@
 /**
- * What counts as a strong password, shared by the strength bar in the browser and the server's
- * check when joining or setting a new password, so the two always agree. Only "strong" is accepted.
+ * How strong a password is, for the strength bar and checklist shown while joining or setting a
+ * new password. It's guidance only: any password of MIN_ALLOWED_LENGTH or more is accepted, so
+ * nobody gives up on joining over a password rule.
  */
+export const MIN_ALLOWED_LENGTH = 8;
+/** The length the checklist recommends. */
 export const MIN_PASSWORD_LENGTH = 10;
 
 /** Words that make a password easy to guess, whatever else it has. */
@@ -54,5 +57,4 @@ export function passwordStrength(password: string): PasswordStrength {
 
 export const isStrongPassword = (password: string) => passwordStrength(password) === "strong";
 
-export const STRONG_PASSWORD_ERROR =
-  `Choose a strong password: at least ${MIN_PASSWORD_LENGTH} characters, with uppercase and lowercase letters, a number and a symbol, and no common words like "password".`;
+export const SHORT_PASSWORD_ERROR = `Choose a password of at least ${MIN_ALLOWED_LENGTH} characters.`;

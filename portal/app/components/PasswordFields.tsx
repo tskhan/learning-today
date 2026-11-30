@@ -1,39 +1,37 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { passwordRules, passwordStrength, STRONG_PASSWORD_ERROR } from "@/lib/password";
+import { MIN_ALLOWED_LENGTH, passwordRules, passwordStrength } from "@/lib/password";
 
 const LABEL = { empty: "", weak: "Weak", average: "Average", strong: "Strong" } as const;
 const WIDTH = { empty: "0%", weak: "33%", average: "66%", strong: "100%" } as const;
 
 /**
  * A new password and its confirmation, with a strength bar and a checklist that update as the
- * member types. Only a strong password can be submitted: until then (or while the two differ) the
- * browser holds the form back with a message, and the server checks again (lib/password.ts).
+ * member types. The strength is advice, not a rule: any password of 8 characters or more is
+ * accepted. Only a mismatch between the two boxes holds the form back (and the server checks again).
  */
 export function PasswordFields({ label = "Password", confirmLabel = "Confirm password" }: { label?: string; confirmLabel?: string }) {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const passwordRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
   const strength = passwordStrength(password);
   const rules = passwordRules(password);
   const mismatch = confirm.length > 0 && confirm !== password;
 
   useEffect(() => {
-    passwordRef.current?.setCustomValidity(strength === "strong" || strength === "empty" ? "" : STRONG_PASSWORD_ERROR);
     confirmRef.current?.setCustomValidity(mismatch ? "The two passwords don't match." : "");
-  }, [strength, mismatch]);
+  }, [mismatch]);
 
   return (
     <>
       <div className="form-row">
         <label htmlFor="password">{label}</label>
         <input
-          ref={passwordRef}
           id="password"
           name="password"
           type="password"
           autoComplete="new-password"
+          minLength={MIN_ALLOWED_LENGTH}
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -43,7 +41,9 @@ export function PasswordFields({ label = "Password", confirmLabel = "Confirm pas
           <span style={{ inlineSize: WIDTH[strength] }} />
         </div>
         <p id="password-strength" className="strength-text" aria-live="polite">
-          {strength === "empty" ? "Use a strong password." : <>Strength: <b>{LABEL[strength]}</b>{strength === "strong" ? "" : ". Only a strong password is accepted."}</>}
+          {strength === "empty"
+            ? `At least ${MIN_ALLOWED_LENGTH} characters. A strong password keeps your account safer:`
+            : <>Strength: <b>{LABEL[strength]}</b>{strength === "strong" ? "" : ". Stronger is safer, but it's up to you."}</>}
         </p>
         <ul id="password-rules" className="pw-rules">
           {rules.map((r) => (
