@@ -133,7 +133,8 @@ test("rate limit message", async ({ page }) => {
 
 test("class threads from the seed are listed", async ({ page }) => {
   const a = await createMember();
-  await loginAs(page, a, "/discussions");
+  // Searched for, since an old thread can be past the first 50 once there are many discussions.
+  await loginAs(page, a, "/discussions?q=Questions%20about%20Class%206");
   const row = page.locator("ul.threads > li", { hasText: "Questions about Class 6" });
   await expect(row).toBeVisible();
   await expect(row.getByText("Class 6", { exact: true })).toBeVisible();

@@ -131,10 +131,10 @@ test("the asker marks a reply as the answer; the list shows Solved and filters b
 
   await page.goto("/discussions");
   await expect(row(page, solvedTitle).getByText("✓ Solved")).toBeVisible();
-  await page.getByRole("link", { name: "Solved", exact: true }).click();
+  await page.getByRole("navigation", { name: "Show" }).getByRole("link", { name: "Solved", exact: true }).click();
   await expect(row(page, solvedTitle)).toBeVisible();
   await expect(row(page, openTitle)).toHaveCount(0);
-  await page.getByRole("link", { name: "Unanswered", exact: true }).click();
+  await page.getByRole("navigation", { name: "Show" }).getByRole("link", { name: "Unanswered", exact: true }).click();
   await expect(row(page, openTitle)).toBeVisible();
   await expect(row(page, solvedTitle)).toHaveCount(0);
 

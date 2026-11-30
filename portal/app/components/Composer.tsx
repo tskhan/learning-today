@@ -8,6 +8,13 @@ import { discardImage, uploadImage } from "@/app/actions/images";
 import { MAX_IMAGES, type AttachedImage } from "@/lib/images";
 import { shrinkImage } from "@/lib/shrink-image";
 import { useModal } from "./Modal";
+import { matchNames, mentionQuery } from "@/lib/mentions";
+
+const DRAFT_PREFIX = "lt-draft:";
+const readDraft = (key: string) => { try { return localStorage.getItem(DRAFT_PREFIX + key) ?? ""; } catch { return ""; } };
+const writeDraft = (key: string, md: string) => {
+  try { if (md.trim()) localStorage.setItem(DRAFT_PREFIX + key, md); else localStorage.removeItem(DRAFT_PREFIX + key); } catch {}
+};
 
 /**
  * A message box: formatting as you type (bold, italic, underline, lists, links…) and up to four
@@ -25,6 +32,8 @@ export function Composer({
   placeholder,
   hint,
   minHeight = "7rem",
+  mentionNames,
+  draftKey,
 }: {
   id: string;
   label: string;
@@ -37,7 +46,17 @@ export function Composer({
   placeholder?: string;
   hint?: string;
   minHeight?: string;
+  /** Classmates' names to suggest after typing @ (leave out to turn mentions off). */
+  mentionNames?: string[];
+  /** Keeps unsent text on this device under this key (leave out for no draft). */
+  draftKey?: string;
 }) {
+  const [mention, setMention] = useState<{ query: string; from: number; active: number } | null>(null);
+  const mentionRef = useRef(mention);
+  const namesRef = useRef(mentionNames ?? []);
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editorRef = useRef<Editor | null>(null);
+  const [restored, setRestored] = useState(false);
   const labelId = `${id}-label`;
   const [markdown, setMarkdown] = useState(initialMarkdown);
   const [images, setImages] = useState<AttachedImage[]>(initialImages);
@@ -91,6 +110,28 @@ export function Composer({
     imagesRef.current = images;
     uploadingRef.current = uploading;
     addFilesRef.current = addFiles;
+    mentionRef.current = mention;
+    namesRef.current = mentionNames ?? [];
+  });
+
+  /** Opens, updates or closes the @mention suggestions for the text before the cursor. */
+  function checkMention(e: Editor) {
+    if (!namesRef.current.length) return;
+    const { from, empty } = e.state.selection;
+    const q = empty ? mentionQuery(e.state.doc.textBetween(Math.max(0, from - 60), from, "\n", "\n")) : null;
+    if (q === null || matchNames(q, namesRef.current).length === 0) setMention(null);
+    else setMention((m) => ({ query: q, from, active: m && m.query === q ? m.active : 0 }));
+  }
+  function chooseMention(name: string) {
+    const m = mentionRef.current;
+    const ed = editorRef.current;
+    if (!ed || !m) return;
+    ed.chain().focus().insertContentAt({ from: m.from - m.query.length - 1, to: m.from }, `@${name} `).run();
+    setMention(null);
+  }
+  const chooseRef = useRef(chooseMention);
+  useLayoutEffect(() => {
+    chooseRef.current = chooseMention;
   });
 
   const editor = useEditor({
@@ -116,6 +157,25 @@ export function Composer({
         "aria-labelledby": labelId,
         style: `min-height: ${minHeight}`,
       },
+      handleKeyDown: (_view, event) => {
+        const m = mentionRef.current;
+        if (!m) return false;
+        const options = matchNames(m.query, namesRef.current);
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          const step = event.key === "ArrowDown" ? 1 : -1;
+          setMention({ ...m, active: (m.active + step + options.length) % options.length });
+          return true;
+        }
+        if (event.key === "Enter" || event.key === "Tab") {
+          chooseRef.current(options[m.active] ?? options[0]);
+          return true;
+        }
+        if (event.key === "Escape") {
+          setMention(null);
+          return true;
+        }
+        return false;
+      },
       handlePaste: (_view, event) => {
         if (!imagesName) return false;
         const files = Array.from(event.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
@@ -132,8 +192,31 @@ export function Composer({
         return true;
       },
     },
-    onUpdate: ({ editor: e }) => setMarkdown(e.isEmpty ? "" : e.getMarkdown()),
+    onCreate: ({ editor: e }) => {
+      // Bring back a draft left on this device, unless the form already has text (e.g. after an error).
+      if (!draftKey || initialMarkdown) return;
+      const draft = readDraft(draftKey);
+      if (!draft) return;
+      e.commands.setContent(draft, { contentType: "markdown" });
+      setMarkdown(e.isEmpty ? "" : e.getMarkdown());
+      setRestored(true);
+    },
+    onUpdate: ({ editor: e }) => {
+      const md = e.isEmpty ? "" : e.getMarkdown();
+      setMarkdown(md);
+      checkMention(e);
+      if (draftKey) {
+        if (draftTimer.current) clearTimeout(draftTimer.current);
+        draftTimer.current = setTimeout(() => writeDraft(draftKey, md), 400);
+      }
+    },
+    onSelectionUpdate: ({ editor: e }) => checkMention(e),
+    onBlur: () => setTimeout(() => setMention(null), 150),
   });
+
+  useLayoutEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
 
   // Don't let the form send while pictures are still uploading (they'd be missing from the message).
   useEffect(() => {
@@ -146,9 +229,19 @@ export function Composer({
         setProblem("Wait a moment: the pictures are still uploading.");
       }
     };
+    // Sending clears the draft (an error puts the text back from the form, and it's saved again on typing).
+    const sent = (e: Event) => {
+      if (e.defaultPrevented || !draftKey) return;
+      if (draftTimer.current) clearTimeout(draftTimer.current);
+      writeDraft(draftKey, "");
+    };
     form.addEventListener("submit", stop, { capture: true });
-    return () => form.removeEventListener("submit", stop, { capture: true });
-  }, []);
+    form.addEventListener("submit", sent);
+    return () => {
+      form.removeEventListener("submit", stop, { capture: true });
+      form.removeEventListener("submit", sent);
+    };
+  }, [draftKey]);
 
   function removeImage(path: string) {
     setImages((list) => list.filter((img) => img.path !== path));
@@ -166,6 +259,39 @@ export function Composer({
         <EditorContent editor={editor} />
         {!editor ? <div className="rich-content prose" style={{ minHeight }} aria-hidden="true" /> : null}
       </div>
+      {mention ? (
+        <ul className="mention-list" role="listbox" aria-label="Classmates">
+          {matchNames(mention.query, mentionNames ?? []).map((name, i) => (
+            <li
+              key={name}
+              role="option"
+              aria-selected={i === mention.active}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                chooseMention(name);
+              }}
+            >
+              @{name}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {restored ? (
+        <p className="hint draft-note">
+          Draft restored.{" "}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => {
+              editor?.commands.clearContent(true);
+              if (draftKey) writeDraft(draftKey, "");
+              setRestored(false);
+            }}
+          >
+            Discard draft
+          </button>
+        </p>
+      ) : null}
       <input type="hidden" name={name} value={markdown} />
       {imagesName ? (
         <>

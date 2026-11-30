@@ -356,3 +356,24 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
   .nav-links a { padding-inline: 0.45rem; }
   .nav-count { margin-inline-start: 0.2rem; }
 }
+
+/* Discussions: initials, reactions, mentions, search, topics */
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; font-weight: 700; letter-spacing: 0.02em; }
+.avatar-md { inline-size: 1.9rem; block-size: 1.9rem; font-size: 0.72rem; }
+.avatar-sm { inline-size: 1.35rem; block-size: 1.35rem; font-size: 0.6rem; }
+.post-author { display: inline-flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.thread-byline { display: flex; align-items: center; gap: 0.4rem; }
+.reactions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-block-start: 0.75rem; }
+.reaction { min-block-size: 2rem; padding: 0.15rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font-size: 0.9rem; cursor: pointer; }
+.reaction:hover { border-color: var(--hot); }
+.reaction.mine { border-color: var(--btn); background: color-mix(in srgb, var(--btn) 14%, var(--card)); }
+.reaction.add { color: var(--mute); }
+.reaction-picker { display: inline-flex; gap: 0.25rem; padding: 0.2rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.mention-list { list-style: none; margin: 0.25rem 0 0; padding: 0.25rem; max-inline-size: 22rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: 0 6px 18px rgb(0 0 0 / 0.12); }
+.mention-list li { padding: 0.45rem 0.6rem; border-radius: 6px; cursor: pointer; }
+.mention-list li[aria-selected="true"], .mention-list li:hover { background: color-mix(in srgb, var(--btn) 14%, var(--card)); }
+.draft-note { margin-block: 0.25rem 0; }
+.discussion-search { gap: 0.5rem; flex-wrap: wrap; }
+.discussion-search input[type="search"] { flex: 1 1 14rem; min-inline-size: 0; }
+.badge-topic { color: var(--mute); }
+.show-more { align-self: center; }

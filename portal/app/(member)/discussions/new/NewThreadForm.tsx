@@ -5,9 +5,10 @@ import { FormMessage } from "@/app/components/FormMessage";
 import { SubmitButton } from "@/app/components/SubmitButton";
 import { Composer } from "@/app/components/Composer";
 import { keptImages } from "@/app/components/keptImages";
+import { TOPICS } from "@/lib/reactions";
 
-export function NewThreadForm({ classes, defaultClassId }: { classes: Array<{ id: number; number: number; title: string }>; defaultClassId?: number }) {
-  const [state, action] = useKeptActionState(createThread, ["title", "body", "images", "class_id"]);
+export function NewThreadForm({ classes, defaultClassId, mentionNames }: { classes: Array<{ id: number; number: number; title: string }>; defaultClassId?: number; mentionNames?: string[] }) {
+  const [state, action] = useKeptActionState(createThread, ["title", "body", "images", "class_id", "topic"]);
   const v = state?.values ?? {};
   return (
     <form action={action}>
@@ -23,9 +24,19 @@ export function NewThreadForm({ classes, defaultClassId }: { classes: Array<{ id
         imagesName="images"
         initialMarkdown={v.body ?? ""}
         initialImages={keptImages(v.images)}
-        placeholder="What would you like to ask or share?"
+        placeholder="What would you like to ask or share? (type @ to mention a classmate)"
         minHeight="10rem"
+        mentionNames={mentionNames}
+        draftKey="new-discussion"
       />
+      <div className="form-row">
+        <label htmlFor="topic">Topic</label>
+        <select key={`topic-${v.topic ?? ""}`} id="topic" name="topic" defaultValue={v.topic ?? "General"}>
+          {TOPICS.map((t) => (
+            <option key={t} value={t}>{t}</option>
+          ))}
+        </select>
+      </div>
       <div className="form-row">
         <label htmlFor="class_id">About a class (optional)</label>
         <select key={`class-${v.class_id ?? ""}`} id="class_id" name="class_id" defaultValue={v.class_id ?? defaultClassId ?? ""}>

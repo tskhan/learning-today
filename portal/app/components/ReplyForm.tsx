@@ -9,7 +9,7 @@ import { keptImages } from "./keptImages";
 
 export interface QuotedReply { id: number; author: string; excerpt: string }
 
-export function ReplyForm({ threadId, returnTo, replyTo }: { threadId: number; returnTo: string; replyTo?: QuotedReply | null }) {
+export function ReplyForm({ threadId, returnTo, replyTo, mentionNames }: { threadId: number; returnTo: string; replyTo?: QuotedReply | null; mentionNames?: string[] }) {
   const [state, action] = useKeptActionState(replyToThread, ["body", "images"]);
   return (
     <form action={action} className="reply-form" id="reply-form">
@@ -32,7 +32,9 @@ export function ReplyForm({ threadId, returnTo, replyTo }: { threadId: number; r
         imagesName="images"
         initialMarkdown={state?.values?.body ?? ""}
         initialImages={keptImages(state?.values?.images)}
-        placeholder="Write a reply…"
+        placeholder="Write a reply… (type @ to mention a classmate)"
+        mentionNames={mentionNames}
+        draftKey={`reply-${threadId}`}
       />
       <SubmitButton pendingText="Posting…">Reply</SubmitButton>
     </form>
