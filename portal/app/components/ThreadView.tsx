@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import type { Member } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatRelative } from "@/lib/time";
-import { deletePost, setPinned } from "@/app/(member)/discussions/actions";
+import { deletePost, setAnswer, setPinned } from "@/app/(member)/discussions/actions";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { Markdown } from "./Markdown";
 import { ReplyForm } from "./ReplyForm";
 import { EditPostForm } from "./EditPostForm";
@@ -22,6 +23,7 @@ interface ThreadRow extends Omit<PostRow, "author"> {
   class_id: number | null;
   author: Author | null;
   class: { number: number; title: string } | null;
+  answer_post_id: number | null;
 }
 
 const authorName = (post: PostRow, systemPost = false) => post.author?.full_name ?? (systemPost ? "Batch 91 Portal" : "Former member");
@@ -39,7 +41,7 @@ function QuoteBox({ post, quotedPost }: { post: PostRow; quotedPost: PostRow | u
   );
 }
 
-function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost = false, quotedPost, editImages }: {
+function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost = false, quotedPost, editImages, answer }: {
   kind: "thread" | "post";
   post: PostRow;
   systemPost?: boolean;
@@ -49,13 +51,15 @@ function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost 
   threadTitle?: string;
   quotedPost?: PostRow;
   editImages?: AttachedImage[];
+  /** For replies: whether this is the answer, and whether the viewer may mark answers. */
+  answer?: { threadId: number; isAnswer: boolean; canMark: boolean };
 }) {
   const key = `${kind}-${post.id}`;
   const mine = post.author_id === member.id;
   const canDelete = mine || member.role === "admin";
   const editing = mine && edit === key;
   return (
-    <article className="post card" id={key}>
+    <article className={`post card${answer?.isAnswer ? " post-answer" : ""}`} id={key}>
       <header className="spread small">
         <span>
           <strong>{authorName(post, systemPost)}</strong>{" "}
@@ -63,10 +67,19 @@ function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost 
             · <time dateTime={post.created_at}>{formatRelative(post.created_at)}</time>
             {post.edited_at ? " (edited)" : ""}
           </span>
+          {answer?.isAnswer ? <span className="answer-tag"> · ✓ Answer</span> : null}
         </span>
         {!editing ? (
           <span className="row">
             {kind === "post" ? <Link href={`${basePath}?reply=${post.id}#reply-form`} aria-label={`Reply to ${authorName(post)}`}>Reply</Link> : null}
+            {answer?.canMark ? (
+              <form action={setAnswer}>
+                <input type="hidden" name="thread_id" value={answer.threadId} />
+                <input type="hidden" name="post_id" value={answer.isAnswer ? "" : post.id} />
+                <input type="hidden" name="return_to" value={basePath} />
+                <button type="submit" className="link-button">{answer.isAnswer ? "Unmark answer" : "Mark as answer"}</button>
+              </form>
+            ) : null}
             {mine ? <Link href={`${basePath}?edit=${key}#${key}`}>Edit</Link> : null}
             {canDelete ? (
               <form action={deletePost}>
@@ -112,7 +125,7 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
   const supabase = await createClient();
   const { data: thread } = await supabase
     .from("threads")
-    .select("id, title, body_md, images, author_id, created_at, edited_at, pinned, is_class_thread, class_id, author:profiles(full_name), class:classes(number, title)")
+    .select("id, title, body_md, images, author_id, created_at, edited_at, pinned, is_class_thread, class_id, answer_post_id, author:profiles!threads_author_id_fkey(full_name), class:classes(number, title)")
     .eq("id", threadId)
     .maybeSingle<ThreadRow>();
   if (!thread) notFound();
@@ -125,6 +138,20 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
 
   const path = basePath ?? `/discussions/${threadId}`;
   const replies = posts ?? [];
+
+  // Where "new since your last visit" starts, worked out before this visit is recorded.
+  const [{ data: lastRead }, { data: me }] = await Promise.all([
+    supabase.from("thread_reads").select("last_read_at").eq("thread_id", threadId).eq("user_id", member.id).maybeSingle(),
+    createAdminClient().from("profiles").select("reads_since").eq("id", member.id).maybeSingle(),
+  ]);
+  const since = Math.max(Date.parse(lastRead?.last_read_at ?? "") || 0, Date.parse(me?.reads_since ?? "") || 0);
+  const firstNew = replies.find((p) => Date.parse(p.created_at) > since && p.author_id !== member.id);
+  await Promise.all([
+    supabase.rpc("mark_thread_read", { p_thread: threadId }),
+    supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("thread_id", threadId).eq("user_id", member.id).is("read_at", null),
+  ]);
+  const canMark = thread.author_id === member.id || member.role === "admin";
+  const answered = thread.answer_post_id ? replies.find((p) => p.id === thread.answer_post_id) : undefined;
   const byId = new Map(replies.map((p) => [p.id, p]));
   const quoting = reply ? byId.get(Number(reply)) : undefined;
   // The post being edited needs links for its existing pictures.
@@ -150,11 +177,29 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
         </div>
       ) : null}
       <PostCard kind="thread" post={thread} member={member} basePath={path} edit={edit} threadTitle={thread.title} systemPost={thread.is_class_thread} editImages={editImages} />
+      {answered ? (
+        <a className="answer-box" href={`#post-${answered.id}`}>
+          <strong>✓ Answered by {authorName(answered)}</strong>
+          <span className="small">{excerpt(answered.body_md, 140) || "📷 Picture"}</span>
+        </a>
+      ) : null}
       <h2 className="small muted" style={{ fontFamily: "var(--sans)", fontWeight: 600 }}>
         {replies.length === 0 ? "No replies yet" : `${replies.length} ${replies.length === 1 ? "reply" : "replies"}`}
       </h2>
       {replies.map((p) => (
-        <PostCard key={p.id} kind="post" post={p} member={member} basePath={path} edit={edit} quotedPost={p.reply_to ? byId.get(p.reply_to) : undefined} editImages={editImages} />
+        <div key={p.id} className="stack" style={{ gap: "inherit" }}>
+          {p === firstNew ? <p className="new-since" id="new">New since your last visit</p> : null}
+          <PostCard
+            kind="post"
+            post={p}
+            member={member}
+            basePath={path}
+            edit={edit}
+            quotedPost={p.reply_to ? byId.get(p.reply_to) : undefined}
+            editImages={editImages}
+            answer={{ threadId: thread.id, isAnswer: p.id === thread.answer_post_id, canMark }}
+          />
+        </div>
       ))}
       {/* Keyed by the number of replies, so the box starts empty again after a reply is posted. */}
       <ReplyForm

@@ -328,3 +328,31 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .new-class { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; color: var(--ink); border-inline-start: 4px solid var(--btn); }
 .new-class:hover { text-decoration: none; border-color: var(--btn); }
 .new-class .new-class-go { margin-inline-start: auto; color: var(--hot); font-weight: 600; }
+
+/* Discussions: filters, unread rows, answers, new-since marker, notifications */
+.filters { gap: 0.4rem; }
+.chip { padding: 0.3rem 0.8rem; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); font-size: 0.9rem; text-decoration: none; }
+.chip:hover { border-color: var(--hot); color: var(--hot); }
+.chip[aria-current="page"] { background: var(--btn); border-color: var(--btn); color: #fff; }
+.thread-row.unread { border-inline-start: 3px solid var(--btn); }
+.thread-row.unread .thread-title { font-weight: 800; }
+.new-since { display: flex; align-items: center; gap: 0.6rem; color: var(--hot); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; scroll-margin-block-start: calc(var(--header-h) + 1rem); }
+.new-since::before, .new-since::after { content: ""; flex: 1; border-block-start: 1px solid currentColor; opacity: 0.5; }
+.post.post-answer { border-color: var(--green); box-shadow: inset 3px 0 0 var(--green); }
+.answer-tag { color: var(--green); font-weight: 700; }
+.answer-box { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.6rem 0.8rem; border: 1px solid var(--green); border-radius: 8px; color: var(--ink); text-decoration: none; }
+.answer-box strong { color: var(--green); }
+.nav-count { display: inline-grid; place-items: center; min-inline-size: 1.2rem; block-size: 1.2rem; margin-inline-start: 0.3rem; padding-inline: 0.3rem; border-radius: 999px; background: var(--btn); color: #fff; font-size: 0.72rem; font-weight: 700; }
+.notice-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.notice { display: block; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); text-decoration: none; }
+.notice.unread { border-inline-start: 3px solid var(--btn); font-weight: 600; }
+.notice:hover { border-color: var(--hot); }
+/* The Notifications link: the word on wide screens, a bell on phones (so the menu still fits) */
+.nav-links a { display: inline-flex; align-items: center; }
+.nav-bell { display: none; }
+@media (max-width: 40rem) {
+  .nav-word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .nav-bell { display: block; }
+  .nav-links a { padding-inline: 0.45rem; }
+  .nav-count { margin-inline-start: 0.2rem; }
+}
