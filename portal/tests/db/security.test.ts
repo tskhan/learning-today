@@ -69,3 +69,29 @@ describe("security hardening (23 Nov 2026 audit)", () => {
     }
   });
 });
+
+describe("security audit (30 Nov 2026)", () => {
+  it("members and visitors can't touch the failed login log", async () => {
+    const m = await createMember();
+    for (const client of [m.client, anonClient()]) {
+      const { error: readError } = await client.from("login_failures").select("id").limit(1);
+      expect(readError?.message).toMatch(/permission denied/);
+      const { error: writeError } = await client.from("login_failures").insert({ ip: "1.2.3.4", email_hash: "x" });
+      expect(writeError).not.toBeNull();
+    }
+  });
+
+  it("trigger functions can't be called through the API, and visitors can't call is_admin()", async () => {
+    const m = await createMember();
+    for (const client of [m.client, anonClient()]) {
+      const { error } = await client.rpc("notify_on_reply");
+      expect(error).not.toBeNull();
+    }
+    const { error: anonError } = await anonClient().rpc("is_admin");
+    expect(anonError).not.toBeNull();
+    // Members still can: row-level security relies on it.
+    const { data, error } = await m.client.rpc("is_admin");
+    expect(error).toBeNull();
+    expect(data).toBe(false);
+  });
+});
