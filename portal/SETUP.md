@@ -24,6 +24,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make an eighth **New query** and do the same with [`20261124000004_picture_cleanup.sql`](supabase/migrations/20261124000004_picture_cleanup.sql). This keeps each member's picture files private to them (pictures still show to everyone in the portal) and lets the portal delete pictures nobody used.
    - Make a ninth **New query** and do the same with [`20261129000001_discussion_activity.sql`](supabase/migrations/20261129000001_discussion_activity.sql). This adds unread markers in Discussions, notifications (and emails) when someone replies to you or quotes you, and marking a reply as the answer.
    - Make a tenth **New query** and do the same with [`20261130000001_discussion_extras.sql`](supabase/migrations/20261130000001_discussion_extras.sql). This adds topics, emoji reactions and @mention notifications in Discussions.
+   - Make an eleventh **New query** and do the same with [`20261201000001_progress_reminders.sql`](supabase/migrations/20261201000001_progress_reminders.sql). This adds the twice-weekly progress reminder emails and their unsubscribe switch.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.
@@ -62,7 +63,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
 2. On the configure screen:
    - **Root Directory:** click **Edit** and choose `portal`.
    - Framework preset: **Next.js** (Vercel picks it automatically).
-   - Open **Environment Variables** and add these five:
+   - Open **Environment Variables** and add these six:
 
      | Name | Value |
      |---|---|
@@ -71,6 +72,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
      | `SUPABASE_SECRET_KEY` | your `sb_secret_…` key |
      | `NEXT_PUBLIC_SITE_URL` | `https://portal.learning-today.com` |
      | `RESEND_API_KEY` | a Resend API key for the confirmation and new-class emails (see step 2.6); mark it **Sensitive**. Without it nobody can finish joining |
+     | `CRON_SECRET` | any long random text (for example from a password manager), marked **Sensitive**. Vercel sends it with the twice-weekly reminder job, and the portal refuses the job without it. (Added later? Add it, then redeploy.) |
 
 3. Click **Deploy** and wait for the confetti. Vercel gives you a temporary address ending in `.vercel.app`.
 4. Under **Settings → Git**, check that the **Production Branch** is `main`. From now on, every change merged into `main` updates the portal automatically.
@@ -99,6 +101,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
 
 - **Email confirmation:** people who join get a code (and a link) by email and must confirm before their account works. Supabase's own "Confirm email" setting stays **off**: the portal sends this email itself through Resend. Admin → Members shows joiners who haven't confirmed as **Waiting for email**.
 - **New-class emails:** the first time a class guide is published, every active member who hasn't turned it off in Profile gets an email (the admin who published it doesn't). Admin → Classes shows when members were emailed; if sending failed or `RESEND_API_KEY` wasn't set yet, an **Email members** button appears there. Old classes are never announced. Resend's free plan sends up to 100 emails a day and 3,000 a month, enough for one email per class to a batch of under 100.
+- **Progress reminders:** Mondays and Thursdays at 6 pm Pakistan time (Vercel may start the job any time within that hour), students who haven't signed in for more than two days and still have classes to review or homework to do get a summary email. Admins and removed members don't. Each email has an Unsubscribe link; members can also switch reminders off in Profile. Needs `CRON_SECRET` and `RESEND_API_KEY` on Vercel; the job's runs show under the project's **Settings → Cron Jobs**. Count these against Resend's daily limit too.
 
 - **Updating the database later:** each new file in `supabase/migrations/` says at the top whether to run it before or after merging the matching change. Run it once, in the SQL Editor, in date order.
 

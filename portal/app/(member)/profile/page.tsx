@@ -14,7 +14,7 @@ export default async function ProfilePage() {
   const supabase = await createClient();
   const [{ progress }, { data: prefs }] = await Promise.all([
     loadProgress(supabase, member),
-    supabase.from("profiles").select("email_new_classes, email_replies").eq("id", member.id).single(),
+    supabase.from("profiles").select("email_new_classes, email_replies, email_reminders").eq("id", member.id).single(),
   ]);
   return (
     <div className="stack narrow">
@@ -23,7 +23,7 @@ export default async function ProfilePage() {
         <ProfileForm fullName={member.fullName} />
       </div>
       <div className="card stack" id="emails">
-        <ClassEmailsForm classes={prefs?.email_new_classes ?? true} replies={prefs?.email_replies ?? true} />
+        <ClassEmailsForm classes={prefs?.email_new_classes ?? true} replies={prefs?.email_replies ?? true} reminders={prefs?.email_reminders ?? true} />
       </div>
       <dl className="card">
         <dt className="label">Email</dt>

@@ -5,7 +5,7 @@ import { contentSecurityPolicy, newNonce } from "@/lib/csp";
 import { signTime } from "@/lib/signed-time";
 import { idleExpired, SEEN_COOKIE, timeKey } from "@/lib/session-idle";
 
-export const PUBLIC_PATHS = ["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/auth/confirm"];
+export const PUBLIC_PATHS = ["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password", "/auth/confirm", "/unsubscribe", "/api/unsubscribe", "/api/cron"];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
