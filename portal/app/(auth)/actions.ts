@@ -20,10 +20,13 @@ async function signUpNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const fullName = cleanText(field(fd, "full_name"), LIMITS.name);
   const email = field(fd, "email").trim().toLowerCase();
   const password = field(fd, "password");
+  const confirm = field(fd, "confirm");
   const joinCode = field(fd, "join_code").trim();
   if (!fullName) return { error: `Enter your full name (up to ${LIMITS.name} characters).` };
   if (!isEmail(email)) return { error: "Enter a valid email address." };
   if (password.length < 8) return { error: "Choose a password of at least 8 characters." };
+  // Before the join code is checked, so a typo doesn't use up a join-code attempt.
+  if (password !== confirm) return { error: "The two passwords don't match." };
 
   const admin = createAdminClient();
   const { data: settings, error: settingsError } = await admin.from("settings").select("join_code").single();

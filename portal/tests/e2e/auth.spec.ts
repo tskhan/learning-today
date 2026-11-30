@@ -23,7 +23,8 @@ async function fillSignup(page: import("@playwright/test").Page, email: string, 
   await page.goto("/signup");
   await page.getByLabel("Full name").fill("Bilal Ahmed");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("password-123");
+  await page.getByLabel("Password", { exact: true }).fill("password-123");
+  await page.getByLabel("Confirm password").fill("password-123");
   await page.getByLabel("Join code").fill(code);
   await page.getByRole("button", { name: "Join the batch" }).click();
 }
@@ -77,7 +78,7 @@ test("wrong password shows a clear error", async ({ page }) => {
   const m = await createMember();
   await page.goto("/login");
   await page.getByLabel("Email").fill(m.email);
-  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByLabel("Password", { exact: true }).fill("wrong-password");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByText("Email or password is wrong.")).toBeVisible();
 });
@@ -133,7 +134,7 @@ test("removed member is locked out", async ({ page }) => {
   await expect(page.getByText("This account has been removed.")).toBeVisible();
 
   await page.getByLabel("Email").fill(m.email);
-  await page.getByLabel("Password").fill(m.password);
+  await page.getByLabel("Password", { exact: true }).fill(m.password);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByText("This account has been removed.")).toBeVisible();
   await page.goto("/classes");
@@ -195,10 +196,10 @@ test("logging in before confirming sends a new code and asks for it", async ({ p
 
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("wrong-password-9");
+  await page.getByLabel("Password", { exact: true }).fill("wrong-password-9");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByText("Email or password is wrong.")).toBeVisible();
-  await page.getByLabel("Password").fill("password-123");
+  await page.getByLabel("Password", { exact: true }).fill("password-123");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL(/\/verify-email/);
   await expect(page.getByText("Confirm your email first")).toBeVisible();

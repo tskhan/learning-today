@@ -23,12 +23,12 @@ test("logging in from a page left open over 10 minutes asks again, without keepi
   await page.goto("/login");
   await page.locator('input[name="form_ts"]').evaluate((el, v) => ((el as HTMLInputElement).value = v), await signedAgo("form", 11));
   await page.getByLabel("Email").fill(m.email);
-  await page.getByLabel("Password").fill(m.password);
+  await page.getByLabel("Password", { exact: true }).fill(m.password);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByText("This page timed out after 10 minutes.")).toBeVisible();
   await expect(page.getByLabel("Email")).toHaveValue(m.email);
-  await expect(page.getByLabel("Password")).toHaveValue("");
-  await page.getByLabel("Password").fill(m.password);
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
+  await page.getByLabel("Password", { exact: true }).fill(m.password);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL("/");
 });
@@ -62,7 +62,7 @@ test("a member inactive for over 30 minutes is signed out, then sent back after 
   await expect(page).toHaveURL(/\/login\?.*timeout=1/);
   await expect(page.getByText("You were signed out after 30 minutes without activity.")).toBeVisible();
   await page.getByLabel("Email").fill(m.email);
-  await page.getByLabel("Password").fill(m.password);
+  await page.getByLabel("Password", { exact: true }).fill(m.password);
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL("/classes");
 });

@@ -28,6 +28,11 @@ export function SignupForm({ formToken }: { formToken: string }) {
         <span className="hint">At least 8 characters.</span>
       </div>
       <div className="form-row">
+        <label htmlFor="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
+        <span className="hint">Type it again, to be sure there&apos;s no typo.</span>
+      </div>
+      <div className="form-row">
         <label htmlFor="join_code">Join code</label>
         <input id="join_code" name="join_code" type="text" autoComplete="off" defaultValue={v.join_code ?? ""} required />
         <span className="hint">Posted in the Batch 91 WhatsApp group.</span>

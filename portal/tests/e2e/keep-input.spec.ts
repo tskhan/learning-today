@@ -10,7 +10,8 @@ test("a wrong join code keeps name, email and code (password is cleared)", async
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Full name").fill("Kept Name");
   await page.getByLabel("Email").fill("kept@test.dev");
-  await page.getByLabel("Password").fill("password-123");
+  await page.getByLabel("Password", { exact: true }).fill("password-123");
+  await page.getByLabel("Confirm password").fill("password-123");
   await page.getByLabel("Join code").fill("wrong-code");
   await page.getByRole("button", { name: "Join the batch" }).click();
   await expect(page.getByText("That join code isn't right.")).toBeVisible();
@@ -24,7 +25,7 @@ test("a wrong password keeps the email", async ({ page }) => {
   await page.goto("/login");
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Email").fill(m.email);
-  await page.getByLabel("Password").fill("nope-nope");
+  await page.getByLabel("Password", { exact: true }).fill("nope-nope");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByText("Email or password is wrong.")).toBeVisible();
   await expect(page.getByLabel("Email")).toHaveValue(m.email);
@@ -110,4 +111,23 @@ test("a refused class save keeps every field, materials and homework included", 
   await expect(page.getByLabel("Homework title")).toHaveValue("Kept homework");
   await expect(page.getByLabel("Deadline (Pakistan time)")).toHaveValue("2026-12-06T23:59");
   await expect(page.getByLabel("Hand-in link expected?")).toHaveValue("yes");
+});
+
+test("sign-up asks for the password twice; if they differ, nothing is created and the rest is kept", async ({ page }) => {
+  const email = `typo${Date.now()}@test.dev`;
+  await page.goto("/signup");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Full name").fill("Typo Person");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("password-123");
+  await page.getByLabel("Confirm password").fill("password-124");
+  await page.getByLabel("Join code").fill("batch91-change-me");
+  await page.getByRole("button", { name: "Join the batch" }).click();
+  await expect(page.getByText("The two passwords don't match.")).toBeVisible();
+  await expect(page.getByLabel("Full name")).toHaveValue("Typo Person");
+  await expect(page.getByLabel("Email")).toHaveValue(email);
+  await expect(page.getByLabel("Password", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Confirm password")).toHaveValue("");
+  const { data } = await adminClient().auth.admin.listUsers({ perPage: 1000 });
+  expect(data.users.some((u) => u.email === email)).toBe(false);
 });

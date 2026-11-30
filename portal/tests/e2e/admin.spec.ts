@@ -126,7 +126,7 @@ test("remove and restore a member", async ({ page, browser }) => {
   await sp.goto("/");
   await expect(sp).toHaveURL(/\/login\?removed=1/);
   await sp.getByLabel("Email").fill(s.email);
-  await sp.getByLabel("Password").fill(s.password);
+  await sp.getByLabel("Password", { exact: true }).fill(s.password);
   await sp.getByRole("button", { name: "Log in" }).click();
   await expect(sp.getByText("This account has been removed.")).toBeVisible();
 
@@ -209,7 +209,8 @@ test("change the join code", async ({ page, browser }) => {
     await sp.waitForLoadState("networkidle");
     await sp.getByLabel("Full name").fill("New Joiner");
     await sp.getByLabel("Email").fill(`join${Date.now()}@test.dev`);
-    await sp.getByLabel("Password").fill("password-123");
+    await sp.getByLabel("Password", { exact: true }).fill("password-123");
+    await sp.getByLabel("Confirm password").fill("password-123");
     await sp.getByLabel("Join code").fill(code);
     await sp.getByRole("button", { name: "Join the batch" }).click();
   };
@@ -250,7 +251,8 @@ test("Admin → Members shows a joiner who hasn't confirmed yet as waiting for e
   await sp.goto("/signup");
   await sp.getByLabel("Full name").fill("Waiting Joiner");
   await sp.getByLabel("Email").fill(email);
-  await sp.getByLabel("Password").fill("password-123");
+  await sp.getByLabel("Password", { exact: true }).fill("password-123");
+  await sp.getByLabel("Confirm password").fill("password-123");
   await sp.getByLabel("Join code").fill("batch91-change-me");
   await sp.getByRole("button", { name: "Join the batch" }).click();
   await expect(sp).toHaveURL(/\/verify-email/);
