@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Notifications" };
 
 interface Notice {
   id: number;
-  kind: "reply" | "quote";
+  kind: "reply" | "quote" | "mention";
   thread_id: number;
   post_id: number | null;
   created_at: string;
@@ -36,7 +36,7 @@ export default async function NotificationsPage() {
       <div className="spread">
         <div>
           <h1>Notifications</h1>
-          <p className="muted">Replies to your discussions, and replies that quote you.</p>
+          <p className="muted">Replies to your discussions, replies that quote you, and messages that mention you.</p>
         </div>
         {unread ? (
           <form action={markAllNotificationsRead}>
@@ -51,7 +51,7 @@ export default async function NotificationsPage() {
           {notices.map((n) => {
             const who = n.actor?.full_name ?? "A former member";
             const title = n.thread?.title ?? "a discussion";
-            const text = n.kind === "reply" ? `${who} replied to your discussion "${title}"` : `${who} quoted you in "${title}"`;
+            const text = { reply: `${who} replied to your discussion "${title}"`, quote: `${who} quoted you in "${title}"`, mention: `${who} mentioned you in "${title}"` }[n.kind];
             return (
               <li key={n.id}>
                 <Link className={`notice${n.read_at ? "" : " unread"}`} href={`/notifications/open/${n.id}`}>

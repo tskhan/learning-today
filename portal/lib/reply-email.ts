@@ -3,9 +3,9 @@ import { excerpt } from "@/lib/markdown";
 const escape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-/** "X replied to your discussion" or "X quoted you", with the reply's text and a link to it. */
+/** "X replied to your discussion", "X quoted you" or "X mentioned you", with the message's text and a link to it. */
 export function buildReplyEmail({ kind, actor, threadTitle, body, link, profileLink }: {
-  kind: "reply" | "quote";
+  kind: "reply" | "quote" | "mention";
   actor: string;
   threadTitle: string;
   body: string;
@@ -13,8 +13,9 @@ export function buildReplyEmail({ kind, actor, threadTitle, body, link, profileL
   profileLink: string;
 }): { subject: string; text: string; html: string } {
   const first = actor.trim().split(/\s+/)[0] || "Someone";
-  const subject = kind === "reply" ? `${first} replied to your discussion "${threadTitle}"` : `${first} quoted you in "${threadTitle}"`;
-  const lead = kind === "reply" ? `${actor} replied to your discussion "${threadTitle}":` : `${actor} quoted you in "${threadTitle}":`;
+  const verb = { reply: "replied to your discussion", quote: "quoted you in", mention: "mentioned you in" }[kind];
+  const subject = `${first} ${verb} "${threadTitle}"`;
+  const lead = `${actor} ${verb} "${threadTitle}":`;
   const said = excerpt(body, 400) || "📷 Picture";
   const text = [lead, "", said, "", `Read and reply: ${link}`, "", `To stop these emails, turn them off in your profile: ${profileLink}`].join("\n");
   const html = `<!doctype html>

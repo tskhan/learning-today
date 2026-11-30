@@ -13,6 +13,9 @@ import { PostImages } from "./PostImages";
 import { excerpt } from "@/lib/markdown";
 import { signedImageUrls } from "@/lib/images-server";
 import type { AttachedImage } from "@/lib/images";
+import { Avatar } from "./Avatar";
+import { ReactionBar, type ReactionSummary } from "./ReactionBar";
+import { REACTIONS } from "@/lib/reactions";
 
 interface Author { full_name: string }
 interface PostRow { id: number; author_id: string | null; body_md: string; images: string[]; created_at: string; edited_at: string | null; author: Author | null; reply_to?: number | null; quoted?: boolean }
@@ -41,7 +44,7 @@ function QuoteBox({ post, quotedPost }: { post: PostRow; quotedPost: PostRow | u
   );
 }
 
-function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost = false, quotedPost, editImages, answer }: {
+function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost = false, quotedPost, editImages, answer, reactions }: {
   kind: "thread" | "post";
   post: PostRow;
   systemPost?: boolean;
@@ -53,6 +56,7 @@ function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost 
   editImages?: AttachedImage[];
   /** For replies: whether this is the answer, and whether the viewer may mark answers. */
   answer?: { threadId: number; isAnswer: boolean; canMark: boolean };
+  reactions: ReactionSummary[];
 }) {
   const key = `${kind}-${post.id}`;
   const mine = post.author_id === member.id;
@@ -61,7 +65,8 @@ function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost 
   return (
     <article className={`post card${answer?.isAnswer ? " post-answer" : ""}`} id={key}>
       <header className="spread small">
-        <span>
+        <span className="post-author">
+          <Avatar name={authorName(post, systemPost)} />
           <strong>{authorName(post, systemPost)}</strong>{" "}
           <span className="muted">
             · <time dateTime={post.created_at}>{formatRelative(post.created_at)}</time>
@@ -106,6 +111,7 @@ function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost 
           <QuoteBox post={post} quotedPost={quotedPost} />
           {post.body_md.trim() ? <Markdown md={post.body_md} /> : null}
           <PostImages paths={post.images} />
+          <ReactionBar target={kind} id={post.id} summary={reactions} path={basePath} />
         </>
       )}
     </article>
@@ -151,6 +157,26 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
     supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("thread_id", threadId).eq("user_id", member.id).is("read_at", null),
   ]);
   const canMark = thread.author_id === member.id || member.role === "admin";
+
+  // Reactions on the opening post and the replies, grouped per message and emoji.
+  const replyIds = replies.map((p) => p.id);
+  const [{ data: threadReactions }, { data: postReactions }, { data: people }] = await Promise.all([
+    supabase.from("reactions").select("emoji, user_id, who:profiles(full_name)").eq("thread_id", threadId),
+    replyIds.length
+      ? supabase.from("reactions").select("emoji, user_id, post_id, who:profiles(full_name)").in("post_id", replyIds)
+      : Promise.resolve({ data: [] as Array<{ emoji: string; user_id: string; post_id: number; who: { full_name: string } | null }> }),
+    supabase.from("profiles").select("full_name").eq("status", "active").neq("id", member.id).order("full_name").limit(500),
+  ]);
+  type R = { emoji: string; user_id: string; who: unknown };
+  const summarise = (rows: R[]): ReactionSummary[] =>
+    REACTIONS.flatMap((emoji) => {
+      const these = rows.filter((r) => r.emoji === emoji);
+      if (!these.length) return [];
+      const names = these.map((r) => (r.who as { full_name: string } | null)?.full_name ?? "Former member");
+      return [{ emoji, count: these.length, mine: these.some((r) => r.user_id === member.id), names }];
+    });
+  const reactionsFor = (postId: number) => summarise(((postReactions ?? []) as Array<R & { post_id: number }>).filter((r) => r.post_id === postId));
+  const mentionNames = (people ?? []).map((p) => p.full_name as string);
   const answered = thread.answer_post_id ? replies.find((p) => p.id === thread.answer_post_id) : undefined;
   const byId = new Map(replies.map((p) => [p.id, p]));
   const quoting = reply ? byId.get(Number(reply)) : undefined;
@@ -176,7 +202,7 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
           ) : null}
         </div>
       ) : null}
-      <PostCard kind="thread" post={thread} member={member} basePath={path} edit={edit} threadTitle={thread.title} systemPost={thread.is_class_thread} editImages={editImages} />
+      <PostCard kind="thread" post={thread} member={member} basePath={path} edit={edit} threadTitle={thread.title} systemPost={thread.is_class_thread} editImages={editImages} reactions={summarise((threadReactions ?? []) as R[])} />
       {answered ? (
         <a className="answer-box" href={`#post-${answered.id}`}>
           <strong>✓ Answered by {authorName(answered)}</strong>
@@ -198,6 +224,7 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
             quotedPost={p.reply_to ? byId.get(p.reply_to) : undefined}
             editImages={editImages}
             answer={{ threadId: thread.id, isAnswer: p.id === thread.answer_post_id, canMark }}
+            reactions={reactionsFor(p.id)}
           />
         </div>
       ))}
@@ -206,6 +233,7 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
         key={`${replies.length}-${quoting?.id ?? ""}`}
         threadId={thread.id}
         returnTo={path}
+        mentionNames={mentionNames}
         replyTo={quoting ? { id: quoting.id, author: authorName(quoting), excerpt: excerpt(quoting.body_md, 80) || "📷 Picture" } : null}
       />
     </div>

@@ -11,7 +11,8 @@ import { LIMITS } from "@/lib/limits";
 import { withError } from "@/lib/flash";
 import { droppedImages, parseImageList } from "@/lib/images";
 import { removeImages } from "@/lib/images-server";
-import { emailReplyNotifications } from "@/lib/reply-notify";
+import { notifyNewMessage } from "@/lib/reply-notify";
+import { REACTIONS, TOPICS } from "@/lib/reactions";
 
 function checkTitle(raw: string): { value?: string; error?: string } {
   const value = raw.trim();
@@ -44,14 +45,17 @@ export async function createThread(_prev: FormState, fd: FormData): Promise<Form
   if ("error" in images) return { error: images.error };
   const classIdRaw = field(fd, "class_id");
   const classId = classIdRaw ? Number(classIdRaw) : null;
+  const topicRaw = field(fd, "topic");
+  const topic = (TOPICS as readonly string[]).includes(topicRaw) ? topicRaw : "General";
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("threads")
-    .insert({ title: title.value, body_md: body.value, images: images.value, class_id: Number.isFinite(classId) ? classId : null })
+    .insert({ title: title.value, body_md: body.value, images: images.value, class_id: Number.isFinite(classId) ? classId : null, topic })
     .select("id")
     .single();
   if (error || !data) return { error: friendlyError(error) };
+  after(() => notifyNewMessage({ threadId: data.id }));
   refresh();
   redirect(`/discussions/${data.id}`);
 }
@@ -74,8 +78,8 @@ export async function replyToThread(_prev: FormState, fd: FormData): Promise<For
     .select("id")
     .single();
   if (error || !data) return { error: friendlyError(error) };
-  // Email whoever the database notified (the discussion's author, anyone quoted), after answering.
-  after(() => emailReplyNotifications(data.id));
+  // Notify anyone mentioned, and email everyone notified (author, quoted, mentioned), after answering.
+  after(() => notifyNewMessage({ postId: data.id, threadId }));
   refresh(`/discussions/${threadId}`, returnTo);
   // Back to the discussion without the quote, scrolled to the new reply.
   redirect(`${returnTo}#post-${data.id}`);
@@ -171,4 +175,15 @@ export async function markAllNotificationsRead(): Promise<void> {
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("user_id", member.id).is("read_at", null);
   revalidatePath("/", "layout");
   redirect("/notifications");
+}
+
+/** Adds the member's reaction to a message, or takes it back if it's already there. */
+export async function toggleReaction(target: "thread" | "post", id: number, emoji: string, path: string): Promise<void> {
+  await requireMember();
+  if (!(REACTIONS as readonly string[]).includes(emoji) || !Number.isInteger(id)) return;
+  const supabase = await createClient();
+  const column = target === "thread" ? "thread_id" : "post_id";
+  const { data: removed } = await supabase.from("reactions").delete().eq(column, id).eq("emoji", emoji).select("id");
+  if (!removed?.length) await supabase.from("reactions").insert({ [column]: id, emoji });
+  revalidatePath(safeNext(path));
 }

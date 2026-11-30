@@ -7,6 +7,7 @@ describe("buildReplyEmail", () => {
   it("names who replied, by first name, and the discussion", () => {
     expect(buildReplyEmail({ ...base, kind: "reply" }).subject).toBe('Hina replied to your discussion "How do I "start"?"');
     expect(buildReplyEmail({ ...base, kind: "quote" }).subject).toBe('Hina quoted you in "How do I "start"?"');
+    expect(buildReplyEmail({ ...base, kind: "mention" }).subject).toBe('Hina mentioned you in "How do I "start"?"');
   });
   it("shows the reply as plain text and links to it", () => {
     const m = buildReplyEmail({ ...base, kind: "reply" });
