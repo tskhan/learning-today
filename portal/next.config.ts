@@ -10,6 +10,9 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Browsers only ever reach the portal over HTTPS, for two years after a visit (Vercel sends the
+  // same by default; stating it here keeps it if hosting changes).
+  { key: "Strict-Transport-Security", value: "max-age=63072000" },
 ];
 
 // Every portal page depends on the signed-in member, so pages render per
