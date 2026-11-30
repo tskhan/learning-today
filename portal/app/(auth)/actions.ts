@@ -12,6 +12,7 @@ import { loginErrorMessage, REMOVED_MESSAGE as REMOVED, unavailableMessage } fro
 import { activateConfirmedJoiner, findUserByEmail, SEND_ERRORS, sendConfirmationCode } from "@/lib/email-confirmation";
 import { isConfirmationCode } from "@/lib/confirm-email";
 import { withinFormLimit } from "@/lib/form-limit";
+import { LOGIN_LIMIT, recordFailedLogin, tooManyFailedLogins } from "@/lib/login-throttle";
 import { forgetActivity, markActive } from "@/lib/session-idle-server";
 
 const verifyPage = (email: string, extra = "") => `/verify-email?email=${encodeURIComponent(email)}${extra}`;
@@ -105,8 +106,15 @@ async function logInNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const next = safeNext(fd.get("next"));
   if (!email || !password) return { error: "Enter your email and password." };
 
+  const admin = createAdminClient();
+  const ip = ipFromHeaders(await headers());
+  if (await tooManyFailedLogins(admin, ip, email)) {
+    return { error: `Too many wrong passwords. Wait ${LOGIN_LIMIT.minutes} minutes and try again, or use "Forgot password?".` };
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error?.code === "invalid_credentials") await recordFailedLogin(admin, ip, email);
   // Supabase says "email not confirmed" only after the password was right.
   if (error?.code === "email_not_confirmed") {
     const user = await findUserByEmail(email);

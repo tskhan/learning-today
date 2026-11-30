@@ -25,10 +25,12 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make a ninth **New query** and do the same with [`20261129000001_discussion_activity.sql`](supabase/migrations/20261129000001_discussion_activity.sql). This adds unread markers in Discussions, notifications (and emails) when someone replies to you or quotes you, and marking a reply as the answer.
    - Make a tenth **New query** and do the same with [`20261130000001_discussion_extras.sql`](supabase/migrations/20261130000001_discussion_extras.sql). This adds topics, emoji reactions and @mention notifications in Discussions.
    - Make an eleventh **New query** and do the same with [`20261201000001_progress_reminders.sql`](supabase/migrations/20261201000001_progress_reminders.sql). This adds the twice-weekly progress reminder emails and their unsubscribe switch.
+   - Make a twelfth **New query** and do the same with [`20261202000001_security_audit.sql`](supabase/migrations/20261202000001_security_audit.sql). This stops internal database functions being called from outside, and adds the log behind the wrong-password limit on the login page.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.
    - Under **Email**, set **Minimum password length** to **8** and turn **on** "Secure password change". Click **Save**.
+   - If your Supabase plan offers it (Pro and above), also turn **on** "Prevent use of leaked passwords" (Authentication → Attack Protection). It refuses passwords already published in data breaches.
 4. **Tell Supabase where the portal lives.** Go to **Authentication → URL Configuration**.
    - Site URL: `https://portal.learning-today.com`
    - Redirect URLs → **Add URL**: `https://portal.learning-today.com/auth/confirm`
