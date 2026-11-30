@@ -4,6 +4,7 @@ import { signUp } from "../actions";
 import { FormMessage } from "@/app/components/FormMessage";
 import { FormStamp } from "@/app/components/FormStamp";
 import { SubmitButton } from "@/app/components/SubmitButton";
+import { PasswordFields } from "@/app/components/PasswordFields";
 
 export function SignupForm({ formToken }: { formToken: string }) {
   const [state, action] = useKeptActionState(signUp, ["full_name", "email", "join_code"]);
@@ -22,11 +23,8 @@ export function SignupForm({ formToken }: { formToken: string }) {
         <input id="email" name="email" type="email" autoComplete="email" defaultValue={v.email ?? ""} required />
         <span className="hint">Only admins see your email.</span>
       </div>
-      <div className="form-row">
-        <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
-        <span className="hint">At least 8 characters.</span>
-      </div>
+      {/* Keyed by the response, so the passwords are cleared after each try (like before). */}
+      <PasswordFields key={`password-${state?.token ?? formToken}`} />
       <div className="form-row">
         <label htmlFor="join_code">Join code</label>
         <input id="join_code" name="join_code" type="text" autoComplete="off" defaultValue={v.join_code ?? ""} required />

@@ -60,7 +60,8 @@ test("guessing join codes is stopped after the limit, even with the right code",
     await page.waitForLoadState("networkidle");
     await page.getByLabel("Full name").fill("Guesser");
     await page.getByLabel("Email").fill(email);
-    await page.getByLabel("Password").fill("password-123");
+    await page.getByLabel("Password", { exact: true }).fill("Sunny-Karachi-7");
+    await page.getByLabel("Confirm password").fill("Sunny-Karachi-7");
     await page.getByLabel("Join code").fill(code);
     await page.getByRole("button", { name: "Join the batch" }).click();
   };

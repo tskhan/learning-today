@@ -10,7 +10,8 @@ test("a wrong join code keeps name, email and code (password is cleared)", async
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Full name").fill("Kept Name");
   await page.getByLabel("Email").fill("kept@test.dev");
-  await page.getByLabel("Password").fill("password-123");
+  await page.getByLabel("Password", { exact: true }).fill("Sunny-Karachi-7");
+  await page.getByLabel("Confirm password").fill("Sunny-Karachi-7");
   await page.getByLabel("Join code").fill("wrong-code");
   await page.getByRole("button", { name: "Join the batch" }).click();
   await expect(page.getByText("That join code isn't right.")).toBeVisible();
@@ -24,7 +25,7 @@ test("a wrong password keeps the email", async ({ page }) => {
   await page.goto("/login");
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Email").fill(m.email);
-  await page.getByLabel("Password").fill("nope-nope");
+  await page.getByLabel("Password", { exact: true }).fill("nope-nope");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByText("Email or password is wrong.")).toBeVisible();
   await expect(page.getByLabel("Email")).toHaveValue(m.email);
@@ -110,4 +111,56 @@ test("a refused class save keeps every field, materials and homework included", 
   await expect(page.getByLabel("Homework title")).toHaveValue("Kept homework");
   await expect(page.getByLabel("Deadline (Pakistan time)")).toHaveValue("2026-12-06T23:59");
   await expect(page.getByLabel("Hand-in link expected?")).toHaveValue("yes");
+});
+
+test("sign-up asks for the password twice; if they differ, the form isn't sent", async ({ page }) => {
+  const email = `typo${Date.now()}@test.dev`;
+  await page.goto("/signup");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Full name").fill("Typo Person");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("Sunny-Karachi-7");
+  await page.getByLabel("Confirm password").fill("Sunny-Karachi-8");
+  await page.getByLabel("Join code").fill("batch91-change-me");
+  await expect(page.getByText("The two passwords don't match.")).toBeVisible();
+  await page.getByRole("button", { name: "Join the batch" }).click();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/signup$/);
+  await page.getByLabel("Confirm password").fill("Sunny-Karachi-7");
+  await expect(page.getByText("✓ The passwords match.")).toBeVisible();
+  const { data } = await adminClient().auth.admin.listUsers({ perPage: 1000 });
+  expect(data.users.some((u) => u.email === email)).toBe(false);
+});
+
+test("the strength bar updates while typing; only a strong password can be sent", async ({ page }) => {
+  const email = `weak${Date.now()}@test.dev`;
+  await page.goto("/signup");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Full name").fill("Weak Password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Join code").fill("batch91-change-me");
+  const box = page.getByLabel("Password", { exact: true });
+  const strength = page.locator("#password-strength");
+  await expect(strength).toHaveText("Use a strong password.");
+  await box.fill("sunny");
+  await expect(strength).toContainText("Strength: Weak");
+  await box.fill("sunny-karachi-7");
+  await expect(strength).toContainText("Strength: Average");
+  await expect(page.locator(".pw-rules li", { hasText: "An uppercase letter" })).not.toHaveClass(/met/);
+  await page.getByLabel("Confirm password").fill("sunny-karachi-7");
+  await page.getByRole("button", { name: "Join the batch" }).click();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/signup$/); // the browser held the form back
+  expect(await box.evaluate((el: HTMLInputElement) => el.validationMessage)).toContain("Choose a strong password");
+
+  // Even if the browser's check is skipped, the server refuses it.
+  await page.locator("form").evaluate((f: HTMLFormElement) => { f.noValidate = true; });
+  await page.getByRole("button", { name: "Join the batch" }).click();
+  await expect(page.getByText(/^Choose a strong password: at least 10 characters/)).toBeVisible();
+  const { data } = await adminClient().auth.admin.listUsers({ perPage: 1000 });
+  expect(data.users.some((u) => u.email === email)).toBe(false);
+
+  await box.fill("Sunny-Karachi-7");
+  await expect(strength).toHaveText("Strength: Strong");
+  await expect(page.locator(".pw-rules li.met")).toHaveCount(6);
 });
