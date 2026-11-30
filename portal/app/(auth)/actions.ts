@@ -1,6 +1,6 @@
 "use server";
 import { headers } from "next/headers";
-import { isStrongPassword, STRONG_PASSWORD_ERROR } from "@/lib/password";
+import { MIN_ALLOWED_LENGTH, SHORT_PASSWORD_ERROR } from "@/lib/password";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -26,7 +26,7 @@ async function signUpNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const joinCode = field(fd, "join_code").trim();
   if (!fullName) return { error: `Enter your full name (up to ${LIMITS.name} characters).` };
   if (!isEmail(email)) return { error: "Enter a valid email address." };
-  if (!isStrongPassword(password)) return { error: STRONG_PASSWORD_ERROR };
+  if (password.length < MIN_ALLOWED_LENGTH) return { error: SHORT_PASSWORD_ERROR };
   // Before the join code is checked, so a typo doesn't use up a join-code attempt.
   if (password !== confirm) return { error: "The two passwords don't match." };
 
@@ -163,7 +163,7 @@ async function requestResetNow(_prev: FormState, fd: FormData): Promise<FormStat
 async function setNewPasswordNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const password = field(fd, "password");
   const confirm = field(fd, "confirm");
-  if (!isStrongPassword(password)) return { error: STRONG_PASSWORD_ERROR };
+  if (password.length < MIN_ALLOWED_LENGTH) return { error: SHORT_PASSWORD_ERROR };
   if (password !== confirm) return { error: "The two passwords don't match." };
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();

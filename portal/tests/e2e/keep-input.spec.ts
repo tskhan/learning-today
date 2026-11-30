@@ -132,35 +132,44 @@ test("sign-up asks for the password twice; if they differ, the form isn't sent",
   expect(data.users.some((u) => u.email === email)).toBe(false);
 });
 
-test("the strength bar updates while typing; only a strong password can be sent", async ({ page }) => {
+test("the strength bar updates while typing, as advice: a weaker password is still accepted", async ({ page }) => {
   const email = `weak${Date.now()}@test.dev`;
   await page.goto("/signup");
   await page.waitForLoadState("networkidle");
-  await page.getByLabel("Full name").fill("Weak Password");
+  await page.getByLabel("Full name").fill("Average Password");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Join code").fill("batch91-change-me");
   const box = page.getByLabel("Password", { exact: true });
   const strength = page.locator("#password-strength");
-  await expect(strength).toHaveText("Use a strong password.");
+  await expect(strength).toContainText("At least 8 characters");
   await box.fill("sunny");
   await expect(strength).toContainText("Strength: Weak");
-  await box.fill("sunny-karachi-7");
-  await expect(strength).toContainText("Strength: Average");
-  await expect(page.locator(".pw-rules li", { hasText: "An uppercase letter" })).not.toHaveClass(/met/);
-  await page.getByLabel("Confirm password").fill("sunny-karachi-7");
-  await page.getByRole("button", { name: "Join the batch" }).click();
-  await page.waitForTimeout(500);
-  await expect(page).toHaveURL(/\/signup$/); // the browser held the form back
-  expect(await box.evaluate((el: HTMLInputElement) => el.validationMessage)).toContain("Choose a strong password");
-
-  // Even if the browser's check is skipped, the server refuses it.
-  await page.locator("form").evaluate((f: HTMLFormElement) => { f.noValidate = true; });
-  await page.getByRole("button", { name: "Join the batch" }).click();
-  await expect(page.getByText(/^Choose a strong password: at least 10 characters/)).toBeVisible();
-  const { data } = await adminClient().auth.admin.listUsers({ perPage: 1000 });
-  expect(data.users.some((u) => u.email === email)).toBe(false);
-
   await box.fill("Sunny-Karachi-7");
   await expect(strength).toHaveText("Strength: Strong");
   await expect(page.locator(".pw-rules li.met")).toHaveCount(6);
+  await box.fill("sunny-karachi-7");
+  await expect(strength).toContainText("Strength: Average. Stronger is safer, but it's up to you.");
+  await expect(page.locator(".pw-rules li", { hasText: "An uppercase letter" })).not.toHaveClass(/met/);
+  await page.getByLabel("Confirm password").fill("sunny-karachi-7");
+  await page.getByRole("button", { name: "Join the batch" }).click();
+  await expect(page).toHaveURL(/\/verify-email/);
+});
+
+test("a password under 8 characters is still refused, by the browser and the server", async ({ page }) => {
+  const email = `short${Date.now()}@test.dev`;
+  await page.goto("/signup");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Full name").fill("Short Password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill("Sun-7!");
+  await page.getByLabel("Confirm password").fill("Sun-7!");
+  await page.getByLabel("Join code").fill("batch91-change-me");
+  await page.getByRole("button", { name: "Join the batch" }).click();
+  await page.waitForTimeout(500);
+  await expect(page).toHaveURL(/\/signup$/);
+  await page.locator("form").evaluate((f: HTMLFormElement) => { f.noValidate = true; });
+  await page.getByRole("button", { name: "Join the batch" }).click();
+  await expect(page.getByText("Choose a password of at least 8 characters.")).toBeVisible();
+  const { data } = await adminClient().auth.admin.listUsers({ perPage: 1000 });
+  expect(data.users.some((u) => u.email === email)).toBe(false);
 });
