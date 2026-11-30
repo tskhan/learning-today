@@ -17,8 +17,8 @@ and only commit when it prints `OK`. Fix problems in the generator, not by editi
 
 ## Portal
 - Tests: `cd portal && npm test` (unit, database and browser; see portal/README.md). `npm run lint` is the type check plus ESLint.
-- In a Claude Code cloud container: start Docker with `(dockerd > /tmp/dockerd.log 2>&1 &)` before `npm run db:start`, and run browser tests with `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` (the pre-installed Chromium).
-- Class emails: publishing a class emails members once through Resend (`lib/notify.ts`, needs `RESEND_API_KEY`). Browser tests send them to a stand-in server (port 54399, set in `playwright.config.ts`); never point tests at the real Resend.
+- In a Claude Code cloud container: start Docker with `nohup dockerd > /tmp/dockerd.log 2>&1 &` before `npm run db:start` (Docker can stop between runs: if tests fail with `ECONNREFUSED 127.0.0.1:54321`, start it again, then `npx supabase stop`, `npm run db:start`, `npm run db:reset`, `npm run env:local`), and run browser tests with `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium` (the pre-installed Chromium).
+- Emails go through Resend (`RESEND_API_KEY`): confirmation codes, new class guides (`lib/notify.ts`, once per class), replies, quotes and mentions (`lib/reply-notify.ts`), and the twice-weekly progress reminders (`lib/reminders.ts`, a Vercel cron job in `vercel.json` calling `/api/cron/reminders` with `CRON_SECRET`). Browser tests send them all to a stand-in server (port 54399, set in `playwright.config.ts`); never point tests at the real Resend.
 - Pictures live in the private `post-images` storage bucket; delete their files whenever the message, discussion or class using them is deleted (`removeImages`).
 - Use the portal's own dialogs (`app/components/Modal.tsx`), never `window.confirm`, `prompt` or `alert`.
 - Database changes go in a new file in `portal/supabase/migrations/` that says at the top whether to run it before or after merging; never edit one that has already run. Add the file to the table in portal/README.md and to SETUP.md.
