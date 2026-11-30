@@ -4,8 +4,8 @@ import { setEmailSettings } from "./actions";
 import { FormMessage } from "@/app/components/FormMessage";
 import { SubmitButton } from "@/app/components/SubmitButton";
 
-/** The member's email switches: new class guides, and replies to them or quotes of them. */
-export function ClassEmailsForm({ classes, replies }: { classes: boolean; replies: boolean }) {
+/** The member's email switches: new class guides; replies, quotes and mentions; progress reminders. */
+export function ClassEmailsForm({ classes, replies, reminders }: { classes: boolean; replies: boolean; reminders: boolean }) {
   const [state, action] = useActionState(setEmailSettings, undefined);
   return (
     <form action={action}>
@@ -17,7 +17,11 @@ export function ClassEmailsForm({ classes, replies }: { classes: boolean; replie
       </label>
       <label className="check">
         <input type="checkbox" name="email_replies" defaultChecked={replies} />
-        Email me when someone replies to me or quotes me
+        Email me when someone replies to me, quotes me or mentions me
+      </label>
+      <label className="check">
+        <input type="checkbox" name="email_reminders" defaultChecked={reminders} />
+        Remind me of classes and homework I have left (twice a week, only when I haven&apos;t signed in for a few days)
       </label>
       <p className="hint">Replies always show under Notifications in the portal. Password-reset and confirmation emails always come.</p>
       <SubmitButton pendingText="Saving…">Save email settings</SubmitButton>

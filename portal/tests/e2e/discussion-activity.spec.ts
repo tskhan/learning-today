@@ -92,7 +92,7 @@ test("quoting someone notifies them; reply emails can be turned off in Profile",
 
   await loginAs(page, helper);
   await page.goto("/profile");
-  await page.getByLabel("Email me when someone replies to me or quotes me").uncheck();
+  await page.getByLabel("Email me when someone replies to me, quotes me or mentions me").uncheck();
   await page.getByRole("button", { name: "Save email settings" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();
 

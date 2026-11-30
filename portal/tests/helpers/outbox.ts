@@ -1,7 +1,7 @@
 // Reads what the portal "sent" through the Resend stand-in (tests/helpers/resend-standin.mjs).
 const BASE = "http://127.0.0.1:54399";
 
-export interface SentEmail { from: string; to: string[]; subject: string; html: string; text: string }
+export interface SentEmail { from: string; to: string[]; subject: string; html: string; text: string; headers?: Record<string, string> }
 
 /** Every email recorded so far, optionally only those to `to`. */
 export async function sentEmails(to?: string): Promise<SentEmail[]> {
