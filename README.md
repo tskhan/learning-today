@@ -29,7 +29,7 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 
 ### The Batch 91 Portal: frontend (Next.js on Vercel)
 
-- **Sign-in pages:** log in, join the batch (with the join code), forgot password and reset password. On wide screens each has a large learning-today logo with a short intro on the left and the form on the right; phones stack them.
+- **Sign-in pages:** log in, join the batch (with the join code), forgot password and reset password. Joining and new passwords must be strong (a live strength bar shows Weak, Average or Strong; only Strong is accepted) and typed twice. On wide screens each has a large learning-today logo with a short intro on the left and the form on the right; phones stack them.
 - **New class guides:** an email to members the first time a class guide is published (they can turn it off in Profile), and a **New** badge and dashboard banner for a week.
 - **Dashboard:** "Welcome, Name" on a member's first day and "Welcome back, Name" after that, a one-line summary, overdue and due-next homework, optional catch-up homework for late joiners, the class list, and the latest discussions in a side column.
 - **Classes:** every published class with Reviewed or Not reviewed and homework progress. A **Your progress** card beside the list shows reading and homework bars and what to do next.

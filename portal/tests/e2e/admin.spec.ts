@@ -164,12 +164,12 @@ test("reset link works", async ({ page, browser }) => {
   await sp.goto(link);
   await expect(sp).toHaveURL(/\/reset-password/);
   await sp.waitForLoadState("networkidle");
-  await sp.getByLabel("New password", { exact: true }).fill("admin-reset-1");
-  await sp.getByLabel("Confirm new password").fill("admin-reset-1");
+  await sp.getByLabel("New password", { exact: true }).fill("Fresh-Start-42");
+  await sp.getByLabel("Confirm new password").fill("Fresh-Start-42");
   await sp.getByRole("button", { name: "Save new password" }).click();
   await expect(sp).toHaveURL("/?reset=1");
   await sp.context().clearCookies();
-  await loginAs(sp, { email: s.email, password: "admin-reset-1" });
+  await loginAs(sp, { email: s.email, password: "Fresh-Start-42" });
   await expect(sp).toHaveURL("/");
   await ctx.close();
 });
@@ -209,8 +209,8 @@ test("change the join code", async ({ page, browser }) => {
     await sp.waitForLoadState("networkidle");
     await sp.getByLabel("Full name").fill("New Joiner");
     await sp.getByLabel("Email").fill(`join${Date.now()}@test.dev`);
-    await sp.getByLabel("Password", { exact: true }).fill("password-123");
-    await sp.getByLabel("Confirm password").fill("password-123");
+    await sp.getByLabel("Password", { exact: true }).fill("Sunny-Karachi-7");
+    await sp.getByLabel("Confirm password").fill("Sunny-Karachi-7");
     await sp.getByLabel("Join code").fill(code);
     await sp.getByRole("button", { name: "Join the batch" }).click();
   };
@@ -251,8 +251,8 @@ test("Admin → Members shows a joiner who hasn't confirmed yet as waiting for e
   await sp.goto("/signup");
   await sp.getByLabel("Full name").fill("Waiting Joiner");
   await sp.getByLabel("Email").fill(email);
-  await sp.getByLabel("Password", { exact: true }).fill("password-123");
-  await sp.getByLabel("Confirm password").fill("password-123");
+  await sp.getByLabel("Password", { exact: true }).fill("Sunny-Karachi-7");
+  await sp.getByLabel("Confirm password").fill("Sunny-Karachi-7");
   await sp.getByLabel("Join code").fill("batch91-change-me");
   await sp.getByRole("button", { name: "Join the batch" }).click();
   await expect(sp).toHaveURL(/\/verify-email/);

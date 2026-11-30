@@ -23,8 +23,8 @@ async function fillSignup(page: import("@playwright/test").Page, email: string, 
   await page.goto("/signup");
   await page.getByLabel("Full name").fill("Bilal Ahmed");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill("password-123");
-  await page.getByLabel("Confirm password").fill("password-123");
+  await page.getByLabel("Password", { exact: true }).fill("Sunny-Karachi-7");
+  await page.getByLabel("Confirm password").fill("Sunny-Karachi-7");
   await page.getByLabel("Join code").fill(code);
   await page.getByRole("button", { name: "Join the batch" }).click();
 }
@@ -108,14 +108,14 @@ test("password reset by email", async ({ page }) => {
   const link = await latestLinkTo(m.email, "/auth/confirm");
   await page.goto(link);
   await expect(page).toHaveURL(/\/reset-password/);
-  await page.getByLabel("New password", { exact: true }).fill("brand-new-pass");
-  await page.getByLabel("Confirm new password").fill("brand-new-pass");
+  await page.getByLabel("New password", { exact: true }).fill("Brand-New-Pass-7");
+  await page.getByLabel("Confirm new password").fill("Brand-New-Pass-7");
   await page.getByRole("button", { name: "Save new password" }).click();
   await expect(page).toHaveURL("/?reset=1");
   await expect(page.getByText("Your password has been changed.")).toBeVisible();
 
   await page.context().clearCookies();
-  await loginAs(page, { email: m.email, password: "brand-new-pass" });
+  await loginAs(page, { email: m.email, password: "Brand-New-Pass-7" });
   await expect(page).toHaveURL("/");
 });
 
@@ -199,7 +199,7 @@ test("logging in before confirming sends a new code and asks for it", async ({ p
   await page.getByLabel("Password", { exact: true }).fill("wrong-password-9");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByText("Email or password is wrong.")).toBeVisible();
-  await page.getByLabel("Password", { exact: true }).fill("password-123");
+  await page.getByLabel("Password", { exact: true }).fill("Sunny-Karachi-7");
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page).toHaveURL(/\/verify-email/);
   await expect(page.getByText("Confirm your email first")).toBeVisible();

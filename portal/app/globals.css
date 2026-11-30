@@ -377,3 +377,14 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 .discussion-search input[type="search"] { flex: 1 1 14rem; min-inline-size: 0; }
 .badge-topic { color: var(--mute); }
 .show-more { align-self: center; }
+
+/* Password strength (app/components/PasswordFields.tsx): a bar, a line of text and a checklist. */
+.strength { block-size: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-block-start: 0.2rem; }
+.strength span { display: block; block-size: 100%; background: var(--danger); transition: inline-size 0.2s ease, background-color 0.2s ease; }
+.strength[data-level="average"] span { background: var(--hot); }
+.strength[data-level="strong"] span { background: var(--green); }
+@media (prefers-reduced-motion: reduce) { .strength span { transition: none; } }
+.strength-text { margin: 0; font-size: 0.8125rem; color: var(--mute); }
+.pw-rules { list-style: none; margin: 0; padding: 0; font-size: 0.8125rem; color: var(--mute); }
+.pw-rules li.met { color: var(--green); }
+.error-text { color: var(--danger); }
