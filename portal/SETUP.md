@@ -26,6 +26,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make a tenth **New query** and do the same with [`20261130000001_discussion_extras.sql`](supabase/migrations/20261130000001_discussion_extras.sql). This adds topics, emoji reactions and @mention notifications in Discussions.
    - Make an eleventh **New query** and do the same with [`20261201000001_progress_reminders.sql`](supabase/migrations/20261201000001_progress_reminders.sql). This adds the twice-weekly progress reminder emails and their unsubscribe switch.
    - Make a twelfth **New query** and do the same with [`20261202000001_security_audit.sql`](supabase/migrations/20261202000001_security_audit.sql). This stops internal database functions being called from outside, and adds the log behind the wrong-password limit on the login page.
+   - Make a thirteenth **New query** and do the same with [`20261203000001_foreign_key_indexes.sql`](supabase/migrations/20261203000001_foreign_key_indexes.sql). This adds a few indexes that keep deleting things quick.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.

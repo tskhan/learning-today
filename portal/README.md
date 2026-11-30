@@ -40,7 +40,7 @@ Deleting asks in the portal's own dialog (never the browser's pop-up). One-click
 
 ### The database (`supabase/migrations/`)
 
-Fourteen tables: `profiles`, `classes`, `class_materials`, `homework`, `class_reviews`, `homework_status`, `threads`, `posts`, `thread_reads` (when each member last read each discussion; private), `notifications` (reply and quote notices made by a trigger, and @mention notices made by the server; private), `reactions` (emoji on discussions and replies; members add and remove only their own), `settings` (the join code; only the server can read it) `signup_attempts` (wrong join codes, kept 24 hours; only the server can use it) and `login_failures` (wrong passwords by network address and hashed email, kept 24 hours; only the server can use it). Pictures are listed in `threads.images`, `posts.images`, `classes.summary_images` and `homework.images`; the files live in the `post-images` storage bucket.
+Fourteen tables: `profiles`, `classes`, `class_materials`, `homework`, `class_reviews`, `homework_status`, `threads`, `posts`, `thread_reads` (when each member last read each discussion; private), `notifications` (reply and quote notices made by a trigger, and @mention notices made by the server; private), `reactions` (emoji on discussions and replies; members add and remove only their own), `settings` (the join code; only the server can read it), `signup_attempts` (wrong join codes, kept 24 hours; only the server can use it) and `login_failures` (wrong passwords by network address and hashed email, kept 24 hours; only the server can use it). Pictures are listed in `threads.images`, `posts.images`, `classes.summary_images` and `homework.images`; the files live in the `post-images` storage bucket.
 
 | File | What it adds |
 |---|---|
@@ -56,6 +56,7 @@ Fourteen tables: `profiles`, `classes`, `class_materials`, `homework`, `class_re
 | `20261130000001_discussion_extras.sql` | Topics for discussions (`threads.topic`), reactions (`reactions`), and @mention notifications (a third `notifications.kind`). Run it **before** merging the matching app change |
 | `20261201000001_progress_reminders.sql` | Progress reminder emails: `profiles.email_reminders` (the Profile switch and unsubscribe), `profiles.reminded_at` (no repeats), and `reminder_recipients()` (server only). Run it **before** merging the matching app change |
 | `20261202000001_security_audit.sql` | Security audit, 30 Nov 2026: trigger functions can no longer be called through the Data API, visitors can't call `is_admin()` / `is_active_member()`, and the failed login log (`login_failures`). Run it **before** merging the matching app change |
+| `20261203000001_foreign_key_indexes.sql` | Six indexes the Supabase performance advisor suggested (for deleting classes, discussions, replies and accounts). Safe to run any time |
 
 Each file says at the top whether to run it in the live project's SQL Editor **before or after** merging the matching code. Never edit a file that has already run; add a new one.
 
