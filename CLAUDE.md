@@ -28,3 +28,4 @@ and only commit when it prints `OK`. Fix problems in the generator, not by editi
 - Never commit the WhatsApp chat export, `.env` files or keys.
 - After changing `theme.css` or `site.js`, bump the `?v=` date on every page that links it.
 - Keep README.md and portal/README.md in step with the code when features, files or versions change.
+-  After the tests pass, Claude may apply new migrations to the live Supabase project (sntmrtyvuibdpggvzrna) and check the result.
