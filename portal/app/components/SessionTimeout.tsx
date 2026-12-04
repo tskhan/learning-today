@@ -32,7 +32,12 @@ export function SessionTimeout() {
     setWarning(false);
     ping();
   };
-  useModal(dialog, warning, stay);
+  // The dialog also closes on Esc, the back gesture or a click outside, which counts as staying.
+  // But it fires "close" too when it shuts because the warning has already gone (after "Stay
+  // signed in"), a moment later; that must not count as activity again, at that later time.
+  useModal(dialog, warning, () => {
+    if (warning) stay();
+  });
 
   useEffect(() => {
     lastActive.current = Date.now();
