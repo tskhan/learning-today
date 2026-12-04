@@ -24,7 +24,7 @@ export default defineConfig({
       command: "npm run dev",
       url: "http://localhost:3000/",
       reuseExistingServer: true,
-      env: { RESEND_API_KEY: "test-key", RESEND_API_URL: "http://127.0.0.1:54399/emails/batch", CRON_SECRET: "test-cron-secret" },
+      env: { RESEND_API_KEY: "test-key", RESEND_API_URL: "http://127.0.0.1:54399/emails/batch", CRON_SECRET: "test-cron-secret", RESEND_WEBHOOK_SECRET: "whsec_dGVzdC13ZWJob29rLXNlY3JldC0xMjM0NTY=" },
       timeout: 180_000,
     },
   ],
