@@ -10,10 +10,11 @@ export const metadata: Metadata = { title: "Admin: members" };
 export default async function MembersPage() {
   const me = await requireAdmin();
   const admin = createAdminClient();
-  const [profilesRes, reviewsRes, statusRes] = await Promise.all([
+  const [profilesRes, reviewsRes, statusRes, problemsRes] = await Promise.all([
     admin.from("profiles").select("id, full_name, role, status, joined_at").order("joined_at", { ascending: false }),
     admin.from("class_reviews").select("user_id"),
     admin.from("homework_status").select("user_id"),
+    admin.from("email_problems").select("user_id, email, kind, detail, reported_at"),
   ]);
   const emails = new Map<string, string>();
   const waiting = new Set<string>(); // joined, but the email isn't confirmed yet
@@ -30,6 +31,8 @@ export default async function MembersPage() {
     for (const r of rows ?? []) m.set(r.user_id, (m.get(r.user_id) ?? 0) + 1);
     return m;
   };
+  // Bounces and spam complaints Resend reported (only for the address the member has now).
+  const problems = new Map((problemsRes.data ?? []).filter((e) => emails.get(e.user_id)?.toLowerCase() === e.email).map((e) => [e.user_id, e]));
   const reviews = count(reviewsRes.data);
   const done = count(statusRes.data);
   const profiles = profilesRes.data ?? [];
@@ -37,7 +40,7 @@ export default async function MembersPage() {
   return (
     <div className="stack">
       <h1>Members</h1>
-      <p className="small muted">{profiles.filter((p) => p.status === "active").length} active members. Emails are visible to admins only.</p>
+      <p className="small muted">{profiles.filter((p) => p.status === "active").length} active members. Emails are visible to admins only. &ldquo;Email bounced&rdquo; means emails to that address can&apos;t be delivered, so the portal stopped emailing it; fix the address in Supabase (Authentication → Users) and ask the member to turn emails back on in Profile.</p>
       <div className="table-wrap">
         <table>
           <thead>
@@ -52,6 +55,17 @@ export default async function MembersPage() {
                     <strong>{p.full_name}</strong> {self ? <span className="badge">You</span> : null}
                     <br />
                     <span className="small">{emails.get(p.id)}</span>
+                    {problems.has(p.id) ? (() => {
+                      const e = problems.get(p.id)!;
+                      return (
+                        <>
+                          {" "}
+                          <span className="badge badge-overdue" title={`${e.detail ?? ""} Reported ${formatDate(e.reported_at)}. Their portal emails are off.`.trim()}>
+                            {e.kind === "bounced" ? "Email bounced" : "Marked as spam"}
+                          </span>
+                        </>
+                      );
+                    })() : null}
                     <br />
                     <span className="small muted">Joined {formatDate(p.joined_at)}</span>
                   </td>

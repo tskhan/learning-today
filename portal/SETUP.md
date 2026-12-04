@@ -27,6 +27,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make an eleventh **New query** and do the same with [`20261201000001_progress_reminders.sql`](supabase/migrations/20261201000001_progress_reminders.sql). This adds the twice-weekly progress reminder emails and their unsubscribe switch.
    - Make a twelfth **New query** and do the same with [`20261202000001_security_audit.sql`](supabase/migrations/20261202000001_security_audit.sql). This stops internal database functions being called from outside, and adds the log behind the wrong-password limit on the login page.
    - Make a thirteenth **New query** and do the same with [`20261203000001_foreign_key_indexes.sql`](supabase/migrations/20261203000001_foreign_key_indexes.sql). This adds a few indexes that keep deleting things quick.
+   - Make a fourteenth **New query** and do the same with [`20261204000001_email_problems.sql`](supabase/migrations/20261204000001_email_problems.sql). This lets the portal stop emailing addresses that bounce or report spam.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.
@@ -76,6 +77,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
      | `NEXT_PUBLIC_SITE_URL` | `https://portal.learning-today.com` |
      | `RESEND_API_KEY` | a Resend API key for the confirmation and new-class emails (see step 2.6); mark it **Sensitive**. Without it nobody can finish joining |
      | `CRON_SECRET` | any long random text (for example from a password manager), marked **Sensitive**. Vercel sends it with the twice-weekly reminder job, and the portal refuses the job without it. (Added later? Add it, then redeploy.) |
+     | `RESEND_WEBHOOK_SECRET` | the signing secret of the Resend webhook (see **Bounces** under Good to know), marked **Sensitive**. Without it the portal refuses Resend's bounce reports. |
 
 3. Click **Deploy** and wait for the confetti. Vercel gives you a temporary address ending in `.vercel.app`.
 4. Under **Settings → Git**, check that the **Production Branch** is `main`. From now on, every change merged into `main` updates the portal automatically.
@@ -105,6 +107,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
 - **Email confirmation:** people who join get a code (and a link) by email and must confirm before their account works. Supabase's own "Confirm email" setting stays **off**: the portal sends this email itself through Resend. Admin → Members shows joiners who haven't confirmed as **Waiting for email**.
 - **New-class emails:** the first time a class guide is published, every active member who hasn't turned it off in Profile gets an email (the admin who published it doesn't). Admin → Classes shows when members were emailed; if sending failed or `RESEND_API_KEY` wasn't set yet, an **Email members** button appears there. Old classes are never announced. Resend's free plan sends up to 100 emails a day and 3,000 a month, enough for one email per class to a batch of under 100.
 - **Progress reminders:** Mondays and Thursdays at 6 pm Pakistan time (Vercel may start the job any time within that hour), students who haven't signed in for more than two days and still have classes to review or homework to do get a summary email. Admins and removed members don't. Each email has an Unsubscribe link; members can also switch reminders off in Profile. Needs `CRON_SECRET` and `RESEND_API_KEY` on Vercel; the job's runs show under the project's **Settings → Cron Jobs**. Count these against Resend's daily limit too.
+- **Bounces:** in Resend, **Webhooks → Add webhook**: endpoint `https://portal.learning-today.com/api/resend/webhook`, events **email.bounced** and **email.complained**. Copy its signing secret (`whsec_…`) into Vercel as `RESEND_WEBHOOK_SECRET` and redeploy. From then on, when an email to a member bounces for good (the address doesn't exist) or they mark one as spam, the portal turns all their emails off and Admin → Members shows **Email bounced** or **Marked as spam**. Temporary bounces (a full mailbox) are ignored. To fix a wrong address, change it in Supabase (**Authentication → Users**) and ask the member to turn emails back on in Profile.
 
 - **Updating the database later:** each new file in `supabase/migrations/` says at the top whether to run it before or after merging the matching change. Run it once, in the SQL Editor, in date order.
 
