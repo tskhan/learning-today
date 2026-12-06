@@ -85,6 +85,9 @@ test("the portal warns a minute before signing out, and Stay signed in keeps you
   await dialog.getByRole("button", { name: "Stay signed in" }).click();
   await expect(dialog).toBeHidden();
   await page.clock.fastForward(20 * MIN);
+  // The browser fires the dialog's "close" event a moment after the click; on a slow page that can
+  // land after the jump above. Firing it here makes that case certain: it must not count as activity.
+  await page.locator("dialog.modal").evaluate((d) => d.dispatchEvent(new Event("close")));
   await expect(page).toHaveURL("/");
   await page.clock.fastForward(11 * MIN);
   await expect(page).toHaveURL(/\/login\?.*timeout=1/);
