@@ -45,7 +45,7 @@ test("a short link with movedTo is saved under the address it opens", () => {
   assert.ok(!links.some((l) => l.url === "https://share.google/AbC123"));
   assert.deepEqual(links.find((l) => l.url === "https://abc-site.lovable.app"),
     { url: "https://abc-site.lovable.app", firstPosted: "2026-10-23", lastPosted: "2026-10-23", times: 1 });
-  assert.ok(added.includes("https://abc-site.lovable.app"));
+  assert.deepEqual(added.sort(), ["https://abc-site.lovable.app", "https://ali-demo.lovable.app", "https://bilal-portfolio.netlify.app", "https://sara-shop.vercel.app"]);
   assert.equal(skipped, 0);
 });
 
