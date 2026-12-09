@@ -138,12 +138,16 @@ export function parseChat(text) {
  */
 export function mergeLinks(existing, found, removed) {
   const removedSet = new Set(removed.map((r) => r.url));
+  // A short link (bit.ly…) with movedTo counts as a post of the address it opens.
+  const movedTo = new Map(removed.filter((r) => r.movedTo).map((r) => [r.url, normaliseUrl(r.movedTo)]));
   const byUrl = new Map(existing.links.map((l) => [l.url, { ...l }]));
   const counts = new Map();
   const added = [];
   let skipped = 0;
   const skippedUrls = new Set();
-  for (const { url, date } of found) {
+  for (const f of found) {
+    const { date } = f;
+    const url = movedTo.get(f.url) ?? f.url;
     if (removedSet.has(url)) {
       if (!skippedUrls.has(url)) skipped++;
       skippedUrls.add(url);

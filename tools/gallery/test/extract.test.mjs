@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -36,6 +37,16 @@ test("existing links keep their earliest date; removed links are skipped", () =>
   assert.ok(!links.some((l) => l.url === "https://sara-shop.vercel.app"));
   assert.equal(skipped, 1);
   assert.deepEqual(added.sort(), ["https://bilal-portfolio.netlify.app", "https://share.google/AbC123"]);
+});
+
+test("a short link with movedTo is saved under the address it opens", () => {
+  const removed = [{ url: "https://share.google/AbC123", reason: "short-link", movedTo: "https://abc-site.lovable.app" }];
+  const { links, added, skipped } = mergeLinks({ exportDate: "2026-10-01", links: [] }, EXPECTED, removed);
+  assert.ok(!links.some((l) => l.url === "https://share.google/AbC123"));
+  assert.deepEqual(links.find((l) => l.url === "https://abc-site.lovable.app"),
+    { url: "https://abc-site.lovable.app", firstPosted: "2026-10-23", lastPosted: "2026-10-23", times: 1 });
+  assert.ok(added.includes("https://abc-site.lovable.app"));
+  assert.equal(skipped, 0);
 });
 
 test("nothing from the chat but links and dates reaches the output", () => {
@@ -78,7 +89,7 @@ test("social, AI-tool, news and code-hosting links are never student websites", 
 
 test("a WhatsApp .zip export is read directly (iPhone _chat.txt or Android 'WhatsApp Chat with …')", async () => {
   const { readChatExport } = await import("../extract.mjs");
-  const at = (f) => new URL(`./fixtures/${f}`, import.meta.url).pathname;
+  const at = (f) => fileURLToPath(new URL(`./fixtures/${f}`, import.meta.url));
   assert.deepEqual(parseChat(readChatExport(at("chat-iphone.zip"))), EXPECTED);
   assert.deepEqual(parseChat(readChatExport(at("chat-android.zip"))), EXPECTED);
   assert.deepEqual(parseChat(readChatExport(at("chat-android.txt"))), EXPECTED);

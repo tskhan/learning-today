@@ -5,14 +5,17 @@ import { searchText } from "../lib/model.mjs";
 import { readRepo } from "./helpers.mjs";
 
 const page = readRepo("student-websites.html");
+// The page is regenerated from links.json, so its expected numbers come from there too.
+const saved = JSON.parse(readRepo("data/gallery/links.json"));
+const lastPosted = saved.links.map((l) => l.lastPosted).sort().at(-1);
 
 test("parsePage reads the committed page", () => {
   const m = parsePage(page);
-  assert.equal(m.cards.length, 177);
+  assert.equal(m.cards.length, saved.links.length);
   assert.equal(m.cards.filter((c) => c.scores).length, (page.match(/data-overall="/g) ?? []).length);
-  assert.equal(m.exportDate, "2026-11-23");
+  assert.equal(m.exportDate, saved.exportDate);
   assert.equal(m.firstPosted, "2026-10-20");
-  assert.equal(m.lastPosted, "2026-11-23");
+  assert.equal(m.lastPosted, lastPosted);
   const first = m.cards[0];
   const attrs = page.match(/<li class="site"[^>]*>/)[0];
   const num = (k) => Number(attrs.match(new RegExp(`data-${k}="(\\d+)"`))[1]);
@@ -25,7 +28,7 @@ test("parsePage reads the committed page", () => {
   assert.equal(m.cards.filter((c) => !c.embeddable).length, m.cards.length - (page.match(/data-src="/g) ?? []).length);
   assert.ok(m.cards.some((c) => c.offline && !c.scores));
   assert.equal(first.timesPosted, 1);
-  assert.equal(m.cards.filter((c) => c.timesPosted > 1).length, 13);
+  assert.equal(m.cards.filter((c) => c.timesPosted > 1).length, saved.links.filter((l) => l.times > 1).length);
 });
 
 test("searchText reproduces every card's data-q", () => {
