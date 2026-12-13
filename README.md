@@ -83,7 +83,7 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 | `favicon.ico` | The browser tab icon (16, 32 and 48 px versions of the same mark). |
 | `apple-touch-icon.png` | 180 px icon used when the site is added to an iPhone or iPad home screen. |
 | `assets/og-image.png` | The 1200×630 share picture (logo and "Learn Claude by using it.") that WhatsApp, social sites and chat apps show when a page of the site is shared. Every page names it in its `og:image` tag. |
-| `assets/admins/zia-khan.jpg`, `hamzah-syed.jpg`, `aneeq-khatri.jpg` | Square portraits of three class admins, shown beside their names on the Links shared in Class page. Taken from official public pages: panaversity.org/team (Zia Khan, Hamza Syed) and aneeqkhatri.com (Aneeq Khatri). The other admins shown (imran82ali, gullamna920) have no verified public photo and get an initial instead. |
+| `assets/admins/zia-khan.jpg`, `hamzah-syed.jpg` | Square portraits of two class admins, shown beside their names on the Links shared in Class page. Taken from panaversity.org/team. The other admins shown (imran82ali, gullamna920) have no verified public photo and get an initial instead. |
 | `assets/previews/coursebook.jpg` | Preview image of the home page of the main coursebook, *The AI Agent Factory*, second edition. |
 | `assets/previews/intro-slides.jpg` | Preview image of the first slide of the beginner introductory session, *Agentic AI Engineering*. |
 | `assets/previews/class-quest.jpg` | Preview image of *AI Worker Quest*, the Chapter 1 game used in class. |
@@ -132,7 +132,7 @@ python -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-No outside code runs on the pages except Google Analytics: the animations are in `site.js`, and the popover polyfill that older browsers need is served from this site (`assets/vendor/`). Fonts (Oswald for headings, Inter for text) load from Google Fonts without blocking the first paint. Offline, the pages still work, just without the web fonts. The student gallery shows live previews of each student's site, so it needs an internet connection.
+No outside code runs on the pages except Google Analytics, which isn't loaded at all for visitors whose browser sends Global Privacy Control or Do Not Track: the animations are in `site.js`, and the popover polyfill that older browsers need is served from this site (`assets/vendor/`). Fonts (Oswald for headings, Inter for text) load from Google Fonts without blocking the first paint. Offline, the pages still work, just without the web fonts. The student gallery shows live previews of each student's site, so it needs an internet connection.
 
 ## Hosting and domain
 
@@ -164,4 +164,4 @@ HTTPS is enforced, and the certificate renews itself. A push to `main` redeploys
 
 ## Credits
 
-Course material belongs to its authors: *The AI Agent Factory* by Zia Khan and co-authors (Panaversity), and the class slides and game by the Batch 91 teachers. Student websites belong to the students who made them. Admin portraits belong to their owners and come from panaversity.org and aneeqkhatri.com.
+Course material belongs to its authors: *The AI Agent Factory* by Zia Khan and co-authors (Panaversity), and the class slides and game by the Batch 91 teachers. Student websites belong to the students who made them. Admin portraits belong to their owners and come from panaversity.org.

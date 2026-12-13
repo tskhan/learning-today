@@ -26,3 +26,10 @@ test("colorOf is stable and from the palette", () => {
 test("KINDS are the gallery's kinds of site", () => {
   assert.deepEqual(KINDS, ["App or game", "Business", "Food & drink", "Learning", "Other", "Portfolio", "Real estate", "Shop"]);
 });
+
+test("normaliseUrl takes only web addresses with a host", () => {
+  for (const bad of ["mailto:sara@example.com", "ftp://files.example.com", "javascript:alert(1)", "file:///etc/passwd", "data:text/html,hi"]) {
+    assert.throws(() => normaliseUrl(bad), bad);
+  }
+  assert.equal(normaliseUrl("http://Example.com/shop/"), "https://example.com/shop");
+});
