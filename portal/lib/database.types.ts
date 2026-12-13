@@ -353,7 +353,17 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_active_member":
+            "admin_class_handin_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "class_id": number,"done": number
+            }[]
+                           },
+"admin_member_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "done": number,"reviewed": number,"user_id": string
+            }[]
+                           },
+"is_active_member":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_admin":
@@ -380,9 +390,21 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "is_new": boolean,"thread_id": number,"unread_count": number
             }[]
+                           } |
+{ Args: { "p_thread_ids": (number)[] }; Returns: {
+              "is_new": boolean,"thread_id": number,"unread_count": number
+            }[]
                            },
 "unused_images":
 { Args: { "p_limit"?: number,"p_older_than"?: string }; Returns: string[]
+                           },
+"user_emails":
+{ Args: { "p_ids": (string)[] }; Returns: {
+              "email": string,"id": string
+            }[]
+                           },
+"user_id_by_email":
+{ Args: { "p_email": string }; Returns: string
                            },
 "valid_image_paths":
 { Args: { "p_owner": string,"p_paths": (string)[] }; Returns: boolean
