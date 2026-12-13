@@ -95,3 +95,11 @@ test("a WhatsApp .zip export is read directly (iPhone _chat.txt or Android 'What
   assert.deepEqual(parseChat(readChatExport(at("chat-android.txt"))), EXPECTED);
   assert.throws(() => readChatExport(at("not-a-chat.zip")), /no WhatsApp chat/i);
 });
+
+test("removed.json links count however they were typed", () => {
+  const found = [{ url: "https://sara-shop.vercel.app", date: "2026-10-20" }, { url: "https://short.example/x", date: "2026-10-21" }];
+  const removed = [{ url: "https://www.Sara-Shop.vercel.app/", reason: "asked" }, { url: "https://short.example/x/", reason: "short-link", movedTo: "https://real.lovable.app" }];
+  const { links, skipped } = mergeLinks({ exportDate: "2026-10-01", links: [] }, found, removed);
+  assert.equal(skipped, 1);
+  assert.deepEqual(links.map((l) => l.url), ["https://real.lovable.app"]);
+});

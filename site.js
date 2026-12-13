@@ -50,8 +50,8 @@
     requestAnimationFrame(function () { header.classList.remove('is-measuring'); });
   }
 
+  /* Only the header's own width decides the layout; the menu's size changes when it opens, which isn't a reason to re-measure. */
   new ResizeObserver(function () { update(false); }).observe(header);
-  new ResizeObserver(function () { update(false); }).observe(menu);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { update(true); });
   /* The fonts load without blocking, so the header may first be measured in the fallback font.
      Measure again once the real fonts have swapped in, and once everything has loaded. */
@@ -134,7 +134,8 @@
   var reveal = Array.prototype.filter.call(document.querySelectorAll(REVEAL), function (el) {
     return !el.closest('.card, .site-header, .site-footer');
   });
-  watch(reveal, 0.15, function (entry) {
+  /* A low threshold: an element taller than the screen can never be 15% visible, so it would stay hidden. */
+  watch(reveal, 0.01, function (entry) {
     if (!startsBelow(entry)) return false;
     entry.target.style.opacity = '0';
     hidden.push(entry.target);
