@@ -155,3 +155,18 @@ test("a class that doesn't exist keeps the portal menu and still answers 404", a
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Portal" })).toBeVisible();
 });
+
+test("logging out clears unsent drafts from the browser", async ({ page }) => {
+  const m = await createMember();
+  const t = await thread(m, `Log out draft ${Date.now()}`);
+  await loginAs(page, m);
+  await page.goto(`/discussions/${t}`);
+  await page.getByLabel("Your reply").click();
+  await page.keyboard.type("Not for the next person");
+  const drafts = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("lt-draft:")));
+  await expect.poll(drafts).toEqual([`lt-draft:${m.id}:reply-${t}`]);
+  await page.locator("details.user-menu summary").click();
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page).toHaveURL(/\/login/);
+  expect(await drafts()).toEqual([]);
+});

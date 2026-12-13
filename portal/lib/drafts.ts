@@ -36,6 +36,24 @@ export function writeDraft(owner: string, key: string, md: string, s: Store | nu
   }
 }
 
+/**
+ * Forgets every unsent draft on this device. Run on logging out: per-member keys keep one member's
+ * draft out of another's message box, but the text would still sit in the browser's storage.
+ */
+export function clearDrafts(s: Store | null = store()): void {
+  try {
+    if (!s) return;
+    const mine: string[] = [];
+    for (let i = 0; i < s.length; i++) {
+      const k = s.key(i);
+      if (k?.startsWith(PREFIX)) mine.push(k);
+    }
+    mine.forEach((k) => s.removeItem(k));
+  } catch {
+    // Nothing to do.
+  }
+}
+
 /** Removes drafts saved before they were per member (anyone on the device could see those). */
 export function removeLegacyDrafts(s: Store | null = store()): void {
   try {
