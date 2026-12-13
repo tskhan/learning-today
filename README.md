@@ -34,7 +34,7 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 - **Dashboard:** "Welcome, Name" on a member's first day and "Welcome back, Name" after that, a one-line summary, overdue and due-next homework, optional catch-up homework for late joiners, the class list, and the latest discussions in a side column.
 - **Classes:** every published class with Reviewed or Not reviewed and homework progress. A **Your progress** card beside the list shows reading and homework bars and what to do next.
 - **Class guide:** what was discussed, the material, homework with deadlines and hand-in links, an "I've reviewed this class" checklist and classmates' work. The class's own question thread sits beside the guide on wide screens.
-- **Discussions:** threads with reply counts, pinning, class badges and a side card of every class's question thread. Authors can edit or delete their own posts and admins can remove any. Search, topics, and All / Unanswered / Solved / Mine filters (50 at a time, with Show more); unread markers; marking a reply as the answer; emoji reactions; @mentions; saved drafts; and notifications (with emails) for replies, quotes and mentions.
+- **Discussions:** threads with reply counts, pinning, class badges and a side card of every class's question thread. Authors can edit or delete their own posts and admins can remove any. Search, topics, and All / Unanswered / Solved / Mine filters (50 at a time, with Show more); unread markers; marking a reply as the answer; emoji reactions; @mentions; drafts saved in the browser for each member; and notifications (with emails) for replies, quotes and mentions.
 - **Progress reminders:** twice a week, students who haven't signed in for more than two days get an email with the classes they've reviewed and haven't, and homework not yet done; every email has an unsubscribe link.
 - **Writing:** a formatting-as-you-type editor (bold, italic, underline, strikethrough, lists, quote, code, links), saved as Markdown and sanitised on the server. Up to 4 pictures per message, pasted, dropped or picked, shrunk in the browser and shown under the message. **Reply** on any reply quotes it at the top of the new one, like WhatsApp. Hovering a picture shows a magnifier; clicking opens it large in the page (← → between pictures, Esc or a click outside to close). Deleting asks in the portal's own dialog, never the browser's pop-up.
 - **Admin:** publish and edit class guides (the same editor and pictures for the summary and each homework), see who handed in what, manage members (make admin, remove and restore, send a one-time reset link, delete for good) and change the join code.
@@ -83,7 +83,7 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 | `favicon.ico` | The browser tab icon (16, 32 and 48 px versions of the same mark). |
 | `apple-touch-icon.png` | 180 px icon used when the site is added to an iPhone or iPad home screen. |
 | `assets/og-image.png` | The 1200×630 share picture (logo and "Learn Claude by using it.") that WhatsApp, social sites and chat apps show when a page of the site is shared. Every page names it in its `og:image` tag. |
-| `assets/admins/zia-khan.jpg`, `hamzah-syed.jpg`, `aneeq-khatri.jpg` | Square portraits of three class admins, shown beside their names on the Links shared in Class page. Taken from official public pages: panaversity.org/team (Zia Khan, Hamza Syed) and aneeqkhatri.com (Aneeq Khatri). The other admins shown (imran82ali, gullamna920) have no verified public photo and get an initial instead. |
+| `assets/admins/zia-khan.jpg`, `hamzah-syed.jpg` | Square portraits of two class admins, shown beside their names on the Links shared in Class page. Taken from panaversity.org/team. The other admins shown (imran82ali, gullamna920) have no verified public photo and get an initial instead. |
 | `assets/previews/coursebook.jpg` | Preview image of the home page of the main coursebook, *The AI Agent Factory*, second edition. |
 | `assets/previews/intro-slides.jpg` | Preview image of the first slide of the beginner introductory session, *Agentic AI Engineering*. |
 | `assets/previews/class-quest.jpg` | Preview image of *AI Worker Quest*, the Chapter 1 game used in class. |
@@ -132,7 +132,7 @@ python -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-No outside code runs on the pages except Google Analytics: the animations are in `site.js`, and the popover polyfill that older browsers need is served from this site (`assets/vendor/`). Fonts (Oswald for headings, Inter for text) load from Google Fonts without blocking the first paint. Offline, the pages still work, just without the web fonts. The student gallery shows live previews of each student's site, so it needs an internet connection.
+No outside code runs on the pages except Google Analytics, which isn't loaded at all for visitors whose browser sends Global Privacy Control or Do Not Track: the animations are in `site.js`, and the popover polyfill that older browsers need is served from this site (`assets/vendor/`). Fonts (Oswald for headings, Inter for text) load from Google Fonts without blocking the first paint. Offline, the pages still work, just without the web fonts. The student gallery shows live previews of each student's site, so it needs an internet connection.
 
 ## Hosting and domain
 
@@ -164,4 +164,4 @@ HTTPS is enforced, and the certificate renews itself. A push to `main` redeploys
 
 ## Credits
 
-Course material belongs to its authors: *The AI Agent Factory* by Zia Khan and co-authors (Panaversity), and the class slides and game by the Batch 91 teachers. Student websites belong to the students who made them. Admin portraits belong to their owners and come from panaversity.org and aneeqkhatri.com.
+Course material belongs to its authors: *The AI Agent Factory* by Zia Khan and co-authors (Panaversity), and the class slides and game by the Batch 91 teachers. Student websites belong to the students who made them. Admin portraits belong to their owners and come from panaversity.org.

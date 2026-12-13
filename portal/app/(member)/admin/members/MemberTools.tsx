@@ -1,11 +1,25 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { deleteMember, resetLink } from "../actions";
 import { FormMessage } from "@/app/components/FormMessage";
 import { SubmitButton } from "@/app/components/SubmitButton";
 
 export function ResetLinkButton({ userId }: { userId: string }) {
   const [state, action] = useActionState(resetLink, undefined);
+  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(null), 3000);
+    return () => clearTimeout(t);
+  }, [copied]);
+  const copy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied("yes");
+    } catch {
+      setCopied("no");
+    }
+  };
   return (
     <div>
       <form action={action}>
@@ -18,7 +32,10 @@ export function ResetLinkButton({ userId }: { userId: string }) {
           <label className="small" htmlFor={`reset-${userId}`}>Reset link for this member</label>
           <input id={`reset-${userId}`} type="text" readOnly value={state.ok} onFocus={(e) => e.currentTarget.select()} />
           <div className="row">
-            <button type="button" className="btn-quiet" onClick={() => navigator.clipboard?.writeText(state.ok!)}>Copy</button>
+            <button type="button" className="btn-quiet" onClick={() => void copy(state.ok!)}>Copy</button>
+            <span className="small muted" role="status">
+              {copied === "yes" ? "Copied." : copied === "no" ? "Couldn't copy: select the link and copy it yourself." : ""}
+            </span>
           </div>
           <span className="hint">Send this to them on WhatsApp. It works once.</span>
         </div>

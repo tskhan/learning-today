@@ -10,6 +10,8 @@
   gtag('js', new Date());
   gtag('config', 'G-RVSZ0QWH35');
   (function () {
+    /* Visitors who ask browsers not to track them (Global Privacy Control or Do Not Track) never load it. */
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
     var loaded = false;
     function loadGA() {
       if (loaded) return;
@@ -153,6 +155,7 @@ details[open] summary::before{content:"\2212  "}
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@300;400;500;700&display=swap"></noscript>
 <link rel="stylesheet" href="theme.css?v=2026-12-13">
 </head><body>
+<a class="skip" href="#main">Skip to the content</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="site-logo" href="index.html">
@@ -188,8 +191,8 @@ details[open] summary::before{content:"\2212  "}
     </nav>
   </div>
 </header>
-<main>
-<p class="kicker">Batch 91 &middot; Class chat digest &middot; export of 15 Nov 2026</p>
+<main id="main">
+<p class="kicker">Batch 91 &middot; Class chat digest &middot; export of 22 Nov 2026</p>
 <h1>Links shared in <em>class</em></h1>
 <p class="lede">Only admins who posted links are shown. Repeated links are merged into the latest post; open a row to see the earlier ones (8 folded in).</p>
 <div class="stats">
@@ -219,8 +222,8 @@ document.querySelectorAll('section').forEach(function(s){s.classList.toggle('hid
       <li><a href="https://agentfactory.piaic.org/" rel="noopener">The AI Agent Factory</a></li>
       <li><a href="https://claude.com/download" rel="noopener">Claude</a></li>
     </ul>
-    <p class="foot-note">Compiled from the Batch 91 chat export of 15 Nov 2026.</p>
+    <p class="foot-note">Compiled from the Batch 91 chat export of 22 Nov 2026.</p>
   </div>
 </footer>
-<script src="site.js?v=2026-11-27a" defer></script>
+<script src="site.js?v=2026-12-13a" defer></script>
 </body></html>

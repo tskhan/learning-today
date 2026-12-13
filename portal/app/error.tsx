@@ -20,7 +20,7 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
         <h1>Something went wrong</h1>
         <p className="muted">The portal couldn&apos;t load this page. Try again in a minute; if it keeps happening, tell an admin in the WhatsApp group.</p>
         {code ? <p className="small muted">Error code: {code}</p> : null}
-        <p><button type="button" className="btn" onClick={retry}>Try again</button></p>
+        <p><button type="button" className="btn" onClick={() => retry()}>Try again</button></p>
       </main>
     </>
   );

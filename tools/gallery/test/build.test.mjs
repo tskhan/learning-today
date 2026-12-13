@@ -117,7 +117,7 @@ test("a removed link leaves scores.json and no longer counts in others' uniquene
   } };
   const out = buildAll({
     links, scores, measurements: null, judgments: {}, template: readRepo("tools/gallery/template.html"),
-    index: '<p class="big" aria-hidden="true">1</p>\n<h3>Student websites</h3>', readme: "", previous: null, today: "2026-12-01",
+    index: '<p class="big">1</p>\n<h3>Student websites</h3>', readme: "", previous: null, today: "2026-12-01",
   });
   assert.deepEqual(Object.keys(out.scores.sites), [URL1]);
   assert.doesNotMatch(JSON.stringify(out.scores), /gone\.lovable\.app/);
@@ -134,4 +134,9 @@ test("the summary compares against the page saved when measuring started, not a 
   mkdirSync(join(dir, ".run"));
   writeFileSync(join(dir, ".run/baseline.html"), "<published>");
   assert.equal(previousPage(dir, "<on disk>"), "<published>");
+});
+
+test("a visit that finds no description keeps the saved one", () => {
+  const out = mergeState(scoresWith(site({ description: "Fresh bread daily" })), runOf(fresh({ title: "Green Leaf", description: "" })), {}, "2026-12-01");
+  assert.equal(out.sites[URL1].description, "Fresh bread daily");
 });

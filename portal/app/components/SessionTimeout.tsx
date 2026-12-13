@@ -82,7 +82,7 @@ export function SessionTimeout() {
     <dialog ref={dialog} className="modal" aria-labelledby={titleId}>
       {warning ? (
         <>
-          <h1 id={titleId}>You&apos;ll be signed out soon</h1>
+          <h2 id={titleId}>You&apos;ll be signed out soon</h2>
           <p>You haven&apos;t done anything for 29 minutes, so the portal will sign you out in 1 minute to keep your account safe.</p>
           <div className="modal-actions">
             <button type="button" className="btn-quiet" onClick={() => void logOut()}>Sign out</button>

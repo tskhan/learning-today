@@ -40,3 +40,12 @@ test("long titles and descriptions are cut for display but searchable in full", 
   assert.match(out, new RegExp(`<h3>${"T".repeat(80)}</h3><p>${"D".repeat(150)}</p>`));
   assert.match(out, new RegExp(`data-q="${"t".repeat(100)} ${"d".repeat(200)} `));
 });
+
+test("tile colours must be hex colours, and a title's first letter can be an emoji", async () => {
+  const { safeColor } = await import("../lib/render.mjs");
+  assert.equal(safeColor("#0b6159"), "#0b6159");
+  assert.equal(safeColor("#abc"), "#abc");
+  assert.equal(safeColor("red;background:url(x)"), "#2c3a4d");
+  assert.equal(safeColor(undefined), "#2c3a4d");
+  assert.equal([..."🍞 Bakery"][0], "🍞");
+});

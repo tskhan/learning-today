@@ -10,6 +10,8 @@
   gtag('js', new Date());
   gtag('config', 'G-RVSZ0QWH35');
   (function () {
+    /* Visitors who ask browsers not to track them (Global Privacy Control or Do Not Track) never load it. */
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
     var loaded = false;
     function loadGA() {
       if (loaded) return;
@@ -89,6 +91,7 @@ th { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; let
 <link rel="stylesheet" href="theme.css?v=2026-12-13">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the content</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="site-logo" href="index.html">
@@ -125,7 +128,7 @@ th { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; let
   </div>
 </header>
 
-<main>
+<main id="main">
   <h1>Make videos with Claude</h1>
   <p class="updated">Last updated 22 November 2026</p>
   <p class="lede">You can make a full animated video with voice, music and sound effects <strong>by describing it to Claude in plain words</strong>. You don't need an animation studio, and you don't need to know how to code.</p>
@@ -235,6 +238,6 @@ th { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; let
     </ul>
   </div>
 </footer>
-<script src="site.js?v=2026-11-27a" defer></script>
+<script src="site.js?v=2026-12-13a" defer></script>
 </body>
 </html>

@@ -12,6 +12,8 @@
   gtag('js', new Date());
   gtag('config', 'G-RVSZ0QWH35');
   (function () {
+    /* Visitors who ask browsers not to track them (Global Privacy Control or Do Not Track) never load it. */
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
     var loaded = false;
     function loadGA() {
       if (loaded) return;
@@ -72,6 +74,7 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
 <link rel="stylesheet" href="theme.css?v=2026-12-13">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the content</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="site-logo" href="index.html">
@@ -108,14 +111,14 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
   </div>
 </header>
 
-<main>
+<main id="main">
   <h1>Privacy</h1>
   <p class="updated">Last updated 13 December 2026</p>
   <p class="lede">learning-today.com is a small learner site. Its public pages have <strong>no accounts, no forms and no sign-in</strong>, so they never ask you for your name, email or any other detail. The one exception is the members-only <a href="#portal">Batch 91 Portal</a>, explained below.</p>
   <p>This page says what the site does collect, which other companies see your visit, and how to ask for something to be changed or removed.</p>
 
   <h2>Analytics</h2>
-  <p>We use Google Analytics (GA4) to count visits and see which pages are read. It records things like the page you viewed, your approximate location (country or city), your device and browser, and how you arrived. It sets cookies to do this. We do not use it to identify you.</p>
+  <p>We use Google Analytics (GA4) to count visits and see which pages are read. It records things like the page you viewed, your approximate location (country or city), your device and browser, and how you arrived. It sets cookies to do this. We do not use it to identify you. If your browser sends Global Privacy Control or Do Not Track, Google Analytics is not loaded at all.</p>
   <p>The Google Analytics script loads only after the page has finished loading, or after you first scroll, tap or press a key. Google's own policy is at <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>. If you do not want to be counted, you can install Google's <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">opt-out browser add-on</a> or block analytics in your browser.</p>
 
   <h2>Other companies that see your visit</h2>
@@ -139,7 +142,7 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
     <li><strong>Your progress:</strong> which classes you have marked as reviewed and which homework you have marked done, with any hand-in link and note you add.</li>
     <li><strong>Your posts:</strong> the discussions and replies you write, any pictures you add to them, and the emoji reactions you leave (other members can see who reacted). Pictures are shrunk on your device before upload, which also removes hidden details such as where a photo was taken. Only batch members can see them, through links that expire after an hour, and they are deleted when the message is deleted.</li>
   </ul>
-  <p><strong>Where it is kept:</strong> accounts and data are stored by <strong>Supabase</strong> (supabase.com). The portal itself is hosted by <strong>Vercel</strong> (vercel.com), which sees each visit like any web host. When you join, a code to confirm your email address, password-reset emails, an email when a new class guide is published, an email when someone replies to your discussion, quotes you or @mentions you, and a twice-weekly reminder of the classes and homework you have left (only when you haven't signed in for more than two days) are sent by <strong>Resend</strong> (resend.com). To send reminders, the portal checks when you last signed in. You can turn the class, reply and reminder emails off in your profile, and every reminder has an unsubscribe link. If emails to your address can't be delivered, or you mark one as spam, Resend tells the portal and it stops emailing you (your profile says so). The portal also remembers which discussions you have read, to show what's new; only you can see that. A message you have started but not posted is saved only in your own browser, so it isn't lost if you leave the page. The portal uses cookies only to keep you signed in, plus one that records when you were last active, so it can sign you out after 30 minutes without activity. The portal uses a sign-in cookie to keep you logged in, and no analytics.</p>
+  <p><strong>Where it is kept:</strong> accounts and data are stored by <strong>Supabase</strong> (supabase.com). The portal itself is hosted by <strong>Vercel</strong> (vercel.com), which sees each visit like any web host. When you join, a code to confirm your email address, password-reset emails, an email when a new class guide is published, an email when someone replies to your discussion, quotes you or @mentions you, and a twice-weekly reminder of the classes and homework you have left (only when you haven't signed in for more than two days) are sent by <strong>Resend</strong> (resend.com). To send reminders, the portal checks when you last signed in. You can turn the class, reply and reminder emails off in your profile, and every reminder has an unsubscribe link. If emails to your address can't be delivered, or you mark one as spam, Resend tells the portal and it stops emailing you (your profile says so). The portal also remembers which discussions you have read, to show what's new; only you can see that. A message you have started but not posted is saved only in your own browser, so it isn't lost if you leave the page. The portal uses cookies only to keep you signed in, plus one that records when you were last active, so it can sign you out after 30 minutes without activity. It uses no analytics.</p>
   <p><strong>Who sees what:</strong> other batch members can see your name, your posts and the links you hand in. Notes you add to a hand-in are private to you. Only the batch admins can see your email address. Wrong join codes, wrong passwords, wrong confirmation codes and requests for new codes or password resets are logged with the network address they came from, for 24 hours, to stop guessing and email floods. Nothing in the portal is public or shown to search engines.</p>
   <p><strong>Leaving or removal:</strong> ask a batch admin (or open a GitHub issue as described below). An admin can <em>remove</em> an account, which locks it but keeps its posts so discussions still make sense, or <em>delete it permanently</em>, which erases the account, progress and hand-ins; any posts stay but are shown as written by &ldquo;Former member&rdquo;.</p>
 
@@ -163,6 +166,6 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
     </ul>
   </div>
 </footer>
-<script src="site.js?v=2026-11-27a" defer></script>
+<script src="site.js?v=2026-12-13a" defer></script>
 </body>
 </html>
