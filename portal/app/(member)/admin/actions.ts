@@ -1,4 +1,6 @@
 "use server";
+import { siteUrl } from "@/lib/site-url";
+import { positiveInt } from "@/lib/ids";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
@@ -28,7 +30,8 @@ type HomeworkInput = { id: number | null; title: string; instructions_md: string
 export async function saveClass(_prev: FormState, fd: FormData): Promise<FormState> {
   const me = await requireAdmin();
   const idRaw = field(fd, "id");
-  const id = idRaw ? Number(idRaw) : null;
+  const id = idRaw ? positiveInt(idRaw) : null;
+  if (idRaw && !id) return { error: "That class no longer exists." };
   const number = Number(field(fd, "number"));
   const classDate = field(fd, "class_date");
   const title = field(fd, "title").trim();
@@ -135,7 +138,8 @@ async function classPictures(classId: number): Promise<string[]> {
 
 export async function setClassStatus(fd: FormData): Promise<void> {
   const me = await requireAdmin();
-  const id = Number(field(fd, "id"));
+  const id = positiveInt(field(fd, "id"));
+  if (!id) redirect(withError("/admin/classes", "gone"));
   const status = field(fd, "status") === "published" ? "published" : "draft";
   const supabase = await createClient();
   const { data, error } = await supabase.from("classes").update({ status }).eq("id", id).select("id");
@@ -147,7 +151,8 @@ export async function setClassStatus(fd: FormData): Promise<void> {
 
 export async function deleteClass(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAdmin();
-  const id = Number(field(fd, "id"));
+  const id = positiveInt(field(fd, "id"));
+  if (!id) return { error: "That class no longer exists." };
   const supabase = await createClient();
   const { data: cls } = await supabase.from("classes").select("number").eq("id", id).maybeSingle();
   if (!cls) return { error: "That class no longer exists." };
@@ -169,7 +174,8 @@ export async function deleteClass(_prev: FormState, fd: FormData): Promise<FormS
 /** Admin → Classes: "Email members" for a published class whose email hasn't gone out yet. */
 export async function emailClassMembers(fd: FormData): Promise<void> {
   const me = await requireAdmin();
-  const id = Number(field(fd, "id"));
+  const id = positiveInt(field(fd, "id"));
+  if (!id) redirect(withError("/admin/classes", "gone"));
   const result = await notifyNewClass(id, { exclude: me.id });
   refreshClasses();
   if (result.status === "skipped" && result.reason === "no-key") redirect(withError("/admin/classes", "email_off"));
@@ -188,8 +194,19 @@ export async function setMemberStatus(fd: FormData): Promise<void> {
   const status = field(fd, "status") === "removed" ? "removed" : "active";
   if (userId === me.id) redirect(withError("/admin/members", "self"));
   const admin = createAdminClient();
+  // Restoring someone still waiting to confirm their email: the admin vouches for them, so the
+  // address counts as confirmed (otherwise they would show as active but be sent back to the
+  // code page at every login).
+  let confirm: { email_confirm: true; app_metadata: Record<string, unknown> } | null = null;
+  if (status === "active") {
+    const { data: found } = await admin.auth.admin.getUserById(userId);
+    const u = found?.user;
+    if (u && !u.email_confirmed_at) {
+      confirm = { email_confirm: true, app_metadata: { ...u.app_metadata, activated_at: u.app_metadata?.activated_at ?? new Date().toISOString() } };
+    }
+  }
   // Block or unblock their login first; only then change the profile, so the two never disagree.
-  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: status === "removed" ? "876000h" : "none" });
+  const { error: banError } = await admin.auth.admin.updateUserById(userId, { ban_duration: status === "removed" ? "876000h" : "none", ...(confirm ?? {}) });
   if (banError) redirect(withError("/admin/members", banError.status === 404 ? "gone" : "save_failed"));
   const { data, error } = await admin.from("profiles").update({ status }).eq("id", userId).select("id");
   if (error || !data?.length) {
@@ -219,7 +236,7 @@ export async function resetLink(_prev: FormState, fd: FormData): Promise<FormSta
   if (!email) return { error: "That member no longer exists." };
   const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
   if (error || !data?.properties?.hashed_token) return { error: "Couldn't make a reset link. Please try again." };
-  const link = `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?token_hash=${data.properties.hashed_token}&type=recovery&next=/reset-password`;
+  const link = `${siteUrl()}/auth/confirm?token_hash=${data.properties.hashed_token}&type=recovery&next=/reset-password`;
   return { ok: link };
 }
 

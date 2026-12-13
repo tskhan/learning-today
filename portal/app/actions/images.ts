@@ -4,8 +4,7 @@ import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { IMAGE_BUCKET, IMAGE_TYPES, isImagePath, MAX_IMAGE_BYTES, MAX_UPLOADS_PER_HOUR, sniffImageType, type AttachedImage } from "@/lib/images";
-import { after } from "next/server";
-import { signedImageUrls, sweepUnusedImages } from "@/lib/images-server";
+import { signedImageUrls } from "@/lib/images-server";
 
 /**
  * Uploads one picture (already shrunk in the browser) into the member's own folder. This is the
@@ -40,8 +39,6 @@ export async function uploadImage(fd: FormData): Promise<AttachedImage | { error
     console.error("uploadImage failed", error);
     return { error: "That picture couldn't be uploaded. Please try again." };
   }
-  // Tidy up pictures nobody used, after answering.
-  after(sweepUnusedImages);
   const url = (await signedImageUrls([path])).get(path) ?? "";
   return { path, url };
 }

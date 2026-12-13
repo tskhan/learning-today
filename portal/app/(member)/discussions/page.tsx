@@ -63,16 +63,19 @@ export default async function DiscussionsPage({ searchParams }: {
   if (show === "solved") query = query.not("answer_post_id", "is", null);
   if (show === "unanswered") query = query.eq("is_class_thread", false);
 
-  const [{ data }, { data: activityRows }, { data: classRows }] = await Promise.all([
+  const [{ data }, { data: classRows }] = await Promise.all([
     // Unanswered needs the reply counts, so it reads a larger batch and filters it here.
     query.limit(show === "unanswered" ? 500 : limit + 1).returns<Row[]>(),
-    supabase.rpc("thread_activity"),
     supabase.from("threads").select("id, class:classes(number), posts!posts_thread_id_fkey(count)").eq("is_class_thread", true).returns<Row[]>(),
   ]);
   const replyCount = (t: Row) => t.posts?.[0]?.count ?? 0;
   const matched = (data ?? []).filter((t) => (show === "unanswered" ? replyCount(t) === 0 : true));
   const threads = matched.slice(0, limit);
   const hasMore = matched.length > limit;
+  // Unread counts for just the discussions on this page.
+  const { data: activityRows } = threads.length
+    ? await supabase.rpc("thread_activity", { p_thread_ids: threads.map((t) => t.id) })
+    : { data: [] };
   const activity = new Map(((activityRows ?? []) as Array<{ thread_id: number; unread_count: number; is_new: boolean }>).map((a) => [a.thread_id, a]));
   const classThreads = (classRows ?? [])
     .filter((t): t is Row & { class: { number: number } } => t.class !== null)

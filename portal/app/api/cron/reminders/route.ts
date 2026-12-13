@@ -1,10 +1,11 @@
 import { sendReminders } from "@/lib/reminders";
+import { sweepUnusedImages } from "@/lib/images-server";
 import { sameText } from "@/lib/signed-time";
 
 export const maxDuration = 60;
 
 /**
- * Sends the twice-weekly progress reminders. Called by Vercel's scheduled job (vercel.json), which
+ * Sends the twice-weekly progress reminders and clears unused pictures. Called by Vercel's scheduled job (vercel.json), which
  * sends "Authorization: Bearer <CRON_SECRET>"; anyone else is refused.
  */
 export async function GET(request: Request) {
@@ -17,6 +18,9 @@ export async function GET(request: Request) {
   const testNow = process.env.NODE_ENV !== "production" ? request.headers.get("x-test-now") : null;
   const now = testNow ? new Date(testNow) : new Date();
   try {
+    // Tidy up pictures nobody used. This also reaches the database every run, even with emails
+    // off, which keeps a free Supabase project from pausing for inactivity.
+    await sweepUnusedImages();
     const result = await sendReminders(now);
     return Response.json(result, { status: result.status === "failed" ? 500 : 200, headers: { "Cache-Control": "no-store" } });
   } catch (e) {

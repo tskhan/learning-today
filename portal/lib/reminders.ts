@@ -1,13 +1,12 @@
 import "server-only";
+import { allRows } from "@/lib/all-rows";
+import { BETWEEN_CALLS_MS, FROM, PER_CALL, pause, sendBatch, siteUrl as portalUrl } from "@/lib/resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildReminderEmail, reminderContent } from "@/lib/reminder-email";
 import { timeKey } from "@/lib/session-idle";
 import { unsubscribeToken } from "@/lib/unsubscribe";
 import type { ClassRef } from "@/lib/status";
 
-const RESEND_URL = process.env.RESEND_API_URL ?? "https://api.resend.com/emails/batch";
-const FROM = process.env.NOTIFY_FROM ?? "Batch 91 Portal <no-reply@learning-today.com>";
-const PER_CALL = 100;
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Students who haven't signed in for longer than this get a reminder. */
@@ -63,7 +62,7 @@ export async function sendReminders(now: Date = new Date()): Promise<ReminderRes
       .map((h) => ({ id: h.id, classId: c.id, classNumber: c.number, title: h.title, deadline: h.deadline, handinExpected: h.handin_expected })),
   }));
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portal.learning-today.com";
+  const siteUrl = portalUrl();
   const tokenKey = timeKey("unsubscribe");
   const gapStart = new Date(now.getTime() - GAP_MS).toISOString();
   let sent = 0;
@@ -108,12 +107,8 @@ export async function sendReminders(now: Date = new Date()): Promise<ReminderRes
     const batch = emails.filter((e) => mine.has(e.id));
     if (!batch.length) continue;
     try {
-      const res = await fetch(RESEND_URL, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify(batch.map((e) => e.mail)),
-      });
-      if (!res.ok) throw new Error(`Resend answered ${res.status}: ${await res.text()}`);
+      if (sent > 0) await pause(BETWEEN_CALLS_MS);
+      await sendBatch(key, batch.map((e) => e.mail), `reminders-${now.toISOString()}-${i}`);
       sent += batch.length;
     } catch (e) {
       // Undo the claim so the next run tries these members again.
@@ -129,15 +124,4 @@ function byUser(pairs: Array<[string, number]>): Map<string, Set<number>> {
   const map = new Map<string, Set<number>>();
   for (const [k, v] of pairs) map.set(k, (map.get(k) ?? new Set()).add(v));
   return map;
-}
-
-/** Every row of a query, 1000 at a time (the database's limit per request). */
-async function allRows<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await page(from, from + 999);
-    if (error) throw new Error(error.message);
-    rows.push(...((data ?? []) as T[]));
-    if ((data ?? []).length < 1000) return rows;
-  }
 }
