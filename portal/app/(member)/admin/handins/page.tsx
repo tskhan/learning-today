@@ -36,7 +36,7 @@ export default async function HandinsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="stack">
       <h1>Hand-ins</h1>
-      <form className="row" method="get">
+      <form key={selected.id} className="row" method="get">
         <label htmlFor="class" className="label">Class</label>
         <select id="class" name="class" defaultValue={selected.id} style={{ flex: "1 1 14rem", inlineSize: "auto" }}>
           {classes.map((c) => (

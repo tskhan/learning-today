@@ -14,16 +14,18 @@ export function ImageGallery({ urls, label = "Picture" }: { urls: string[]; labe
   const count = urls.length;
   const go = (step: number) => setIndex((i) => (i === null ? i : (i + step + count) % count));
 
+  // ← and → while the viewer is open (added once per opening, not on every render).
+  const open = index !== null;
   useEffect(() => {
-    if (index === null || count < 2) return;
+    if (!open || count < 2) return;
     const dialog = ref.current;
     const keys = (e: KeyboardEvent) => {
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (step) setIndex((i) => (i === null ? i : (i + step + count) % count));
     };
     dialog?.addEventListener("keydown", keys);
     return () => dialog?.removeEventListener("keydown", keys);
-  });
+  }, [open, count]);
 
   const name = (i: number) => (count > 1 ? `${label} ${i + 1} of ${count}` : label);
   return (

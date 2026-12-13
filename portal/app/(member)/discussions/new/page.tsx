@@ -20,7 +20,7 @@ export default async function NewThreadPage({ searchParams }: { searchParams: Pr
     <div className="stack narrow">
       <p className="small"><Link href="/discussions">← All discussions</Link></p>
       <h1>New discussion</h1>
-      <NewThreadForm classes={classes} defaultClassId={defaultClassId} mentionNames={(people ?? []).map((p) => p.full_name as string)} />
+      <NewThreadForm memberId={member.id} classes={classes} defaultClassId={defaultClassId} mentionNames={(people ?? []).map((p) => p.full_name as string)} />
     </div>
   );
 }

@@ -9,8 +9,10 @@ import { formatDate, formatDateTime } from "@/lib/time";
 import { Markdown } from "@/app/components/Markdown";
 import { ThreadView } from "@/app/components/ThreadView";
 import { PostImages } from "@/app/components/PostImages";
+import { signedImageUrls } from "@/lib/images-server";
 import { HomeworkControl, type MyStatus } from "@/app/components/HomeworkControl";
 import { setReviewed } from "../actions";
+import { SubmitButton } from "@/app/components/SubmitButton";
 
 interface ClassRow {
   id: number;
@@ -55,7 +57,7 @@ export default async function ClassGuidePage({ params, searchParams }: {
   const homework = [...cls.homework].sort((a, b) => a.position - b.position || a.id - b.id);
   const homeworkIds = homework.map((h) => h.id);
 
-  const [reviewRes, statusRes, threadRes, notesRes] = await Promise.all([
+  const [reviewRes, statusRes, threadRes, notesRes, imageUrls] = await Promise.all([
     supabase.from("class_reviews").select("class_id").eq("user_id", member.id).eq("class_id", cls.id).maybeSingle(),
     homeworkIds.length
       ? supabase
@@ -70,6 +72,8 @@ export default async function ClassGuidePage({ params, searchParams }: {
     homeworkIds.length
       ? createAdminClient().from("homework_status").select("homework_id, note").eq("user_id", member.id).in("homework_id", homeworkIds)
       : Promise.resolve({ data: [] as Array<{ homework_id: number; note: string | null }> }),
+    // Links for the guide's and the homework's pictures, in one request.
+    signedImageUrls([cls.summary_images ?? [], ...homework.map((h) => h.images ?? [])].flat()),
   ]);
 
   const reviewed = Boolean(reviewRes.data);
@@ -99,7 +103,7 @@ export default async function ClassGuidePage({ params, searchParams }: {
           <section className="card">
             <h2>What was discussed</h2>
             {cls.summary_md.trim() ? <Markdown md={cls.summary_md} /> : cls.summary_images.length ? null : <p className="muted">No summary yet.</p>}
-            <PostImages paths={cls.summary_images} />
+            <PostImages paths={cls.summary_images} urls={imageUrls} />
           </section>
 
           {materials.length > 0 ? (
@@ -129,7 +133,7 @@ export default async function ClassGuidePage({ params, searchParams }: {
                         <span className="muted">{h.deadline ? `Deadline: ${formatDateTime(h.deadline)}` : "No deadline"}</span>
                       </p>
                       {h.instructions_md.trim() ? <Markdown md={h.instructions_md} /> : null}
-                      <PostImages paths={h.images} />
+                      <PostImages paths={h.images} urls={imageUrls} />
                       <HomeworkControl
                         homeworkId={h.id}
                         handinExpected={h.handin_expected}
@@ -153,10 +157,10 @@ export default async function ClassGuidePage({ params, searchParams }: {
               {reviewed ? (
                 <>
                   <span className="badge badge-done">You&apos;ve reviewed this class</span>
-                  <button type="submit" className="link-button">Undo review</button>
+                  <SubmitButton className="link-button">Undo review</SubmitButton>
                 </>
               ) : (
-                <button type="submit" className="btn">I&apos;ve reviewed this class</button>
+                <SubmitButton pendingText="Saving…">I&apos;ve reviewed this class</SubmitButton>
               )}
             </form>
           </section>

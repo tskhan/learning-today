@@ -23,10 +23,13 @@ export async function readSignedTime(token: string | null | undefined, key: stri
   return sameText(await hmac(m[1], key), m[2]) ? Number(m[1]) : null;
 }
 
-/** Compares two strings in time that doesn't depend on where they differ. */
+/**
+ * Compares two strings in time that doesn't depend on where they differ, nor stops early when
+ * their lengths differ (so a secret's length can't be found by timing).
+ */
 export function sameText(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  const n = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < n; i++) diff |= (a.charCodeAt(i) | 0) ^ (b.charCodeAt(i) | 0);
   return diff === 0;
 }

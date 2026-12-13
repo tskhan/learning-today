@@ -7,6 +7,8 @@
 
    Writes data/gallery/.run/measurements.json and data/gallery/.shots/ (both git-ignored). */
 import { createHash } from "node:crypto";
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -90,10 +92,49 @@ const READ = (tap) => {
   };
 };
 
-// 64-bit difference hash of an image (9×8 grayscale), computed on a blank page's canvas.
-async function dhashOf(browser, png) {
-  const page = await browser.newPage();
+/** True for addresses on this machine or a private network (and cloud metadata), which no student site uses. */
+export function isPrivateAddress(ip) {
+  const v = isIP(ip);
+  if (v === 4) {
+    const [a, b] = ip.split(".").map(Number);
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+  }
+  if (v === 6) {
+    const x = ip.toLowerCase();
+    if (x.startsWith("::ffff:")) return isPrivateAddress(x.slice(7));
+    return x === "::" || x === "::1" || /^f[cd]/.test(x) || /^fe[89ab]/.test(x);
+  }
+  return false;
+}
+
+/**
+ * Whether a link may be visited: a web address whose host is on the public internet. A chat link to
+ * localhost, a private network or the cloud metadata address is never opened, so nothing from this
+ * machine's network can end up in a screenshot or on the page.
+ */
+export async function isPublicUrl(url, resolve = (h) => lookup(h, { all: true })) {
+  let u;
+  try { u = new URL(url); } catch { return false; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+  const host = u.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) return false;
+  if (isIP(host)) return !isPrivateAddress(host);
   try {
+    const found = await resolve(host);
+    return found.length > 0 && found.every((a) => !isPrivateAddress(a.address));
+  } catch {
+    return true; // Not found: the visit fails and the site is marked offline as usual.
+  }
+}
+
+// 64-bit difference hash of an image (9×8 grayscale), computed on a blank page's canvas.
+const hashPages = new WeakMap();
+async function dhashOf(browser, png) {
+  // One blank page is reused for every picture, instead of opening a page per site.
+  if (!hashPages.has(browser)) hashPages.set(browser, browser.newPage());
+  const page = await hashPages.get(browser);
+  {
     return await page.evaluate(async (b64) => {
       const img = new Image();
       img.src = `data:image/png;base64,${b64}`;
@@ -108,8 +149,6 @@ async function dhashOf(browser, png) {
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits += lum(x, y) > lum(x + 1, y) ? "1" : "0";
       return BigInt(`0b${bits}`).toString(16).padStart(16, "0");
     }, png.toString("base64"));
-  } finally {
-    await page.close();
   }
 }
 
@@ -136,22 +175,24 @@ function frameable(headers) {
   return true;
 }
 
-async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName }) {
+async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName, allowPrivate }) {
   const { tap, ...options } = VIEWS[name];
-  const context = await browser.newContext({ ...options, ignoreHTTPSErrors: true });
+  // Certificate errors are not ignored: a site visitors get a warning for is counted as offline.
+  const context = await browser.newContext(options);
   const page = await context.newPage();
   await page.addInitScript(INIT);
   let errors = 0, failedRequests = 0;
   page.on("pageerror", () => errors++);
   const counted = new Set(["document", "script", "stylesheet", "fetch", "xhr"]);
   page.on("requestfailed", (r) => { if (counted.has(r.resourceType())) failedRequests++; });
-  page.on("response", (r) => { if (r.status() >= 400 && counted.has(r.request().resourceType()) && r.request() !== mainRequest) failedRequests++; });
-  let mainRequest = null;
+  // The page's own address (and its redirects) is judged by its status, not counted as a failed request.
+  const isMain = (req) => req.isNavigationRequest() && req.frame() === page.mainFrame();
+  page.on("response", (r) => { if (r.status() >= 400 && counted.has(r.request().resourceType()) && !isMain(r.request())) failedRequests++; });
   try {
     // Wait for the page's content, then for "load" if it comes: a page that never finishes loading
     // (one stuck image) is still measured, and its speed scores low on its own.
     const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    mainRequest = response?.request() ?? null;
+    if (!allowPrivate && !(await isPublicUrl(page.url()))) throw new Error("redirected to a private address");
     await page.waitForLoadState("load", { timeout: timeoutMs }).catch(() => {});
     await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(800);
@@ -201,19 +242,28 @@ async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName }
   }
 }
 
-/** Measures one site. Never throws: a site that can't be opened comes back `offline`. */
-export async function measureSite(browser, url, { shotsDir, timeoutMs = 30000 } = {}) {
+/**
+ * Measures one site. Never throws: a site that can't be opened comes back `offline`.
+ * `allowPrivate` is for the tests only, whose pages are served from this machine.
+ */
+export async function measureSite(browser, url, { shotsDir, timeoutMs = 30000, allowPrivate = false } = {}) {
   mkdirSync(shotsDir, { recursive: true });
   const slugName = createHash("sha1").update(url).digest("hex").slice(0, 12);
-  const opts = { shotsDir, timeoutMs, slugName };
-  const guard = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r({ status: "offline", error: "timed out" }), timeoutMs * 2 + 20000))]);
+  const opts = { shotsDir, timeoutMs, slugName, allowPrivate };
+  if (!allowPrivate && !(await isPublicUrl(url))) return { status: "offline", error: "not a public address" };
+  const guard = (p) => {
+    let timer;
+    const late = new Promise((r) => { timer = setTimeout(() => r({ status: "offline", error: "timed out" }), timeoutMs * 2 + 20000); });
+    return Promise.race([p, late]).finally(() => clearTimeout(timer));
+  };
   const desktop = await guard(measureView(browser, url, "desktop", opts));
   if (desktop.status === "offline") return { status: "offline", error: desktop.error };
   const phone = await guard(measureView(browser, url, "phone", opts));
   if (phone.status === "offline") return { status: "offline", error: phone.error };
   const r = desktop.read;
   const base = { title: r.title, description: stripContacts(r.description), embeddable: frameable(desktop.headers) };
-  if (desktop.status === "blocked") return { status: "blocked", ...base };
+  // A sign-in wall on either size (some platforms only show it on phones) means the site can't be judged.
+  if (desktop.status === "blocked" || phone.status === "blocked") return { status: "blocked", ...base };
   const raw = { desktop: desktop.raw, phone: phone.raw };
   const words = stripContacts(r.text).split(" ");
   return {
@@ -243,7 +293,13 @@ async function pool(items, n, fn) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const data = path.join(root, "data/gallery");
-  const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--only");
+  const only = at >= 0 ? args[at + 1] : null;
+  if ((at >= 0 && (!only || only.startsWith("--"))) || args.some((a, i) => a !== "--only" && !(at >= 0 && i === at + 1))) {
+    console.error("Usage: node tools/gallery/measure.mjs [--only <url>[,<url>…]]");
+    process.exit(1);
+  }
   const { links } = JSON.parse(readFileSync(path.join(data, "links.json"), "utf8"));
   const onlyList = only ? only.split(",") : null;
   const urls = links.map((l) => l.url).filter((u) => !onlyList || onlyList.includes(u));

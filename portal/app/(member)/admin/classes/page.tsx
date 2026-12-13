@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/time";
 import { emailClassMembers, setClassStatus } from "../actions";
+import { SubmitButton } from "@/app/components/SubmitButton";
 
 export const metadata: Metadata = { title: "Admin: classes" };
 
@@ -63,7 +64,7 @@ export default async function AdminClassesPage() {
                       <form action={emailClassMembers}>
                         <input type="hidden" name="id" value={c.id} />
                         <span className="small muted">Not yet </span>
-                        <button type="submit" className="link-button">Email members</button>
+                        <SubmitButton className="link-button">Email members</SubmitButton>
                       </form>
                     )}
                   </td>
@@ -74,7 +75,7 @@ export default async function AdminClassesPage() {
                       <form action={setClassStatus}>
                         <input type="hidden" name="id" value={c.id} />
                         <input type="hidden" name="status" value={c.status === "published" ? "draft" : "published"} />
-                        <button type="submit" className="link-button">{c.status === "published" ? "Unpublish" : "Publish"}</button>
+                        <SubmitButton className="link-button">{c.status === "published" ? "Unpublish" : "Publish"}</SubmitButton>
                       </form>
                       <Link href={`/classes/${c.number}`}>View</Link>
                     </div>

@@ -8,14 +8,20 @@ export const JOIN_CODE_LIMIT = { attempts: 10, minutes: 15 } as const;
  * so they and wrong join codes never use up each other's attempts.
  */
 export const codeRequestKey = (ip: string): string => `code:${ip}`;
+/** Password-reset requests, counted the same way under their own key. */
+export const resetRequestKey = (ip: string): string => `reset:${ip}`;
+/** Wrong confirmation codes typed on the verify page, counted the same way under their own key. */
+export const verifyCodeKey = (ip: string): string => `verify:${ip}`;
 
 /**
- * The visitor's network address. On Vercel, x-forwarded-for is set by the platform (any value
- * the visitor sends is replaced), and its first entry is the visitor. Locally there is none.
+ * The visitor's network address. On Vercel, x-vercel-forwarded-for and x-forwarded-for are set by
+ * the platform (any value the visitor sends is replaced), and the first entry is the visitor.
+ * Locally there is none. Clamped to 64 characters, so an odd header can't bloat the table.
  */
 export function ipFromHeaders(h: Pick<Headers, "get">): string {
-  const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || h.get("x-real-ip")?.trim() || "unknown";
+  const first = (name: string) => h.get(name)?.split(",")[0]?.trim();
+  const ip = first("x-vercel-forwarded-for") || first("x-forwarded-for") || h.get("x-real-ip")?.trim() || "unknown";
+  return ip.slice(0, 64);
 }
 
 /**

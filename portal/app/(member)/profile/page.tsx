@@ -32,7 +32,7 @@ export default async function ProfilePage() {
               : `You marked a portal email as spam on ${formatDate(problem.reported_at)}, so we turned the portal's emails off. Turn on any you'd like below.`}
           </p>
         ) : null}
-        <ClassEmailsForm classes={prefs?.email_new_classes ?? true} replies={prefs?.email_replies ?? true} reminders={prefs?.email_reminders ?? true} />
+        <ClassEmailsForm classes={prefs?.email_new_classes ?? true} replies={prefs?.email_replies ?? true} reminders={prefs?.email_reminders ?? true} blocked={problem?.kind === "bounced"} />
       </div>
       <dl className="card">
         <dt className="label">Email</dt>
