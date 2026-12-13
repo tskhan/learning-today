@@ -25,7 +25,7 @@ function refreshClasses() {
 }
 
 
-interface HomeworkInput { id: number | null; title: string; instructions_md: string; images: string[]; deadline: string | null; handin_expected: boolean; position: number }
+type HomeworkInput = { id: number | null; title: string; instructions_md: string; images: string[]; deadline: string | null; handin_expected: boolean; position: number }
 
 export async function saveClass(_prev: FormState, fd: FormData): Promise<FormState> {
   const me = await requireAdmin();
@@ -98,7 +98,7 @@ export async function saveClass(_prev: FormState, fd: FormData): Promise<FormSta
   const supabase = await createClient();
   const picturesBefore = id ? await classPictures(id) : [];
   const { data: savedId, error } = await supabase.rpc("save_class_with_images", {
-    p_id: id,
+    p_id: id as number, // null saves a new class (generated types don't mark arguments as nullable)
     p_number: number,
     p_class_date: classDate,
     p_title: title,

@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import type { Database } from "@/lib/database.types";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_URL } from "./url";
 import { contentSecurityPolicy, newNonce } from "@/lib/csp";
@@ -28,7 +29,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   let response = next();
   const cacheHeaders: Record<string, string> = {};
 
-  const supabase = createServerClient(
+  const supabase = createServerClient<Database>(
     SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {

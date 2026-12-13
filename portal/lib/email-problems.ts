@@ -32,5 +32,5 @@ export async function recordEmailProblem(problem: EmailProblem): Promise<number>
 /** The member's recorded email problem, if it's about the address they have now. */
 export async function currentEmailProblem(userId: string, email: string): Promise<{ kind: "bounced" | "complained"; reported_at: string } | null> {
   const { data } = await createAdminClient().from("email_problems").select("email, kind, reported_at").eq("user_id", userId).maybeSingle();
-  return data && data.email === email.toLowerCase() ? { kind: data.kind, reported_at: data.reported_at } : null;
+  return data && data.email === email.toLowerCase() ? { kind: data.kind as "bounced" | "complained", reported_at: data.reported_at } : null;
 }
