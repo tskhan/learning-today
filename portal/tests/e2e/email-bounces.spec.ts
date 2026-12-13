@@ -34,6 +34,9 @@ test("a permanent bounce turns the member's emails off; admins and the member se
 
   await loginAs(page, m, "/profile");
   await expect(page.getByText(`Emails to ${m.email} can't be delivered`)).toBeVisible();
+  // The switches stay off until an admin changes the address.
+  await expect(page.getByLabel("Email me when a new class guide is posted")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Save email settings" })).toHaveCount(0);
 
   const admin = await createMember({ role: "admin" });
   await page.context().clearCookies();
@@ -41,13 +44,23 @@ test("a permanent bounce turns the member's emails off; admins and the member se
   await expect(page.getByRole("row", { name: new RegExp(name) }).getByText("Email bounced")).toBeVisible();
 });
 
-test("a spam complaint turns emails off too", async ({ request }) => {
+test("a spam complaint turns emails off too, until the member turns some back on", async ({ page, request }) => {
   const m = await createMember();
   const res = await sendEvent(request, { type: "email.complained", created_at: new Date().toISOString(), data: { to: [m.email] } });
   expect(await res.json()).toEqual({ applied: 1 });
   expect(await switches(m.id)).toEqual({ email_new_classes: false, email_replies: false, email_reminders: false });
   const { data } = await adminClient().from("email_problems").select("kind").eq("user_id", m.id).single();
   expect(data!.kind).toBe("complained");
+
+  await loginAs(page, m, "/profile");
+  await expect(page.getByText("You marked a portal email as spam")).toBeVisible();
+  await page.getByLabel("Email me when someone replies to me, quotes me or mentions me").check();
+  await page.getByRole("button", { name: "Save email settings" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+  expect((await switches(m.id))!.email_replies).toBe(true);
+  expect((await adminClient().from("email_problems").select("kind").eq("user_id", m.id).maybeSingle()).data).toBeNull();
+  await page.reload();
+  await expect(page.getByText("You marked a portal email as spam")).toHaveCount(0);
 });
 
 test("temporary bounces, other events and unknown addresses change nothing", async ({ request }) => {

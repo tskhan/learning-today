@@ -246,6 +246,9 @@ test("resetting the password before confirming the email activates the new accou
   const email = uniqueEmail();
   await fillSignup(page, email, "batch91-change-me");
   await expect(page).toHaveURL(/\/verify-email/);
+  // Supabase sends one email per address per second (max_frequency in supabase/config.toml), and signing up
+  // has just sent the confirmation code, so wait that out before asking for the reset link.
+  await page.waitForTimeout(1100);
   await page.goto("/forgot-password");
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Email").fill(email);

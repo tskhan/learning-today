@@ -49,7 +49,7 @@ export function ResendForm({ email, formToken }: { email: string; formToken: str
       <FormMessage state={state} />
       <FormStamp key={state?.token ?? formToken} token={state?.token ?? formToken} />
       <EmailField email={email} id="resend-email" />
-      <button type="submit" className="link-button">Send a new code</button>
+      <SubmitButton className="link-button" pendingText="Sending…">Send a new code</SubmitButton>
     </form>
   );
 }

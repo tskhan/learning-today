@@ -5,7 +5,7 @@ import { readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { measureSite } from "../measure.mjs";
+import { isPrivateAddress, isPublicUrl, measureSite } from "../measure.mjs";
 
 const SITES = new URL("./fixtures/sites/", import.meta.url);
 const TYPES = { ".html": "text/html", ".svg": "image/svg+xml" };
@@ -37,7 +37,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 const results = {};
-const measure = async (site) => (results[site] ??= await measureSite(browser, `${base}/${site}/`, { shotsDir, timeoutMs: 15000 }));
+const measure = async (site) => (results[site] ??= await measureSite(browser, `${base}/${site}/`, { shotsDir, allowPrivate: true, timeoutMs: 15000 }));
 
 test("a good page is ok, usable, embeddable, and its description loses phone and email", async () => {
   const m = await measure("good");
@@ -83,7 +83,7 @@ test("a starter template is flagged", async () => {
 
 test("a site that is down is offline, quickly, without throwing", async () => {
   const t = Date.now();
-  const m = await measureSite(browser, closedUrl, { shotsDir, timeoutMs: 5000 });
+  const m = await measureSite(browser, closedUrl, { shotsDir, allowPrivate: true, timeoutMs: 5000 });
   assert.equal(m.status, "offline");
   assert.ok(Date.now() - t < 15000);
 });
@@ -96,12 +96,12 @@ test("stripContacts drops whole sentences that held a phone number or email", as
 });
 
 test("a site that redirects to a sign-in page is blocked, not ranked", async () => {
-  const m = await measureSite(browser, `${base}/redirect/`, { shotsDir, timeoutMs: 10000 });
+  const m = await measureSite(browser, `${base}/redirect/`, { shotsDir, allowPrivate: true, timeoutMs: 10000 });
   assert.equal(m.status, "blocked");
 });
 
 test("a page that shows its content but never fires load is still measured", async () => {
-  const m = await measureSite(browser, `${base}/hang/`, { shotsDir, timeoutMs: 5000 });
+  const m = await measureSite(browser, `${base}/hang/`, { shotsDir, allowPrivate: true, timeoutMs: 5000 });
   assert.equal(m.status, "ok");
   assert.match(m.digest.text, /never finishes loading/);
 });
@@ -115,7 +115,7 @@ test("stripContacts leaves clean text alone and doesn't take years or prices for
 });
 
 test("a student's app whose first screen is its own sign-in page is measured, not blocked", async () => {
-  const m = await measureSite(browser, `${base}/ownapp/`, { shotsDir, timeoutMs: 10000 });
+  const m = await measureSite(browser, `${base}/ownapp/`, { shotsDir, allowPrivate: true, timeoutMs: 10000 });
   assert.equal(m.status, "ok");
   assert.equal(m.title, "Shop workspace sign in");
 });
@@ -126,4 +126,20 @@ test("re-measuring some sites adds to the run's results instead of replacing the
   assert.deepEqual(mergeResults(before, { b: { status: "ok" } }, "2026-11-29"),
     { runAt: "2026-11-29", results: { a: { status: "ok" }, b: { status: "ok" } } });
   assert.deepEqual(mergeResults(null, { c: { status: "ok" } }, "2026-11-29"), { runAt: "2026-11-29", results: { c: { status: "ok" } } });
+});
+
+test("links to this machine, a private network or cloud metadata are never opened", async () => {
+  const m = await measureSite(browser, `${base}/good/`, { shotsDir, timeoutMs: 5000 });
+  assert.deepEqual(m, { status: "offline", error: "not a public address" });
+  for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:10.0.0.1"]) {
+    assert.equal(isPrivateAddress(ip), true, ip);
+  }
+  for (const ip of ["8.8.8.8", "172.32.0.1", "2606:4700::1111"]) assert.equal(isPrivateAddress(ip), false, ip);
+  assert.equal(await isPublicUrl("http://localhost:3000/"), false);
+  assert.equal(await isPublicUrl("https://printer.local/"), false);
+  assert.equal(await isPublicUrl("https://metadata.google.internal/"), false);
+  assert.equal(await isPublicUrl("https://[::1]/"), false);
+  assert.equal(await isPublicUrl("ftp://example.com/"), false);
+  assert.equal(await isPublicUrl("https://sneaky.example/", async () => [{ address: "10.0.0.5" }]), false);
+  assert.equal(await isPublicUrl("https://fine.example/", async () => [{ address: "93.184.215.14" }]), true);
 });

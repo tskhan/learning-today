@@ -4,6 +4,7 @@ import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatRelative } from "@/lib/time";
 import { markAllNotificationsRead } from "@/app/(member)/discussions/actions";
+import { SubmitButton } from "@/app/components/SubmitButton";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -40,7 +41,7 @@ export default async function NotificationsPage() {
         </div>
         {unread ? (
           <form action={markAllNotificationsRead}>
-            <button type="submit" className="btn-quiet">Mark all as read</button>
+            <SubmitButton className="btn-quiet">Mark all as read</SubmitButton>
           </form>
         ) : null}
       </div>

@@ -5,6 +5,7 @@ import { allRows } from "@/lib/all-rows";
 import { formatDate } from "@/lib/time";
 import { setMemberRole, setMemberStatus } from "../actions";
 import { DeleteMemberForm, ResetLinkButton } from "./MemberTools";
+import { SubmitButton } from "@/app/components/SubmitButton";
 
 export const metadata: Metadata = { title: "Admin: members" };
 
@@ -89,14 +90,14 @@ export default async function MembersPage() {
                           <form action={setMemberStatus}>
                             <input type="hidden" name="user_id" value={p.id} />
                             <input type="hidden" name="status" value={p.status === "active" ? "removed" : "active"} />
-                            <button type="submit" className={p.status === "active" ? "link-button danger" : "link-button"}>
+                            <SubmitButton className={p.status === "active" ? "link-button danger" : "link-button"}>
                               {p.status === "active" ? "Remove" : "Restore"}
-                            </button>
+                            </SubmitButton>
                           </form>
                           <form action={setMemberRole}>
                             <input type="hidden" name="user_id" value={p.id} />
                             <input type="hidden" name="role" value={p.role === "admin" ? "student" : "admin"} />
-                            <button type="submit" className="link-button">{p.role === "admin" ? "Make student" : "Make admin"}</button>
+                            <SubmitButton className="link-button">{p.role === "admin" ? "Make student" : "Make admin"}</SubmitButton>
                           </form>
                         </div>
                         <ResetLinkButton userId={p.id} />

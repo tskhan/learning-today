@@ -135,3 +135,15 @@ test("typing counts as activity, so writing a long reply doesn't time out", asyn
   await expect(page.getByRole("dialog", { name: "You'll be signed out soon" })).toHaveCount(0);
   await expect(page).toHaveURL("/");
 });
+
+test("a prefetch header doesn't skip the security policy or the idle sign-out", async ({ page, context }) => {
+  const m = await createMember();
+  await loginAs(page, m);
+  const prefetch = { purpose: "prefetch", "next-router-prefetch": "1" };
+  const fresh = await page.request.get("/classes", { headers: prefetch, maxRedirects: 0 });
+  expect(fresh.headers()["content-security-policy"]).toContain("'nonce-");
+  await context.addCookies([{ name: "lt_seen", value: await signedAgo("seen", 31), url: "http://localhost:3000" }]);
+  const idle = await page.request.get("/classes", { headers: prefetch, maxRedirects: 0 });
+  expect(idle.status()).toBe(307);
+  expect(idle.headers()["location"]).toMatch(/\/login\?.*timeout=1/);
+});

@@ -137,9 +137,11 @@ export function parseChat(text) {
  * link's count is the larger of the saved and the new one; its first date is the earliest seen.
  */
 export function mergeLinks(existing, found, removed) {
-  const removedSet = new Set(removed.map((r) => r.url));
+  // removed.json is edited by hand, so its links are put in the same spelling as the chat's.
+  const same = (u) => { try { return normaliseUrl(u); } catch { return u; } };
+  const removedSet = new Set(removed.map((r) => same(r.url)));
   // A short link (bit.ly…) with movedTo counts as a post of the address it opens.
-  const movedTo = new Map(removed.filter((r) => r.movedTo).map((r) => [r.url, normaliseUrl(r.movedTo)]));
+  const movedTo = new Map(removed.filter((r) => r.movedTo).map((r) => [same(r.url), normaliseUrl(r.movedTo)]));
   const byUrl = new Map(existing.links.map((l) => [l.url, { ...l }]));
   const counts = new Map();
   const added = [];
@@ -176,8 +178,18 @@ export function mergeLinks(existing, found, removed) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  const file = args.find((a) => !a.startsWith("--"));
-  const exportDateArg = args.includes("--export-date") ? args[args.indexOf("--export-date") + 1] : null;
+  const at = args.indexOf("--export-date");
+  const exportDateArg = at >= 0 ? args[at + 1] : null;
+  const file = args.find((a, i) => !a.startsWith("--") && !(at >= 0 && i === at + 1));
+  const unknown = args.filter((a) => a.startsWith("--") && a !== "--export-date");
+  if (at >= 0 && !/^\d{4}-\d{2}-\d{2}$/.test(exportDateArg ?? "")) {
+    console.error("--export-date needs a date written YYYY-MM-DD, e.g. --export-date 2026-12-09");
+    process.exit(1);
+  }
+  if (unknown.length) {
+    console.error(`Unknown option ${unknown.join(", ")}. The only option is --export-date YYYY-MM-DD.`);
+    process.exit(1);
+  }
   if (!file) {
     console.error('Usage: node tools/gallery/extract.mjs "<path to the WhatsApp export .zip or .txt>" [--export-date YYYY-MM-DD]');
     process.exit(1);

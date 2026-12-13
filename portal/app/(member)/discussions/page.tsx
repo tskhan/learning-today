@@ -98,7 +98,8 @@ export default async function DiscussionsPage({ searchParams }: {
         </div>
         <Link className="btn" href="/discussions/new">New discussion</Link>
       </div>
-      <form className="discussion-search row" action="/discussions" role="search">
+      {/* Keyed by the search, so "Clear" (a link, not a reload) also empties the boxes. */}
+      <form key={`${q}\n${topic}`} className="discussion-search row" action="/discussions" role="search">
         {show ? <input type="hidden" name="show" value={show} /> : null}
         <label className="sr-only" htmlFor="q">Search discussions</label>
         <input id="q" name="q" type="search" placeholder="Search titles, questions and replies" defaultValue={q} maxLength={80} />

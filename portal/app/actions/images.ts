@@ -2,12 +2,16 @@
 import { randomUUID } from "node:crypto";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { IMAGE_BUCKET, IMAGE_TYPES, isImagePath, MAX_IMAGE_BYTES, MAX_UPLOADS_PER_HOUR, sniffImageType, type AttachedImage } from "@/lib/images";
 import { signedImageUrls } from "@/lib/images-server";
 
 /**
- * Uploads one picture (already shrunk in the browser) into the member's own folder. The upload
- * runs with the member's own login, so the storage rules apply: members only, own folder only.
+ * Uploads one picture (already shrunk in the browser) into the member's own folder. This is the
+ * only way in: members can't write to the bucket with their own login (migration
+ * 20261213000001), so every picture passes the checks below (members only, own folder, at most
+ * MAX_UPLOADS_PER_HOUR an hour, MAX_IMAGE_BYTES, really a picture) before it is stored with the
+ * server's key.
  */
 export async function uploadImage(fd: FormData): Promise<AttachedImage | { error: string }> {
   const member = await requireMember();
@@ -30,7 +34,7 @@ export async function uploadImage(fd: FormData): Promise<AttachedImage | { error
   if (lastHour >= MAX_UPLOADS_PER_HOUR) return { error: "You've added a lot of pictures in the last hour. Please try again later." };
 
   const path = `${member.id}/${randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from(IMAGE_BUCKET).upload(path, bytes, { contentType: file.type });
+  const { error } = await createAdminClient().storage.from(IMAGE_BUCKET).upload(path, bytes, { contentType: file.type });
   if (error) {
     console.error("uploadImage failed", error);
     return { error: "That picture couldn't be uploaded. Please try again." };
@@ -43,6 +47,6 @@ export async function uploadImage(fd: FormData): Promise<AttachedImage | { error
 export async function discardImage(path: string): Promise<void> {
   const member = await requireMember();
   if (!isImagePath(path, member.id)) return;
-  const supabase = await createClient();
-  await supabase.storage.from(IMAGE_BUCKET).remove([path]);
+  // Stored with the server's key (uploadImage), so it is deleted the same way, own folder only.
+  await createAdminClient().storage.from(IMAGE_BUCKET).remove([path]);
 }

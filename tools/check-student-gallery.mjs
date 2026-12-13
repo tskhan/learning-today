@@ -161,7 +161,7 @@ export function checkGallery({ gallery, index = null, readme = null }) {
   for (const cat of chips.keys()) if (!catCount.has(cat)) fail(`Filter chip "${cat}" has no cards.`);
 
   if (index !== null) {
-    const big = index.match(/<p class="big" aria-hidden="true">(\d+)<\/p>\s*<h3>Student websites<\/h3>/);
+    const big = index.match(/<p class="big">(\d+)<\/p>\s*<h3>Student websites<\/h3>/);
     if (!big || Number(big[1]) !== total) fail(`index.html's Student websites card says ${big?.[1] ?? "?"}, there are ${total}.`);
 
     // ---- parts shared with every page: copied exactly from index.html ----------------------

@@ -51,7 +51,8 @@ export function mergeState(scores, measurements, judgments, today) {
       if (m.title || m.description) {
         if (m.title !== s.title || m.description !== s.description) delete s.q;
         s.title = m.title || s.title;
-        s.description = m.description ?? "";
+        // A visit that found no description (a slow or changed page) keeps the one saved before.
+        s.description = m.description || s.description || "";
       }
       s.embeddable = m.embeddable;
       s.status = "ok";
@@ -132,7 +133,7 @@ function updateCounts(index, readme, model) {
   const total = model.cards.length;
   const lovable = model.cards.filter((c) => c.platform === "Lovable").length;
   const other = total - lovable;
-  const newIndex = index.replace(/(<p class="big" aria-hidden="true">)\d+(<\/p>\s*<h3>Student websites<\/h3>)/, `$1${total}$2`);
+  const newIndex = index.replace(/(<p class="big">)\d+(<\/p>\s*<h3>Student websites<\/h3>)/, `$1${total}$2`);
   const newReadme = readme
     .replace(/(Student websites\*\* \()\d+( sites)/, `$1${total}$2`)
     .replace(/(A gallery of the )\d+( websites students posted \()\d+( on Lovable, )\d+( on other platforms\))/, `$1${total}$2${lovable}$3${other}$4`)

@@ -12,6 +12,9 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 export const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 
+/** A tile colour from scores.json, only if it is a plain hex colour (it goes into a style attribute). */
+export const safeColor = (c) => (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(c)) ? c : "#2c3a4d");
+
 const slug = (platform) => platform.toLowerCase().replace(/\s+/g, "-");
 const dayMonth = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
 export const longDate = (iso) => `${dayMonth(iso)} ${iso.slice(0, 4)}`;
@@ -27,8 +30,8 @@ function cardHtml(c, i, overallRank, rated) {
   const desc = [...(c.description ?? "")].slice(0, 150).join("");
   return (
     `<li class="site" ${attrs.join(" ")}><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">` +
-    `<div class="shot" style="--c:${c.color}"${c.embeddable ? ` data-src="${esc(c.url)}"` : ""}>` +
-    `<span class="ini" aria-hidden="true">${esc(c.title.charAt(0).toUpperCase())}</span>` +
+    `<div class="shot" style="--c:${safeColor(c.color)}"${c.embeddable ? ` data-src="${esc(c.url)}"` : ""}>` +
+    `<span class="ini" aria-hidden="true">${esc(([...c.title.trim()][0] ?? "").toUpperCase())}</span>` +
     `<span class="hostline">${esc(c.host.slice(0, 40))}</span>${badge}</div>` +
     `<div class="info"><h3>${esc(title)}</h3>${desc ? `<p>${esc(desc)}</p>` : ""}` +
     `<div class="meta"><span class="pl ${slug(c.platform)}">${esc(c.platform)}</span><span class="cat">${esc(c.kind)}</span>${c.offline ? `<span class="off">Offline when checked</span>` : ""}</div>` +
@@ -85,9 +88,9 @@ export function renderPage(model, template) {
     `</div></div>`;
 
   const chips =
-    `<button class="chip on" data-k="all">All</button>` +
+    `<button class="chip on" type="button" aria-pressed="true" data-k="all">All</button>` +
     KINDS.filter((k) => ordered.some((c) => c.kind === k))
-      .map((k) => `<button class="chip" data-k="${esc(k)}">${esc(k)} <em>${ordered.filter((c) => c.kind === k).length}</em></button>`)
+      .map((k) => `<button class="chip" type="button" aria-pressed="false" data-k="${esc(k)}">${esc(k)} <em>${ordered.filter((c) => c.kind === k).length}</em></button>`)
       .join("");
 
   const sites = (n) => `${n} site${n === 1 ? "" : "s"}`;
