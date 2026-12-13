@@ -28,6 +28,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make a twelfth **New query** and do the same with [`20261202000001_security_audit.sql`](supabase/migrations/20261202000001_security_audit.sql). This stops internal database functions being called from outside, and adds the log behind the wrong-password limit on the login page.
    - Make a thirteenth **New query** and do the same with [`20261203000001_foreign_key_indexes.sql`](supabase/migrations/20261203000001_foreign_key_indexes.sql). This adds a few indexes that keep deleting things quick.
    - Make a fourteenth **New query** and do the same with [`20261204000001_email_problems.sql`](supabase/migrations/20261204000001_email_problems.sql). This lets the portal stop emailing addresses that bounce or report spam.
+   - Make another **New query** and do the same with [`20261213000003_counts_and_triggers.sql`](supabase/migrations/20261213000003_counts_and_triggers.sql). This keeps the admin pages' counts right as the batch grows, marks a message edited when its pictures change, and makes each class's question thread belong to the portal.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.

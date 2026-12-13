@@ -20,7 +20,7 @@ describe("triggers and seed", () => {
       .from("threads")
       .select("title, author_id, is_class_thread")
       .eq("class_id", cls.classId);
-    expect(data).toEqual([{ title: `Questions about Class ${cls.number}`, author_id: admin.id, is_class_thread: true }]);
+    expect(data).toEqual([{ title: `Questions about Class ${cls.number}`, author_id: null, is_class_thread: true }]);
   });
 
   it("rate limit: the 11th post in 10 minutes is refused", async () => {

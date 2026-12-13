@@ -137,6 +137,29 @@ test("remove and restore a member", async ({ page, browser }) => {
   await ctx.close();
 });
 
+test("restoring someone still waiting for their email lets them straight in", async ({ page, browser }) => {
+  const admin = await createMember({ role: "admin" });
+  const email = `waiting${Date.now()}@test.dev`;
+  const { data } = await adminClient().auth.admin.createUser({
+    email, password: "password-123", email_confirm: false,
+    user_metadata: { full_name: "Wania Waiting" }, app_metadata: { joined_with_code: true },
+  });
+  await loginAs(page, admin, "/admin/members");
+  const row = () => page.locator("tr", { hasText: email });
+  await expect(row().getByText("Waiting for email")).toBeVisible();
+  await row().getByRole("button", { name: "Restore" }).click();
+  await expect(row().getByText("active", { exact: true })).toBeVisible();
+  const { data: after } = await adminClient().auth.admin.getUserById(data.user!.id);
+  expect(after.user?.email_confirmed_at).toBeTruthy();
+  expect(after.user?.app_metadata?.activated_at).toBeTruthy();
+
+  const ctx = await browser.newContext();
+  const sp = await ctx.newPage();
+  await loginAs(sp, { email, password: "password-123" });
+  await expect(sp).toHaveURL("/");
+  await ctx.close();
+});
+
 test("make admin and back", async ({ page }) => {
   const admin = await createMember({ role: "admin" });
   const s = await createMember();

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { positiveInt } from "@/lib/ids";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMember } from "@/lib/auth";
@@ -13,8 +14,8 @@ export default async function ThreadPage({ params, searchParams }: {
   const member = await requireMember();
   const { id } = await params;
   const { edit, reply } = await searchParams;
-  const threadId = Number(id);
-  if (!Number.isInteger(threadId) || threadId <= 0) notFound();
+  const threadId = positiveInt(id);
+  if (!threadId) notFound();
   return (
     <div className="stack narrow">
       <p className="small"><Link href="/discussions">← All discussions</Link></p>

@@ -2,9 +2,11 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildReplyEmail } from "@/lib/reply-email";
 import { findMentions } from "@/lib/mentions";
+import { BETWEEN_CALLS_MS, FROM, PER_CALL, pause, sendBatch, siteUrl } from "@/lib/resend";
+import { userEmails } from "@/lib/user-emails";
 
-const RESEND_URL = process.env.RESEND_API_URL ?? "https://api.resend.com/emails/batch";
-const FROM = process.env.NOTIFY_FROM ?? "Batch 91 Portal <no-reply@learning-today.com>";
+/** At most this many classmates are notified for @mentions in one message (each may get an email). */
+export const MAX_MENTIONS = 10;
 
 type Kind = "reply" | "quote" | "mention";
 
@@ -38,7 +40,8 @@ export async function notifyNewMessage(msg: { postId?: number; threadId: number 
   }
   const mentioned = [...new Set(findMentions(message.body_md, [...new Set((people ?? []).map((p) => p.full_name as string))])
     .flatMap((name) => byName.get(name.toLowerCase()) ?? []))]
-    .filter((id) => id !== message.author_id && !notices.some((n) => n.user_id === id));
+    .filter((id) => id !== message.author_id && !notices.some((n) => n.user_id === id))
+    .slice(0, MAX_MENTIONS);
   if (mentioned.length) {
     const { error } = await admin.from("notifications").insert(
       mentioned.map((user_id) => ({ user_id, kind: "mention", thread_id: msg.threadId, post_id: msg.postId ?? null, actor_id: message.author_id })),
@@ -50,32 +53,26 @@ export async function notifyNewMessage(msg: { postId?: number; threadId: number 
     actor: message.author?.full_name ?? "A classmate",
     threadTitle: thread.title as string,
     body: message.body_md,
-    link: `${process.env.NEXT_PUBLIC_SITE_URL}/discussions/${msg.threadId}${msg.postId ? `#post-${msg.postId}` : ""}`,
-  });
+    link: `${siteUrl()}/discussions/${msg.threadId}${msg.postId ? `#post-${msg.postId}` : ""}`,
+  }, `reply-${msg.postId ? `post-${msg.postId}` : `thread-${msg.threadId}`}`);
 }
 
-async function emailNotices(notices: Array<{ user_id: string; kind: Kind }>, ctx: { actor: string; threadTitle: string; body: string; link: string }) {
+async function emailNotices(notices: Array<{ user_id: string; kind: Kind }>, ctx: { actor: string; threadTitle: string; body: string; link: string }, idempotencyKey: string) {
   const key = process.env.RESEND_API_KEY;
   if (!key || !notices.length) return;
   const admin = createAdminClient();
-  const { data: people } = await admin.from("profiles").select("id, status, email_replies").in("id", notices.map((n) => n.user_id));
-  const wanted = new Set((people ?? []).filter((p) => p.status === "active" && p.email_replies).map((p) => p.id as string));
-  const emails = [];
-  for (const n of notices) {
-    if (!wanted.has(n.user_id)) continue;
-    const { data } = await admin.auth.admin.getUserById(n.user_id);
-    if (!data.user?.email) continue;
-    const mail = buildReplyEmail({ kind: n.kind, ...ctx, profileLink: `${process.env.NEXT_PUBLIC_SITE_URL}/profile#emails` });
-    emails.push({ from: FROM, to: [data.user.email], ...mail });
-  }
-  if (!emails.length) return;
   try {
-    const res = await fetch(RESEND_URL, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify(emails),
-    });
-    if (!res.ok) throw new Error(`Resend answered ${res.status}: ${await res.text()}`);
+    const { data: people } = await admin.from("profiles").select("id, status, email_replies").in("id", notices.map((n) => n.user_id));
+    const wanted = new Set((people ?? []).filter((p) => p.status === "active" && p.email_replies).map((p) => p.id as string));
+    const addresses = new Map((await userEmails([...wanted])).map((u) => [u.id, u.email]));
+    const profileLink = `${siteUrl()}/profile#emails`;
+    const emails = notices
+      .filter((n) => addresses.has(n.user_id))
+      .map((n) => ({ from: FROM, to: [addresses.get(n.user_id)!], ...buildReplyEmail({ kind: n.kind, ...ctx, profileLink }) }));
+    for (let i = 0; i < emails.length; i += PER_CALL) {
+      if (i > 0) await pause(BETWEEN_CALLS_MS);
+      await sendBatch(key, emails.slice(i, i + PER_CALL), `${idempotencyKey}-${i}`);
+    }
   } catch (e) {
     console.error("notifyNewMessage: sending failed", e);
   }

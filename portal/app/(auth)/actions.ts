@@ -1,4 +1,5 @@
 "use server";
+import { siteUrl } from "@/lib/site-url";
 import { headers } from "next/headers";
 import { MIN_ALLOWED_LENGTH, SHORT_PASSWORD_ERROR } from "@/lib/password";
 import { redirect } from "next/navigation";
@@ -166,7 +167,7 @@ async function requestResetNow(_prev: FormState, fd: FormData): Promise<FormStat
   if (!isEmail(email)) return { error: "Enter a valid email address." };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/reset-password`,
+    redirectTo: `${siteUrl()}/auth/confirm?next=/reset-password`,
   });
   return { ok: "If that email has an account, a reset link is on its way. Check your inbox and spam folder." };
 }

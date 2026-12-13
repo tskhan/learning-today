@@ -1,4 +1,5 @@
 "use server";
+import { positiveInt } from "@/lib/ids";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -16,8 +17,9 @@ function refresh(returnTo: string) {
 
 export async function setReviewed(fd: FormData): Promise<void> {
   const member = await requireMember();
-  const classId = Number(field(fd, "class_id"));
+  const classId = positiveInt(field(fd, "class_id"));
   const returnTo = safeNext(fd.get("return_to"));
+  if (!classId) redirect(withError(`${returnTo}#checklist`, "save_failed"));
   const supabase = await createClient();
   const { error } =
     field(fd, "reviewed") === "true"
@@ -31,7 +33,8 @@ export async function setReviewed(fd: FormData): Promise<void> {
 
 export async function markHomework(_prev: FormState, fd: FormData): Promise<FormState> {
   const member = await requireMember();
-  const homeworkId = Number(field(fd, "homework_id"));
+  const homeworkId = positiveInt(field(fd, "homework_id"));
+  if (!homeworkId) return { error: "That homework no longer exists." };
   const returnTo = safeNext(fd.get("return_to"));
   const rawUrl = field(fd, "handin_url").trim();
   const note = field(fd, "note").trim();
@@ -65,8 +68,9 @@ export async function markHomework(_prev: FormState, fd: FormData): Promise<Form
 
 export async function unmarkHomework(fd: FormData): Promise<void> {
   const member = await requireMember();
-  const homeworkId = Number(field(fd, "homework_id"));
+  const homeworkId = positiveInt(field(fd, "homework_id"));
   const returnTo = safeNext(fd.get("return_to"));
+  if (!homeworkId) redirect(withError(returnTo, "save_failed"));
   const supabase = await createClient();
   const { error } = await supabase.from("homework_status").delete().eq("user_id", member.id).eq("homework_id", homeworkId);
   if (error) redirect(withError(`${returnTo}#hw-${homeworkId}`, "save_failed"));

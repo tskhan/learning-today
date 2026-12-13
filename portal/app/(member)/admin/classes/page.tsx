@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate } from "@/lib/time";
 import { emailClassMembers, setClassStatus } from "../actions";
 
@@ -14,19 +15,21 @@ interface Row {
   title: string;
   status: "draft" | "published";
   notified_at: string | null;
-  homework: Array<{ id: number; homework_status: Array<{ user_id: string }> }>;
 }
 
 export default async function AdminClassesPage() {
   // Checked here as well as in the admin layout: a layout isn't re-run on every page change.
   await requireAdmin();
   const supabase = await createClient();
-  const { data } = await supabase
-    .from("classes")
-    .select("id, number, class_date, title, status, notified_at, homework(id, homework_status(user_id))")
-    .order("number", { ascending: false })
-    .returns<Row[]>();
+  // Hand-ins are counted in the database (admin_class_handin_counts(), server only; a class with
+  // no homework has no row): notes are
+  // private, so members (admins included) can't count the rows themselves.
+  const [{ data }, { data: countRows }] = await Promise.all([
+    supabase.from("classes").select("id, number, class_date, title, status, notified_at").order("number", { ascending: false }).returns<Row[]>(),
+    createAdminClient().rpc("admin_class_handin_counts"),
+  ]);
   const classes = data ?? [];
+  const handinCounts = new Map(((countRows ?? []) as Array<{ class_id: number; done: number }>).map((r) => [r.class_id, r.done]));
   return (
     <div className="stack">
       <div className="spread">
@@ -41,8 +44,7 @@ export default async function AdminClassesPage() {
           </thead>
           <tbody>
             {classes.map((c) => {
-              // Counted from the rows: notes are private, so members (admins included) can only read some columns, and count(*) needs the whole table.
-              const handins = c.homework.reduce((n, h) => n + (h.homework_status?.length ?? 0), 0);
+              const handins = handinCounts.get(c.id) ?? 0;
               return (
                 <tr key={c.id}>
                   <td>{c.number}</td>
@@ -67,7 +69,7 @@ export default async function AdminClassesPage() {
                       </form>
                     )}
                   </td>
-                  <td>{c.homework.length ? handins : <span className="muted">No homework</span>}</td>
+                  <td>{handinCounts.has(c.id) ? handins : <span className="muted">No homework</span>}</td>
                   <td>
                     <div className="row-actions">
                       <Link href={`/admin/classes/${c.id}`}>Edit</Link>
