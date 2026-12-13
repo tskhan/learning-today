@@ -28,6 +28,8 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make a twelfth **New query** and do the same with [`20261202000001_security_audit.sql`](supabase/migrations/20261202000001_security_audit.sql). This stops internal database functions being called from outside, and adds the log behind the wrong-password limit on the login page.
    - Make a thirteenth **New query** and do the same with [`20261203000001_foreign_key_indexes.sql`](supabase/migrations/20261203000001_foreign_key_indexes.sql). This adds a few indexes that keep deleting things quick.
    - Make a fourteenth **New query** and do the same with [`20261204000001_email_problems.sql`](supabase/migrations/20261204000001_email_problems.sql). This lets the portal stop emailing addresses that bounce or report spam.
+   - Make a fifteenth **New query** and do the same with [`20261213000001_uploads_through_server.sql`](supabase/migrations/20261213000001_uploads_through_server.sql). This makes every picture go through the portal's own checks. (On a portal that is already running, run it only after the matching app change is live.)
+   - Make a sixteenth **New query** and do the same with [`20261213000002_draft_class_gaps.sql`](supabase/migrations/20261213000002_draft_class_gaps.sql). This keeps reactions and homework ticks off draft classes and removes an old, unused function.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.
@@ -67,7 +69,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
 2. On the configure screen:
    - **Root Directory:** click **Edit** and choose `portal`.
    - Framework preset: **Next.js** (Vercel picks it automatically).
-   - Open **Environment Variables** and add these six:
+   - Open **Environment Variables** and add these (all but the last are needed):
 
      | Name | Value |
      |---|---|
@@ -78,6 +80,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
      | `RESEND_API_KEY` | a Resend API key for the confirmation and new-class emails (see step 2.6); mark it **Sensitive**. Without it nobody can finish joining |
      | `CRON_SECRET` | any long random text (for example from a password manager), marked **Sensitive**. Vercel sends it with the twice-weekly reminder job, and the portal refuses the job without it. (Added later? Add it, then redeploy.) |
      | `RESEND_WEBHOOK_SECRET` | the signing secret of the Resend webhook (see **Bounces** under Good to know), marked **Sensitive**. Without it the portal refuses Resend's bounce reports. |
+     | `APP_SIGNING_SECRET` | *Optional.* Any long random text, marked **Sensitive**. Signs the unsubscribe links in emails and the sign-in time limits. Without it the portal uses `SUPABASE_SECRET_KEY`, so rotating that key would break the unsubscribe links in old emails; with it, it doesn't. Adding it later signs everyone out once; old unsubscribe links keep working. |
 
 3. Click **Deploy** and wait for the confetti. Vercel gives you a temporary address ending in `.vercel.app`.
 4. Under **Settings → Git**, check that the **Production Branch** is `main`. From now on, every change merged into `main` updates the portal automatically.

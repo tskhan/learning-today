@@ -5,14 +5,8 @@ export async function proxy(request: NextRequest) {
   return updateSession(request);
 }
 
+// Every request, prefetches included: this proxy is the one place that sets the
+// Content-Security-Policy and signs out idle members, so no header may skip it.
 export const config = {
-  matcher: [
-    {
-      source: "/((?!_next/static|_next/image|favicon.ico|logo.png|logo-dark.png).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo.png|logo-dark.png).*)"],
 };

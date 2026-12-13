@@ -7,6 +7,7 @@ const saveArgs = (over: Record<string, unknown>) => ({
   p_class_date: "2026-11-29",
   p_title: "Saved class",
   p_summary_md: "Summary",
+  p_summary_images: [],
   p_status: "draft",
   p_materials: [],
   p_homework: [],
@@ -14,11 +15,11 @@ const saveArgs = (over: Record<string, unknown>) => ({
 });
 
 describe("portal improvements (24 Nov 2026)", () => {
-  it("save_class writes the class, materials and homework in one go, keeping hand-ins on edit", async () => {
+  it("save_class_with_images writes the class, materials and homework in one go, keeping hand-ins on edit", async () => {
     const admin = await createMember({ role: "admin" });
     const student = await createMember();
     const number = 3000 + Math.floor(Math.random() * 1000);
-    const { data: id, error } = await admin.client.rpc("save_class", saveArgs({
+    const { data: id, error } = await admin.client.rpc("save_class_with_images", saveArgs({
       p_number: number,
       p_status: "published",
       p_materials: [{ label: "Slides", url: "https://example.com/s", position: 0 }],
@@ -30,7 +31,7 @@ describe("portal improvements (24 Nov 2026)", () => {
     await student.client.from("homework_status").insert({ user_id: student.id, homework_id: hw![0].id });
 
     // edit: rename the homework, add a second one; the first keeps its hand-in
-    const { error: editError } = await admin.client.rpc("save_class", saveArgs({
+    const { error: editError } = await admin.client.rpc("save_class_with_images", saveArgs({
       p_id: id, p_number: number, p_status: "published",
       p_materials: [{ label: "Slides v2", url: "https://example.com/s2", position: 0 }],
       p_homework: [
@@ -47,10 +48,10 @@ describe("portal improvements (24 Nov 2026)", () => {
     expect(mats).toEqual([{ label: "Slides v2" }]);
   });
 
-  it("a failure part-way through save_class leaves the class exactly as it was", async () => {
+  it("a failure part-way through save_class_with_images leaves the class exactly as it was", async () => {
     const admin = await createMember({ role: "admin" });
     const cls = await createClassFixture({ title: "Before", homework: [{ title: "Old homework" }] });
-    const { error } = await admin.client.rpc("save_class", saveArgs({
+    const { error } = await admin.client.rpc("save_class_with_images", saveArgs({
       p_id: cls.classId, p_number: cls.number, p_title: "After", p_status: "published",
       // a link the database refuses (not http/https), after the class row has been updated
       p_materials: [{ label: "Bad", url: "javascript:alert(1)", position: 0 }],
@@ -63,9 +64,9 @@ describe("portal improvements (24 Nov 2026)", () => {
     expect(hw).toEqual([{ title: "Old homework" }]);
   });
 
-  it("students can't call save_class", async () => {
+  it("students can't call save_class_with_images", async () => {
     const student = await createMember();
-    const { error } = await student.client.rpc("save_class", saveArgs({ p_number: 4999 }));
+    const { error } = await student.client.rpc("save_class_with_images", saveArgs({ p_number: 4999 }));
     expect(error?.message).toMatch(/NOT_ADMIN|permission denied/);
     const { data } = await adminClient().from("classes").select("id").eq("number", 4999);
     expect(data).toEqual([]);

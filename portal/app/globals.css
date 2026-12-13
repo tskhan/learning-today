@@ -141,6 +141,8 @@ textarea { min-block-size: 8rem; resize: vertical; line-height: 1.5; }
 input:focus, select:focus, textarea:focus { border-color: var(--btn); outline: 2px solid transparent; box-shadow: 0 0 0 2px color-mix(in srgb, var(--btn) 30%, transparent); }
 .check { display: flex; align-items: center; gap: 0.5rem; min-block-size: 44px; }
 .check input { inline-size: 1.2rem; block-size: 1.2rem; }
+fieldset.plain { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+fieldset.plain:disabled .check { opacity: 0.6; }
 .error { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); border-inline-start: 3px solid var(--danger); padding: 0.6rem 0.8rem; margin: 0 0 1rem; }
 .flash { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
 .flash .link-button { color: var(--danger); min-block-size: 32px; }

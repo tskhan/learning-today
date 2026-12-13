@@ -49,7 +49,7 @@ Fifteen tables: `profiles`, `classes`, `class_materials`, `homework`, `class_rev
 | `20261122000002_seed.sql` | Classes 1–6 and the starting join code |
 | `20261123000001_explicit_grants.sql` | Lets the server's secret key use the tables (newer Supabase projects need this) |
 | `20261123000002_security_hardening.sql` | Join-code attempt log, new accounts start removed, private hand-in notes |
-| `20261124000001_portal_improvements.sql` | `save_class()`, hidden draft-class threads, renaming threads on renumbering |
+| `20261124000001_portal_improvements.sql` | `save_class()` (dropped later, in `20261213000002`), hidden draft-class threads, renaming threads on renumbering |
 | `20261124000002_rich_posts.sql` | Pictures (columns, the `post-images` bucket and its rules), quoted replies, picture-only replies, `save_class_with_images()` |
 | `20261124000003_class_notifications.sql` | `classes.published_at` (New badge), `classes.notified_at` (each class emailed once; old classes count as done), `profiles.email_new_classes` (the Profile switch) |
 | `20261124000004_picture_cleanup.sql` | Members read only their own picture files, removed members can't delete pictures, and `unused_images()` for the clean-up |
@@ -59,6 +59,8 @@ Fifteen tables: `profiles`, `classes`, `class_materials`, `homework`, `class_rev
 | `20261202000001_security_audit.sql` | Security audit, 30 Nov 2026: trigger functions can no longer be called through the Data API, visitors can't call `is_admin()` / `is_active_member()`, and the failed login log (`login_failures`). Run it **before** merging the matching app change |
 | `20261203000001_foreign_key_indexes.sql` | Six indexes the Supabase performance advisor suggested (for deleting classes, discussions, replies and accounts). Safe to run any time |
 | `20261204000001_email_problems.sql` | `email_problems`: bounces and spam complaints Resend reports, which turn a member's emails off (server only). Run it **before** merging the matching app change |
+| `20261213000001_uploads_through_server.sql` | Members can no longer upload straight to the `post-images` bucket: every picture goes through the portal's server and its checks. Run it **after** merging the matching app change |
+| `20261213000002_draft_class_gaps.sql` | Reactions and homework ticks follow draft-class visibility, `post_in_thread()` checks the caller, and the unused `save_class()` is dropped. Run it **before** merging the matching app change |
 
 Each file says at the top whether to run it in the live project's SQL Editor **before or after** merging the matching code. Never edit a file that has already run; add a new one.
 

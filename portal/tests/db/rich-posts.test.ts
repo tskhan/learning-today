@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { adminClient, anonClient, createClassFixture, createMember } from "../helpers/members";
+import { adminClient, anonClient, createMember } from "../helpers/members";
 
 // A 1×1 PNG.
 const PNG = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
@@ -47,28 +47,20 @@ describe("rich posts (24 Nov 2026)", () => {
     expect(data?.reply_to).toBeNull();
   });
 
-  it("members upload only into their own folder; visitors and removed members can't", async () => {
+  it("nobody uploads straight to the bucket: pictures come in only through the server", async () => {
     const m = await createMember();
-    const other = await createMember();
-    const bucket = m.client.storage.from("post-images");
-
-    const mine = pathFor(m.id);
-    expect((await bucket.upload(mine, png(), { contentType: "image/png" })).error).toBeNull();
-    expect((await bucket.upload(pathFor(other.id), png(), { contentType: "image/png" })).error).not.toBeNull();
-    expect((await anonClient().storage.from("post-images").upload(pathFor(m.id), png(), { contentType: "image/png" })).error).not.toBeNull();
-
-    // only pictures are accepted
-    const { error: notImage } = await bucket.upload(`${m.id}/${randomUUID()}.png`, new Blob(["hello"], { type: "text/plain" }), { contentType: "text/plain" });
-    expect(notImage).not.toBeNull();
-
-    const removed = await createMember({ status: "removed" });
-    expect((await removed.client.storage.from("post-images").upload(pathFor(removed.id), png(), { contentType: "image/png" })).error).not.toBeNull();
+    const admin = await createMember({ role: "admin" });
+    for (const client of [m.client, admin.client, anonClient()]) {
+      expect((await client.storage.from("post-images").upload(pathFor(m.id), png(), { contentType: "image/png" })).error).not.toBeNull();
+    }
+    // the server's key still can (app/actions/images.ts, after its own checks)
+    expect((await adminClient().storage.from("post-images").upload(pathFor(m.id), png(), { contentType: "image/png" })).error).toBeNull();
   });
 
   it("members read only their own picture files (others' come as signed links); admins read all", async () => {
     const m = await createMember();
     const path = pathFor(m.id);
-    await m.client.storage.from("post-images").upload(path, png(), { contentType: "image/png" });
+    await adminClient().storage.from("post-images").upload(path, png(), { contentType: "image/png" });
     expect((await m.client.storage.from("post-images").download(path)).error).toBeNull();
 
     const classmate = await createMember();
@@ -88,7 +80,7 @@ describe("rich posts (24 Nov 2026)", () => {
   it("only the uploader or an admin can delete a picture", async () => {
     const m = await createMember();
     const path = pathFor(m.id);
-    await m.client.storage.from("post-images").upload(path, png(), { contentType: "image/png" });
+    await adminClient().storage.from("post-images").upload(path, png(), { contentType: "image/png" });
     const exists = async () => (await adminClient().storage.from("post-images").download(path)).error === null;
 
     const classmate = await createMember();
@@ -97,7 +89,7 @@ describe("rich posts (24 Nov 2026)", () => {
 
     const removed = await createMember();
     const theirs = pathFor(removed.id);
-    await removed.client.storage.from("post-images").upload(theirs, png(), { contentType: "image/png" });
+    await adminClient().storage.from("post-images").upload(theirs, png(), { contentType: "image/png" });
     await adminClient().from("profiles").update({ status: "removed" }).eq("id", removed.id);
     await removed.client.storage.from("post-images").remove([theirs]);
     expect((await adminClient().storage.from("post-images").download(theirs)).error).toBeNull();
@@ -111,7 +103,7 @@ describe("rich posts (24 Nov 2026)", () => {
     const m = await createMember();
     const used = pathFor(m.id);
     const unused = pathFor(m.id);
-    for (const p of [used, unused]) await m.client.storage.from("post-images").upload(p, png(), { contentType: "image/png" });
+    for (const p of [used, unused]) await adminClient().storage.from("post-images").upload(p, png(), { contentType: "image/png" });
     await m.client.from("threads").insert({ title: "Uses a picture", body_md: "B", images: [used] });
 
     const { data, error } = await adminClient().rpc("unused_images", { p_older_than: "0 seconds", p_limit: 100000 });
@@ -151,13 +143,12 @@ describe("rich posts (24 Nov 2026)", () => {
     expect(denied?.message).toMatch(/NOT_ADMIN|permission denied/);
   });
 
-  it("the current app's save_class() still works", async () => {
+  it("the old save_class() is gone", async () => {
     const admin = await createMember({ role: "admin" });
-    const cls = await createClassFixture({ title: "Old path" });
     const { error } = await admin.client.rpc("save_class", {
-      p_id: cls.classId, p_number: cls.number, p_class_date: "2026-11-29", p_title: "Old path still saves",
-      p_summary_md: "S", p_status: "published", p_materials: [], p_homework: [],
+      p_id: null, p_number: 4998, p_class_date: "2026-11-29", p_title: "Old path",
+      p_summary_md: "S", p_status: "draft", p_materials: [], p_homework: [],
     });
-    expect(error).toBeNull();
+    expect(error).not.toBeNull();
   });
 });

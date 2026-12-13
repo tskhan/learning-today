@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanText, LIMITS } from "@/lib/limits";
 import { field, safeNext, type FormState } from "@/lib/forms";
 import { isEmail } from "@/lib/email-address";
-import { codeRequestKey, ipFromHeaders, JOIN_CODE_LIMIT, recordWrongCode, tooManyWrongCodes } from "@/lib/signup-throttle";
+import { codeRequestKey, ipFromHeaders, JOIN_CODE_LIMIT, recordWrongCode, resetRequestKey, tooManyWrongCodes, verifyCodeKey } from "@/lib/signup-throttle";
 import { loginErrorMessage, REMOVED_MESSAGE as REMOVED, unavailableMessage } from "@/lib/errors";
 import { activateConfirmedJoiner, findUserByEmail, sendConfirmationCode } from "@/lib/email-confirmation";
 import { isConfirmationCode } from "@/lib/confirm-email";
@@ -77,9 +77,17 @@ async function verifyEmailNow(_prev: FormState, fd: FormData): Promise<FormState
   const code = field(fd, "code").replace(/\s+/g, "");
   if (!isEmail(email)) return { error: "Enter the email you joined with." };
   if (!isConfirmationCode(code)) return { error: "Enter the code from the email (only the digits)." };
+  const admin = createAdminClient();
+  const key = verifyCodeKey(ipFromHeaders(await headers()));
+  if (await tooManyWrongCodes(admin, key)) {
+    return { error: `Too many wrong codes from your network. Wait ${JOIN_CODE_LIMIT.minutes} minutes, then try again.` };
+  }
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
-  if (error || !data.user) return { error: "That code isn't right or has expired. Check the latest email, or send a new code." };
+  if (error || !data.user) {
+    await recordWrongCode(admin, key);
+    return { error: "That code isn't right or has expired. Check the latest email, or send a new code." };
+  }
   await activateConfirmedJoiner(data.user.id);
   const { data: profile } = await createAdminClient().from("profiles").select("status").eq("id", data.user.id).maybeSingle();
   if (profile?.status !== "active") {
@@ -105,8 +113,12 @@ async function resendConfirmationNow(_prev: FormState, fd: FormData): Promise<Fo
   }
   await recordWrongCode(admin, key);
   after(async () => {
-    const user = await findUserByEmail(email);
-    if (user) await sendConfirmationCode(user);
+    try {
+      const user = await findUserByEmail(email);
+      if (user) await sendConfirmationCode(user);
+    } catch (e) {
+      console.error("resendConfirmation: could not send a new code", e);
+    }
   });
   return { ok: "If that email is waiting to be confirmed, a new code is on its way (at most one a minute). Check your inbox and spam folder. Already confirmed? Log in instead." };
 }
@@ -164,6 +176,13 @@ export async function signOutAfterIdle(path: string): Promise<void> {
 async function requestResetNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const email = field(fd, "email").trim().toLowerCase();
   if (!isEmail(email)) return { error: "Enter a valid email address." };
+  // Every request sends an email, so each one counts (lib/signup-throttle.ts).
+  const admin = createAdminClient();
+  const key = resetRequestKey(ipFromHeaders(await headers()));
+  if (await tooManyWrongCodes(admin, key)) {
+    return { error: `Too many reset requests from your network. Wait ${JOIN_CODE_LIMIT.minutes} minutes, then try again.` };
+  }
+  await recordWrongCode(admin, key);
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/reset-password`,
