@@ -2,14 +2,15 @@
 import { headers } from "next/headers";
 import { MIN_ALLOWED_LENGTH, SHORT_PASSWORD_ERROR } from "@/lib/password";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { cleanText, LIMITS } from "@/lib/limits";
 import { field, safeNext, type FormState } from "@/lib/forms";
 import { isEmail } from "@/lib/email-address";
-import { ipFromHeaders, JOIN_CODE_LIMIT, recordWrongCode, tooManyWrongCodes } from "@/lib/signup-throttle";
+import { codeRequestKey, ipFromHeaders, JOIN_CODE_LIMIT, recordWrongCode, tooManyWrongCodes } from "@/lib/signup-throttle";
 import { loginErrorMessage, REMOVED_MESSAGE as REMOVED, unavailableMessage } from "@/lib/errors";
-import { activateConfirmedJoiner, findUserByEmail, SEND_ERRORS, sendConfirmationCode } from "@/lib/email-confirmation";
+import { activateConfirmedJoiner, findUserByEmail, sendConfirmationCode } from "@/lib/email-confirmation";
 import { isConfirmationCode } from "@/lib/confirm-email";
 import { withinFormLimit } from "@/lib/form-limit";
 import { LOGIN_LIMIT, recordFailedLogin, tooManyFailedLogins } from "@/lib/login-throttle";
@@ -89,15 +90,25 @@ async function verifyEmailNow(_prev: FormState, fd: FormData): Promise<FormState
   redirect("/");
 }
 
-/** Sends a new confirmation code (at most one a minute). */
+/**
+ * Sends a new confirmation code (at most one a minute). Anyone can ask, so the answer is the same
+ * for every email and the sending happens after it: neither the words nor the wait say who has an
+ * account.
+ */
 async function resendConfirmationNow(_prev: FormState, fd: FormData): Promise<FormState> {
   const email = field(fd, "email").trim().toLowerCase();
   if (!isEmail(email)) return { error: "Enter the email you joined with." };
-  const user = await findUserByEmail(email);
-  if (!user) return { error: SEND_ERRORS["not-found"] };
-  const sent = await sendConfirmationCode(user);
-  if ("error" in sent) return { error: SEND_ERRORS[sent.error] };
-  return { ok: "A new code is on its way. Check your inbox and spam folder." };
+  const admin = createAdminClient();
+  const key = codeRequestKey(ipFromHeaders(await headers()));
+  if (await tooManyWrongCodes(admin, key)) {
+    return { error: `Too many requests for a new code from your network. Wait ${JOIN_CODE_LIMIT.minutes} minutes, then try again.` };
+  }
+  await recordWrongCode(admin, key);
+  after(async () => {
+    const user = await findUserByEmail(email);
+    if (user) await sendConfirmationCode(user);
+  });
+  return { ok: "If that email is waiting to be confirmed, a new code is on its way (at most one a minute). Check your inbox and spam folder. Already confirmed? Log in instead." };
 }
 
 async function logInNow(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -142,10 +153,10 @@ export async function logOut(): Promise<void> {
   redirect("/login");
 }
 
-/** Signs out a member who was inactive for 30 minutes; after logging in again they return to `path`. */
+/** Signs out a member who was inactive for 30 minutes, in this browser only; after logging in again they return to `path`. */
 export async function signOutAfterIdle(path: string): Promise<void> {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  await supabase.auth.signOut({ scope: "local" });
   await forgetActivity();
   redirect(`/login?timeout=1&next=${encodeURIComponent(safeNext(path))}`);
 }

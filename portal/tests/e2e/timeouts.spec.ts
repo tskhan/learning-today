@@ -67,6 +67,34 @@ test("a member inactive for over 30 minutes is signed out, then sent back after 
   await expect(page).toHaveURL("/classes");
 });
 
+test("a member back after more than a day, when the browser has dropped the last-seen cookie, logs in again", async ({ page, context }) => {
+  const m = await createMember();
+  await loginAs(page, m);
+  await context.clearCookies({ name: "lt_seen" });
+  await page.goto("/classes");
+  await expect(page).toHaveURL(/\/login\?.*timeout=1/);
+});
+
+test("an idle tab doesn't sign out a tab in use, and its warning goes away", async ({ page, context }) => {
+  await context.clock.install();
+  const m = await createMember();
+  await loginAs(page, m);
+  const idle = await context.newPage();
+  await idle.goto("/classes");
+  // Let the new tab finish starting (its timers run on the fake clock) before time jumps.
+  await idle.waitForLoadState("networkidle");
+  await context.clock.runFor(2000);
+  await context.clock.fastForward(29 * MIN + 1000);
+  const warning = idle.getByRole("dialog", { name: "You'll be signed out soon" });
+  await expect(warning).toBeVisible();
+  await page.getByRole("button", { name: "Stay signed in" }).click();
+  await context.clock.fastForward(10 * MIN);
+  await expect(warning).toBeHidden();
+  await expect(idle).toHaveURL("/classes");
+  await idle.reload();
+  await expect(idle).toHaveURL("/classes");
+});
+
 test("a recently active member isn't signed out", async ({ page, context }) => {
   const m = await createMember();
   await loginAs(page, m);
@@ -81,6 +109,9 @@ test("the portal warns a minute before signing out, and Stay signed in keeps you
   await loginAs(page, m);
   await page.clock.fastForward(29 * MIN + 1000);
   const dialog = page.getByRole("dialog", { name: "You'll be signed out soon" });
+  await expect(dialog).toBeVisible();
+  // Opening the warning isn't activity: it stays up past the next check.
+  await page.clock.fastForward(20_000);
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Stay signed in" }).click();
   await expect(dialog).toBeHidden();

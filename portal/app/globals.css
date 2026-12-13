@@ -6,7 +6,7 @@
   --ink-l: #222222;     --ink-d: #ececec;
   --mute-l: #626262;    --mute-d: #a3a3a3;
   --line-l: #cfcfcf;    --line-d: #3a3a3a;
-  --hot-l: #b35500;     --hot-d: #ff9a3c;
+  --hot-l: #a34900;     --hot-d: #ff9a3c;
   --onhot-l: #ffffff;   --onhot-d: #141414;
   --green-l: #3d6b4f;   --green-d: #7fc79a;
   --danger-l: #a32020;  --danger-d: #ff7b7b;
@@ -15,7 +15,7 @@
   --mute: var(--mute-l); --line: var(--line-l); --hot: var(--hot-l); --onhot: var(--onhot-l);
   --green: var(--green-l); --danger: var(--danger-l);
 
-  --btn: #c45f00; --btn-hover: #d96a00; --orange: #f39200;
+  --btn: #b35500; --btn-hover: #994800; --orange: #f39200;
   --sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --serif: var(--font-oswald), "Arial Narrow", Impact, sans-serif;
   --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;

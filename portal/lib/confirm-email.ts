@@ -42,7 +42,7 @@ export function buildConfirmEmail({ name, code, link }: { name: string; code: st
 <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;">Confirm your email</h1>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.55;">Hi ${escape(name)}, welcome to the Batch 91 Portal. To finish joining, enter this code on the portal:</p>
 <p style="margin:0 0 16px;font-size:30px;font-weight:bold;letter-spacing:6px;font-family:'Courier New',monospace;">${escape(code)}</p>
-<p style="margin:0 0 20px;"><a href="${escape(link)}" style="display:inline-block;background:#c45f00;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:1px;text-transform:uppercase;padding:12px 20px;border-radius:2px;">Confirm my email</a></p>
+<p style="margin:0 0 20px;"><a href="${escape(link)}" style="display:inline-block;background:#b35500;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:1px;text-transform:uppercase;padding:12px 20px;border-radius:2px;">Confirm my email</a></p>
 <p style="margin:0;font-size:13px;line-height:1.5;color:#626262;">The code and the link work once and expire in an hour. If you didn't join the Batch 91 Portal, you can ignore this email.</p>
 </div>
 </body></html>`;

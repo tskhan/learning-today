@@ -23,7 +23,7 @@
   --ink-l: #222222;     --ink-d: #ececec;
   --mute-l: #626262;    --mute-d: #a3a3a3;
   --line-l: #cfcfcf;    --line-d: #3a3a3a;
-  --hot-l: #b35500;     --hot-d: #ff9a3c;     /* orange for links and accents (text-safe shade) */
+  --hot-l: #a34900;     --hot-d: #ff9a3c;     /* orange for links and accents (text-safe shade) */
   --onhot-l: #ffffff;   --onhot-d: #141414;
   --hotbg-l: #e2e2e2;   --hotbg-d: #1e1e1e;
   --green-l: #3d6b4f;   --green-d: #7fc79a;
@@ -50,7 +50,7 @@
   }
 
   /* button orange: the same in both modes, dark enough for white text */
-  --btn: #c45f00; --btn-hover: #d96a00; --orange: #f39200;
+  --btn: #b35500; --btn-hover: #994800; --orange: #f39200;
 
   /* the same tokens under the names each page already uses */
   --bg: var(--paper);                    /* student websites */
@@ -171,7 +171,7 @@ section, .controls { scroll-margin-block-start: calc(var(--header-h) + 3.5rem); 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-block-size: 44px; padding: 0.7rem 1.4rem;
   border-radius: 2px; font: 700 0.8125rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
-  border: 1px solid var(--btn); color: var(--btn); background: transparent;
+  border: 1px solid var(--btn); color: var(--hot); background: transparent;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 :root .btn:hover { transform: none; }
@@ -248,7 +248,7 @@ section, .controls { scroll-margin-block-start: calc(var(--header-h) + 3.5rem); 
 :root .avatar { border: 0; }
 :root .body a { font-family: var(--sans); font-size: 0.875rem; }
 :root .body p.about { border-color: var(--line); }
-:root .dlb { border: 1px solid var(--btn); color: var(--btn); font-family: var(--sans); font-weight: 400; }
+:root .dlb { border: 1px solid var(--btn); color: var(--hot); font-family: var(--sans); font-weight: 400; }
 :root .dlb:hover { background: var(--btn); border-color: var(--btn); color: #fff; transform: none; }
 
 /* student-websites.html */
@@ -256,7 +256,7 @@ section, .controls { scroll-margin-block-start: calc(var(--header-h) + 3.5rem); 
 :root .search { border: 1px solid var(--line); border-radius: 12px; background: var(--paper2); }
 :root .search:focus { border-color: var(--btn); }
 :root .sort { border: 1px solid var(--line); background: var(--paper2); }
-:root .showall { border: 1px solid var(--btn); color: var(--btn); }
+:root .showall { border: 1px solid var(--btn); color: var(--hot); }
 :root .showall:hover { background: var(--btn); color: #fff; transform: none; }
 :root .site a { border: 0; border-radius: 18px; background: var(--paper2); box-shadow: none; transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease); }
 :root :is(.site a:hover, .site a:focus-visible) { transform: scale(1.015); box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.2); }

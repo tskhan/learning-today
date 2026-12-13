@@ -65,7 +65,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   if (signedIn && !isPublic(request.nextUrl.pathname)) {
     const key = timeKey("seen");
     if (await idleExpired(request.cookies.get(SEEN_COOKIE)?.value, key)) {
-      await supabase.auth.signOut();
+      // Only this browser: the member may be active on another device.
+      await supabase.auth.signOut({ scope: "local" });
       const url = request.nextUrl.clone();
       const next = request.nextUrl.pathname + request.nextUrl.search;
       url.pathname = "/login";

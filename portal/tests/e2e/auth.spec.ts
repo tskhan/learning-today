@@ -2,6 +2,10 @@ import { expect, test } from "@playwright/test";
 import { adminClient, clearSignupAttempts, createMember, loginAs } from "../helpers/members";
 import { latestLinkTo } from "../helpers/mailpit";
 import { clearOutbox, sentEmails } from "../helpers/outbox";
+import { codeRequestKey } from "../../lib/signup-throttle";
+
+/** What "Send a new code" answers for every email, so it never says who has an account. */
+const NEW_CODE = "If that email is waiting to be confirmed, a new code is on its way";
 
 /** The code (6 to 10 digits) from the latest confirmation email sent to `email`. */
 async function confirmationCode(email: string): Promise<string> {
@@ -180,7 +184,7 @@ test("a wrong code is refused, and a new code can be sent (but not twice in a mi
   await page.getByRole("button", { name: "Confirm email" }).click();
   await expect(page.getByText("That code isn't right or has expired.")).toBeVisible();
   await page.getByRole("button", { name: "Send a new code" }).click();
-  await expect(page.getByText("Please wait a minute before asking for another code.")).toBeVisible();
+  await expect(page.getByText(NEW_CODE)).toBeVisible();
   expect((await sentEmails(email)).length).toBe(1);
 });
 
@@ -213,6 +217,64 @@ test("a removed member can't re-activate their account through the confirmation 
   const m = await createMember({ status: "removed" });
   await page.goto(`/verify-email?email=${encodeURIComponent(m.email)}`);
   await page.getByRole("button", { name: "Send a new code" }).click();
-  await expect(page.getByText(/already confirmed|Log in/)).toBeVisible();
+  await expect(page.getByText(NEW_CODE)).toBeVisible();
   expect(await sentEmails(m.email)).toHaveLength(0);
+  const { data } = await adminClient().from("profiles").select("status").eq("id", m.id).single();
+  expect(data?.status).toBe("removed");
+});
+
+test("Send a new code says the same for an email with no account", async ({ page }) => {
+  const email = uniqueEmail();
+  await page.goto(`/verify-email?email=${encodeURIComponent(email)}`);
+  await page.getByRole("button", { name: "Send a new code" }).click();
+  await expect(page.getByText(NEW_CODE)).toBeVisible();
+  expect(await sentEmails(email)).toHaveLength(0);
+});
+
+test("Send a new code pauses after 10 requests from one network, without pausing sign-up", async ({ page }) => {
+  // The local server sees its visitor as one of these, depending on how it's reached.
+  const addresses = ["unknown", "::1", "127.0.0.1", "::ffff:127.0.0.1"];
+  await adminClient().from("signup_attempts").insert(addresses.flatMap((ip) => Array.from({ length: 10 }, () => ({ ip: codeRequestKey(ip) }))));
+  await page.goto("/verify-email?email=someone%40test.dev");
+  await page.getByRole("button", { name: "Send a new code" }).click();
+  await expect(page.getByText("Too many requests for a new code from your network.")).toBeVisible();
+  await fillSignup(page, uniqueEmail(), "batch91-change-me");
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+});
+
+test("resetting the password before confirming the email activates the new account", async ({ page }) => {
+  const email = uniqueEmail();
+  await fillSignup(page, email, "batch91-change-me");
+  await expect(page).toHaveURL(/\/verify-email/);
+  await page.goto("/forgot-password");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await page.goto(await latestLinkTo(email, "/auth/confirm"));
+  await expect(page).toHaveURL(/\/reset-password/);
+  await page.getByLabel("New password", { exact: true }).fill("Brand-New-Pass-7");
+  await page.getByLabel("Confirm new password").fill("Brand-New-Pass-7");
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await expect(page).toHaveURL("/?reset=1");
+});
+
+test("a removed member can't re-activate their account by resetting the password", async ({ page }) => {
+  const m = await createMember();
+  // Like a member who joined with the code, confirmed, and was then removed.
+  await adminClient().auth.admin.updateUserById(m.id, { app_metadata: { joined_with_code: true, activated_at: new Date().toISOString() } });
+  await adminClient().from("profiles").update({ status: "removed" }).eq("id", m.id);
+  const { data } = await adminClient().auth.admin.generateLink({ type: "recovery", email: m.email });
+  await page.goto(`/auth/confirm?token_hash=${data.properties!.hashed_token}&type=recovery`);
+  await expect(page).toHaveURL(/\/reset-password/);
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("an address that doesn't exist shows the portal's own page", async ({ page }) => {
+  const m = await createMember();
+  await loginAs(page, m);
+  await page.goto("/no-such-page");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to the dashboard" }).click();
+  await expect(page).toHaveURL("/");
 });

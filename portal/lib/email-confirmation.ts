@@ -86,11 +86,3 @@ export async function activateConfirmedJoiner(userId: string): Promise<boolean> 
   await admin.auth.admin.updateUserById(userId, { app_metadata: { ...user.app_metadata, activated_at: new Date().toISOString() } });
   return true;
 }
-
-/** What to tell the person for each reason a code wasn't sent. */
-export const SEND_ERRORS: Record<Exclude<SendResult, { ok: true }>["error"], string> = {
-  "too-soon": "Please wait a minute before asking for another code.",
-  "already-confirmed": "This email is already confirmed. Log in instead.",
-  "not-found": "We couldn't find an account waiting for confirmation with that email. Log in, or join the batch first.",
-  failed: "We couldn't send the confirmation email just now. Please try \"Send a new code\" again in a few minutes.",
-};

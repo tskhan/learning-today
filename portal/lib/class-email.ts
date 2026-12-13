@@ -50,7 +50,7 @@ export function buildClassEmail(cls: ClassForEmail, siteUrl: string): { subject:
 <h1 style="margin:0 0 16px;font-size:22px;line-height:1.25;">${escape(cls.title)}</h1>
 ${summary ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.55;color:#444444;">${escape(summary)}</p>` : ""}
 ${homework.length ? `<p style="margin:0 0 6px;font-size:14px;font-weight:bold;">Homework</p><ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.5;">${homework.map((h) => `<li>${escape(h.title)} <span style="color:#626262;">(${escape(h.due)})</span></li>`).join("")}</ul>` : ""}
-<p style="margin:20px 0 0;"><a href="${escape(link)}" style="display:inline-block;background:#c45f00;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:1px;text-transform:uppercase;padding:12px 20px;border-radius:2px;">Read the guide</a></p>
+<p style="margin:20px 0 0;"><a href="${escape(link)}" style="display:inline-block;background:#b35500;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:1px;text-transform:uppercase;padding:12px 20px;border-radius:2px;">Read the guide</a></p>
 </div>
 <p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#626262;text-align:center;">You're getting this because you're a member of the Batch 91 Portal.<br><a href="${escape(profile)}" style="color:#626262;">Turn these emails off in your profile</a>.</p>
 </body></html>`;

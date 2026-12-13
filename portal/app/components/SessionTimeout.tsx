@@ -8,6 +8,15 @@ import { useModal } from "./Modal";
 const WARN_AT = IDLE_LIMIT_MS - 60_000; // a minute before signing out
 const PING_EVERY = 5 * 60_000;
 const CHECK_EVERY = 15_000;
+const SHARE_EVERY = 5_000;
+
+/** When any of the portal's tabs was last used: they share one sign-in, so an idle tab mustn't end it. */
+const SHARED_KEY = "lt-active";
+const readShared = () => { try { return Number(localStorage.getItem(SHARED_KEY)) || 0; } catch { return 0; } };
+const share = (time: number) => {
+  if (Math.abs(time - readShared()) < SHARE_EVERY) return;
+  try { localStorage.setItem(SHARED_KEY, String(time)); } catch {}
+};
 
 /**
  * Signs a member out after 30 minutes without typing, clicking or scrolling, with a warning a
@@ -27,8 +36,12 @@ export function SessionTimeout() {
     lastPing.current = Date.now();
     void fetch("/api/session/ping", { cache: "no-store" }).catch(() => {});
   };
-  const stay = () => {
+  const markUsed = () => {
     lastActive.current = Date.now();
+    share(lastActive.current);
+  };
+  const stay = () => {
+    markUsed();
     setWarning(false);
     ping();
   };
@@ -40,21 +53,23 @@ export function SessionTimeout() {
   });
 
   useEffect(() => {
-    lastActive.current = Date.now();
+    markUsed();
     lastPing.current = Date.now();
     const active = () => {
-      lastActive.current = Date.now();
+      // Opening the warning scrolls and focuses; only "Stay signed in" (or closing it) counts then.
+      if (dialog.current?.open) return;
+      markUsed();
       if (Date.now() - lastPing.current >= PING_EVERY) ping();
     };
     const events = ["keydown", "pointerdown", "wheel", "touchstart", "scroll"] as const;
     events.forEach((e) => window.addEventListener(e, active, { passive: true, capture: true }));
     const timer = setInterval(() => {
-      const idle = Date.now() - lastActive.current;
+      const idle = Date.now() - Math.max(lastActive.current, readShared());
       if (idle >= IDLE_LIMIT_MS && !leaving.current) {
         leaving.current = true;
         void signOutAfterIdle(window.location.pathname + window.location.search);
-      } else if (idle >= WARN_AT) {
-        setWarning(true);
+      } else {
+        setWarning(idle >= WARN_AT);
       }
     }, CHECK_EVERY);
     return () => {

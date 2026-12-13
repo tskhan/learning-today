@@ -29,13 +29,13 @@ describe("sign-in forms time out after 10 minutes", () => {
 });
 
 describe("signed-in members time out after 30 minutes idle", () => {
-  it("expires only a valid cookie older than 30 minutes", async () => {
+  it("expires unless a valid cookie says they were here in the last 30 minutes", async () => {
     expect(IDLE_LIMIT_MS).toBe(30 * 60_000);
     const seen = await signTime(NOW, KEY);
     expect(await idleExpired(seen, KEY, NOW + 29 * 60_000)).toBe(false);
     expect(await idleExpired(seen, KEY, NOW + 30 * 60_000 + 1)).toBe(true);
-    // no or unreadable cookie: not expired (it is set fresh), so members aren't signed out by a deploy
-    expect(await idleExpired(undefined, KEY, NOW)).toBe(false);
-    expect(await idleExpired("garbage", KEY, NOW)).toBe(false);
+    // The browser drops the cookie after a day, so a missing one means a long absence.
+    expect(await idleExpired(undefined, KEY, NOW)).toBe(true);
+    expect(await idleExpired("garbage", KEY, NOW)).toBe(true);
   });
 });
