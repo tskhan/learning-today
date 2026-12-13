@@ -120,7 +120,7 @@ npm run lint        # type check and ESLint
 
 The Supabase clients are typed from the database (`lib/database.types.ts`, generated; don't edit it by hand). After adding a migration, run `npm run db:reset` and `npm run db:types` and commit the new types with the migration.
 
-GitHub Actions (`../.github/workflows/ci.yml`) runs the type check, ESLint, the unit tests and a production build on every pull request. The database and browser tests run there only when started by hand (**Actions → CI → Run workflow**), which also checks that the generated types are up to date.
+GitHub Actions (`../.github/workflows/ci.yml`) runs the type check, ESLint, the unit tests and a production build on every pull request. The database and browser tests run there only when started by hand (**Actions → CI → Run workflow**), which also checks that the generated types are up to date; if a browser test fails there, its screenshot and trace are kept for a week (the run's `playwright-results` artifact; open the trace with `npx playwright show-trace`). A new push to a pull request cancels its running checks, but runs on `main` and runs started by hand are never cancelled. Locally nothing is recorded.
 
 The browser tests need Playwright's Chromium (`npx playwright install chromium`). Where another Chromium is already installed, as in Claude Code cloud containers, point at it instead:
 
