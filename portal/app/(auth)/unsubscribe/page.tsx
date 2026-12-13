@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { memberForToken } from "@/lib/unsubscribe-server";
+import { SubmitButton } from "@/app/components/SubmitButton";
 
 export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false } };
 
@@ -38,7 +39,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
         {member.name}, we email you twice a week, when you haven&apos;t signed in for a few days, with the classes and homework you have left.
       </p>
       <form method="post" action={`/api/unsubscribe?t=${encodeURIComponent(t)}`}>
-        <button type="submit" className="btn">Unsubscribe from reminders</button>
+        <SubmitButton pendingText="Unsubscribing…">Unsubscribe from reminders</SubmitButton>
       </form>
     </div>
   );

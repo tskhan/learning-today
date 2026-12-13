@@ -24,7 +24,7 @@ export function HomeworkControl({ homeworkId, handinExpected, status, editing, r
   const undo = (
     <form action={unmarkHomework}>
       {hidden}
-      <button type="submit" className="link-button">Undo</button>
+      <SubmitButton className="link-button" pendingText="Undoing…">Undo</SubmitButton>
     </form>
   );
 

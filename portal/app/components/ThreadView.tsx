@@ -16,6 +16,7 @@ import type { AttachedImage } from "@/lib/images";
 import { Avatar } from "./Avatar";
 import { ReactionBar, type ReactionSummary } from "./ReactionBar";
 import { REACTIONS } from "@/lib/reactions";
+import { SubmitButton } from "./SubmitButton";
 
 interface Author { full_name: string }
 interface PostRow { id: number; author_id: string | null; body_md: string; images: string[]; created_at: string; edited_at: string | null; author: Author | null; reply_to?: number | null; quoted?: boolean }
@@ -44,7 +45,7 @@ function QuoteBox({ post, quotedPost }: { post: PostRow; quotedPost: PostRow | u
   );
 }
 
-function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost = false, quotedPost, editImages, answer, reactions }: {
+function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost = false, quotedPost, editImages, answer, reactions, imageUrls }: {
   kind: "thread" | "post";
   post: PostRow;
   systemPost?: boolean;
@@ -57,6 +58,8 @@ function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost 
   /** For replies: whether this is the answer, and whether the viewer may mark answers. */
   answer?: { threadId: number; isAnswer: boolean; canMark: boolean };
   reactions: ReactionSummary[];
+  /** Signed links for every picture in the discussion, made in one request. */
+  imageUrls: Map<string, string>;
 }) {
   const key = `${kind}-${post.id}`;
   const mine = post.author_id === member.id;
@@ -82,7 +85,7 @@ function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost 
                 <input type="hidden" name="thread_id" value={answer.threadId} />
                 <input type="hidden" name="post_id" value={answer.isAnswer ? "" : post.id} />
                 <input type="hidden" name="return_to" value={basePath} />
-                <button type="submit" className="link-button">{answer.isAnswer ? "Unmark answer" : "Mark as answer"}</button>
+                <SubmitButton className="link-button">{answer.isAnswer ? "Unmark answer" : "Mark as answer"}</SubmitButton>
               </form>
             ) : null}
             {mine ? <Link href={`${basePath}?edit=${key}#${key}`}>Edit</Link> : null}
@@ -110,7 +113,7 @@ function PostCard({ kind, post, member, basePath, edit, threadTitle, systemPost 
         <>
           <QuoteBox post={post} quotedPost={quotedPost} />
           {post.body_md.trim() ? <Markdown md={post.body_md} /> : null}
-          <PostImages paths={post.images} />
+          <PostImages paths={post.images} urls={imageUrls} />
           <ReactionBar target={kind} id={post.id} summary={reactions} path={basePath} />
         </>
       )}
@@ -129,43 +132,42 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
   reply?: string;
 }) {
   const supabase = await createClient();
-  const { data: thread } = await supabase
-    .from("threads")
-    .select("id, title, body_md, images, author_id, created_at, edited_at, pinned, is_class_thread, class_id, answer_post_id, author:profiles!threads_author_id_fkey(full_name), class:classes(number, title)")
-    .eq("id", threadId)
-    .maybeSingle<ThreadRow>();
+  // Everything that only needs the discussion's id is asked for at once.
+  const [{ data: thread }, { data: posts }, { data: lastRead }, { data: me }, { data: threadReactions }, { data: people }] = await Promise.all([
+    supabase
+      .from("threads")
+      .select("id, title, body_md, images, author_id, created_at, edited_at, pinned, is_class_thread, class_id, answer_post_id, author:profiles!threads_author_id_fkey(full_name), class:classes(number, title)")
+      .eq("id", threadId)
+      .maybeSingle<ThreadRow>(),
+    supabase
+      .from("posts")
+      .select("id, author_id, body_md, images, created_at, edited_at, reply_to, quoted, author:profiles(full_name)")
+      .eq("thread_id", threadId)
+      .order("created_at", { ascending: true })
+      .returns<PostRow[]>(),
+    // Where "new since your last visit" starts, read before this visit is recorded.
+    supabase.from("thread_reads").select("last_read_at").eq("thread_id", threadId).eq("user_id", member.id).maybeSingle(),
+    createAdminClient().from("profiles").select("reads_since").eq("id", member.id).maybeSingle(),
+    supabase.from("reactions").select("emoji, user_id, who:profiles(full_name)").eq("thread_id", threadId),
+    supabase.from("profiles").select("full_name").eq("status", "active").neq("id", member.id).order("full_name").limit(500),
+  ]);
   if (!thread) notFound();
-  const { data: posts } = await supabase
-    .from("posts")
-    .select("id, author_id, body_md, images, created_at, edited_at, reply_to, quoted, author:profiles(full_name)")
-    .eq("thread_id", threadId)
-    .order("created_at", { ascending: true })
-    .returns<PostRow[]>();
 
   const path = basePath ?? `/discussions/${threadId}`;
   const replies = posts ?? [];
-
-  // Where "new since your last visit" starts, worked out before this visit is recorded.
-  const [{ data: lastRead }, { data: me }] = await Promise.all([
-    supabase.from("thread_reads").select("last_read_at").eq("thread_id", threadId).eq("user_id", member.id).maybeSingle(),
-    createAdminClient().from("profiles").select("reads_since").eq("id", member.id).maybeSingle(),
-  ]);
   const since = Math.max(Date.parse(lastRead?.last_read_at ?? "") || 0, Date.parse(me?.reads_since ?? "") || 0);
   const firstNew = replies.find((p) => Date.parse(p.created_at) > since && p.author_id !== member.id);
-  await Promise.all([
-    supabase.rpc("mark_thread_read", { p_thread: threadId }),
-    supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("thread_id", threadId).eq("user_id", member.id).is("read_at", null),
-  ]);
   const canMark = thread.author_id === member.id || member.role === "admin";
 
-  // Reactions on the opening post and the replies, grouped per message and emoji.
+  // Then, together: record this visit, the replies' reactions, and links for every picture in one request.
   const replyIds = replies.map((p) => p.id);
-  const [{ data: threadReactions }, { data: postReactions }, { data: people }] = await Promise.all([
-    supabase.from("reactions").select("emoji, user_id, who:profiles(full_name)").eq("thread_id", threadId),
+  const [, , { data: postReactions }, imageUrls] = await Promise.all([
+    supabase.rpc("mark_thread_read", { p_thread: threadId }),
+    supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("thread_id", threadId).eq("user_id", member.id).is("read_at", null),
     replyIds.length
       ? supabase.from("reactions").select("emoji, user_id, post_id, who:profiles(full_name)").in("post_id", replyIds)
       : Promise.resolve({ data: [] as Array<{ emoji: string; user_id: string; post_id: number; who: { full_name: string } | null }> }),
-    supabase.from("profiles").select("full_name").eq("status", "active").neq("id", member.id).order("full_name").limit(500),
+    signedImageUrls([thread.images ?? [], ...replies.map((p) => p.images ?? [])].flat()),
   ]);
   type R = { emoji: string; user_id: string; who: unknown };
   const summarise = (rows: R[]): ReactionSummary[] =>
@@ -182,8 +184,7 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
   const quoting = reply ? byId.get(Number(reply)) : undefined;
   // The post being edited needs links for its existing pictures.
   const editing = [thread as PostRow, ...replies].find((p) => edit === `${p === (thread as PostRow) ? "thread" : "post"}-${p.id}` && p.author_id === member.id);
-  const editUrls = editing ? await signedImageUrls(editing.images) : new Map<string, string>();
-  const editImages: AttachedImage[] = (editing?.images ?? []).flatMap((p) => (editUrls.get(p) ? [{ path: p, url: editUrls.get(p)! }] : []));
+  const editImages: AttachedImage[] = (editing?.images ?? []).flatMap((p) => (imageUrls.get(p) ? [{ path: p, url: imageUrls.get(p)! }] : []));
   return (
     <div className="stack thread">
       {showTitle ? (
@@ -197,12 +198,12 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
             <form action={setPinned}>
               <input type="hidden" name="thread_id" value={thread.id} />
               <input type="hidden" name="pinned" value={thread.pinned ? "false" : "true"} />
-              <button type="submit" className="btn-quiet">{thread.pinned ? "Unpin" : "Pin to top"}</button>
+              <SubmitButton className="btn-quiet">{thread.pinned ? "Unpin" : "Pin to top"}</SubmitButton>
             </form>
           ) : null}
         </div>
       ) : null}
-      <PostCard kind="thread" post={thread} member={member} basePath={path} edit={edit} threadTitle={thread.title} systemPost={thread.is_class_thread} editImages={editImages} reactions={summarise((threadReactions ?? []) as R[])} />
+      <PostCard kind="thread" post={thread} member={member} basePath={path} edit={edit} threadTitle={thread.title} systemPost={thread.is_class_thread} editImages={editImages} reactions={summarise((threadReactions ?? []) as R[])} imageUrls={imageUrls} />
       {answered ? (
         <a className="answer-box" href={`#post-${answered.id}`}>
           <strong>✓ Answered by {authorName(answered)}</strong>
@@ -225,6 +226,7 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
             editImages={editImages}
             answer={{ threadId: thread.id, isAnswer: p.id === thread.answer_post_id, canMark }}
             reactions={reactionsFor(p.id)}
+            imageUrls={imageUrls}
           />
         </div>
       ))}
@@ -232,6 +234,7 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
       <ReplyForm
         key={`${replies.length}-${quoting?.id ?? ""}`}
         threadId={thread.id}
+        memberId={member.id}
         returnTo={path}
         mentionNames={mentionNames}
         replyTo={quoting ? { id: quoting.id, author: authorName(quoting), excerpt: excerpt(quoting.body_md, 80) || "📷 Picture" } : null}

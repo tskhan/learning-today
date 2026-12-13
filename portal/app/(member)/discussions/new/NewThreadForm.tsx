@@ -7,7 +7,7 @@ import { Composer } from "@/app/components/Composer";
 import { keptImages } from "@/app/components/keptImages";
 import { TOPICS } from "@/lib/reactions";
 
-export function NewThreadForm({ classes, defaultClassId, mentionNames }: { classes: Array<{ id: number; number: number; title: string }>; defaultClassId?: number; mentionNames?: string[] }) {
+export function NewThreadForm({ classes, defaultClassId, mentionNames, memberId }: { classes: Array<{ id: number; number: number; title: string }>; defaultClassId?: number; mentionNames?: string[]; memberId: string }) {
   const [state, action] = useKeptActionState(createThread, ["title", "body", "images", "class_id", "topic"]);
   const v = state?.values ?? {};
   return (
@@ -28,6 +28,7 @@ export function NewThreadForm({ classes, defaultClassId, mentionNames }: { class
         minHeight="10rem"
         mentionNames={mentionNames}
         draftKey="new-discussion"
+        draftOwner={memberId}
       />
       <div className="form-row">
         <label htmlFor="topic">Topic</label>
