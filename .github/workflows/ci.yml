@@ -1,0 +1,105 @@
+# Checks for every pull request into main (and pushes to main).
+# - site: the student gallery passes its checker, and the generator's tests pass.
+# - portal: type check + ESLint, unit tests, and a production build.
+# - portal-full (only when started by hand, Actions → CI → Run workflow): the database and browser
+#   tests against a local Supabase, the same as `cd portal && npm test` on a computer.
+# Browser tests send email to the stand-in server (tests/helpers/resend-standin.mjs), never to Resend.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Site and gallery
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/gallery/package-lock.json
+      - name: Gallery checker
+        run: node tools/check-student-gallery.mjs
+      - name: Install the generator
+        working-directory: tools/gallery
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Generator tests
+        working-directory: tools/gallery
+        run: npm test
+
+  portal:
+    name: Portal lint, unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: portal
+    # Placeholder values: the build only needs them to exist. Nothing here talks to a real service.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+      SUPABASE_SECRET_KEY: sb_secret_ci
+      NEXT_PUBLIC_SITE_URL: https://portal.learning-today.com
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+      - run: npm ci
+      - name: Type check and ESLint
+        run: npm run lint
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Production build
+        run: npx next build
+
+  portal-full:
+    name: Portal database and browser tests
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: portal
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: portal/package-lock.json
+      - run: npm ci
+      - name: Start local Supabase
+        run: npm run db:start && npm run env:local
+      - name: Generated database types are up to date
+        run: npm run db:types && git diff --exit-code lib/database.types.ts
+      - name: Database tests
+        run: npm run test:db
+      - name: Browser tests
+        run: npx playwright install --with-deps chromium && npm run test:e2e
+      - name: Keep the browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: portal/test-results
+          retention-days: 7

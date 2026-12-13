@@ -29,8 +29,9 @@ export const getMember = cache(async (): Promise<Member | null> => {
     id: profile.id,
     email: (claims.email as string | undefined) ?? "",
     fullName: profile.full_name,
-    role: profile.role,
-    status: profile.status,
+    // Text columns limited by check constraints, so the generated type is plain string.
+    role: profile.role as Member["role"],
+    status: profile.status as Member["status"],
     joinedAt: profile.joined_at,
   };
 });

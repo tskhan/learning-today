@@ -21,7 +21,7 @@ and only commit when it prints `OK`. Fix problems in the generator, not by editi
 - Emails go through Resend (`RESEND_API_KEY`): confirmation codes, new class guides (`lib/notify.ts`, once per class), replies, quotes and mentions (`lib/reply-notify.ts`), and the twice-weekly progress reminders (`lib/reminders.ts`, a Vercel cron job in `vercel.json` calling `/api/cron/reminders` with `CRON_SECRET`). Browser tests send them all to a stand-in server (port 54399, set in `playwright.config.ts`); never point tests at the real Resend.
 - Pictures live in the private `post-images` storage bucket; delete their files whenever the message, discussion or class using them is deleted (`removeImages`).
 - Use the portal's own dialogs (`app/components/Modal.tsx`), never `window.confirm`, `prompt` or `alert`.
-- Database changes go in a new file in `portal/supabase/migrations/` that says at the top whether to run it before or after merging; never edit one that has already run. Add the file to the table in portal/README.md and to SETUP.md.
+- Database changes go in a new file in `portal/supabase/migrations/` that says at the top whether to run it before or after merging; never edit one that has already run. Add the file to the table in portal/README.md and to SETUP.md, and regenerate the types (`npm run db:reset && npm run db:types`).
 - Dependabot pull requests: test each one before merging (merge it into a copy of `main`, then `npm ci`, `npm run lint`, `npm test`, `npx next build`). The project installs with `legacy-peer-deps`, so a new peer dependency must be added to `package.json` explicitly. TypeScript majors are ignored until `typescript-eslint` supports TypeScript 7 (see `.github/dependabot.yml`).
 
 ## Other rules

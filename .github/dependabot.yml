@@ -1,4 +1,5 @@
-# Dependabot version updates for the Batch 91 Portal (portal/package.json).
+# Dependabot version updates for the Batch 91 Portal (portal/package.json), the gallery generator
+# (tools/gallery/package.json) and the GitHub Actions in .github/workflows.
 # Security fixes are handled separately and straight away by "Dependabot security updates"
 # (repo Settings → Advanced Security); this file only adds routine, non-urgent updates.
 #
@@ -30,3 +31,29 @@ updates:
         update-types:
           - "minor"
           - "patch"
+
+  # The student gallery generator (Playwright and axe-core). Test with `cd tools/gallery && npm test`.
+  - package-ecosystem: "npm"
+    directory: "/tools/gallery"
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Asia/Karachi"
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "gallery"
+      include: "scope"
+    groups:
+      gallery-all:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  # The actions used by .github/workflows/ci.yml.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      time: "06:00"
+      timezone: "Asia/Karachi"
+    commit-message:
+      prefix: "ci"

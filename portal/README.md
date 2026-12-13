@@ -84,7 +84,7 @@ Each file says at the top whether to run it in the live project's SQL Editor **b
 
 ## Running it locally
 
-Needs Node 22 and Docker (only for the local database; the live portal doesn't use Docker). Locally no emails are sent unless you set `RESEND_API_KEY` in `.env.local`; without it, publishing just skips the email and Admin → Classes offers **Email members**. The reminder job (`/api/cron/reminders`) also needs `CRON_SECRET`.
+Needs Node 22 or later (`engines` in `package.json`) and Docker (only for the local database; the live portal doesn't use Docker). Locally no emails are sent unless you set `RESEND_API_KEY` in `.env.local`; without it, publishing just skips the email and Admin → Classes offers **Email members**. The reminder job (`/api/cron/reminders`) also needs `CRON_SECRET`.
 
 ```bash
 npm install
@@ -109,8 +109,13 @@ npm run test:db     # database rules and triggers (needs db:start)
 npm run test:e2e    # browser flows; starts the dev server itself
 npm test            # all three
 npm run db:reset    # re-apply all migrations to a clean local database
+npm run db:types    # regenerate lib/database.types.ts from the local database
 npm run lint        # type check and ESLint
 ```
+
+The Supabase clients are typed from the database (`lib/database.types.ts`, generated; don't edit it by hand). After adding a migration, run `npm run db:reset` and `npm run db:types` and commit the new types with the migration.
+
+GitHub Actions (`../.github/workflows/ci.yml`) runs the type check, ESLint, the unit tests and a production build on every pull request. The database and browser tests run there only when started by hand (**Actions → CI → Run workflow**), which also checks that the generated types are up to date.
 
 The browser tests need Playwright's Chromium (`npx playwright install chromium`). Where another Chromium is already installed, as in Claude Code cloud containers, point at it instead:
 

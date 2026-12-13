@@ -14,7 +14,10 @@ import { removeImages } from "@/lib/images-server";
 import { notifyNewMessage } from "@/lib/reply-notify";
 import { REACTIONS, TOPICS } from "@/lib/reactions";
 
-function checkTitle(raw: string): { value?: string; error?: string } {
+/** A checked form value, or why it was refused. */
+type Checked = { value: string; error?: undefined } | { value?: undefined; error: string };
+
+function checkTitle(raw: string): Checked {
   const value = raw.trim();
   if (!value) return { error: "Give your discussion a title." };
   if (value.length > LIMITS.title) return { error: `Titles can be up to ${LIMITS.title} characters.` };
@@ -22,7 +25,7 @@ function checkTitle(raw: string): { value?: string; error?: string } {
 }
 
 /** A message's text. Replies may be pictures only (`allowEmpty`), like a photo without a caption. */
-function checkBody(raw: string, allowEmpty = false): { value?: string; error?: string } {
+function checkBody(raw: string, allowEmpty = false): Checked {
   const value = raw.trim();
   if (!value && !allowEmpty) return { error: "Write a message first." };
   if (value.length > LIMITS.body) return { error: `Messages can be up to ${LIMITS.body.toLocaleString("en")} characters.` };
@@ -38,9 +41,9 @@ function refresh(...paths: string[]) {
 export async function createThread(_prev: FormState, fd: FormData): Promise<FormState> {
   const member = await requireMember();
   const title = checkTitle(field(fd, "title"));
-  if (title.error) return { error: title.error };
+  if (title.error !== undefined) return { error: title.error };
   const body = checkBody(field(fd, "body"));
-  if (body.error) return { error: body.error };
+  if (body.error !== undefined) return { error: body.error };
   const images = parseImageList(field(fd, "images"), member.id);
   if ("error" in images) return { error: images.error };
   const classIdRaw = field(fd, "class_id");
@@ -67,7 +70,7 @@ export async function replyToThread(_prev: FormState, fd: FormData): Promise<For
   const images = parseImageList(field(fd, "images"), member.id);
   if ("error" in images) return { error: images.error };
   const body = checkBody(field(fd, "body"), images.value.length > 0);
-  if (body.error) return { error: body.error === "Write a message first." ? "Write a message or add a picture first." : body.error };
+  if (body.error !== undefined) return { error: body.error === "Write a message first." ? "Write a message or add a picture first." : body.error };
   const replyToRaw = Number(field(fd, "reply_to"));
   const replyTo = Number.isInteger(replyToRaw) && replyToRaw > 0 ? replyToRaw : null;
 
@@ -93,7 +96,7 @@ export async function editPost(_prev: FormState, fd: FormData): Promise<FormStat
   const images = parseImageList(field(fd, "images"), member.id);
   if ("error" in images) return { error: images.error };
   const body = checkBody(field(fd, "body"), kind !== "thread" && images.value.length > 0);
-  if (body.error) return { error: body.error };
+  if (body.error !== undefined) return { error: body.error };
   const supabase = await createClient();
   const table = kind === "thread" ? "threads" : "posts";
   const { data: before } = await supabase.from(table).select("images").eq("id", id).maybeSingle<{ images: string[] }>();
@@ -101,7 +104,7 @@ export async function editPost(_prev: FormState, fd: FormData): Promise<FormStat
   let result;
   if (kind === "thread") {
     const title = checkTitle(field(fd, "title"));
-    if (title.error) return { error: title.error };
+    if (title.error !== undefined) return { error: title.error };
     result = await supabase.from("threads").update({ title: title.value, body_md: body.value, images: images.value }).eq("id", id).select("id");
   } else {
     result = await supabase.from("posts").update({ body_md: body.value, images: images.value }).eq("id", id).select("id");
@@ -162,7 +165,8 @@ export async function setAnswer(fd: FormData): Promise<void> {
   const postRaw = field(fd, "post_id");
   const returnTo = safeNext(fd.get("return_to"));
   const supabase = await createClient();
-  const { error } = await supabase.rpc("set_thread_answer", { p_thread: threadId, p_post: postRaw ? Number(postRaw) : null });
+  // No post clears the answer (the function takes null; generated types don't mark arguments as nullable).
+  const { error } = await supabase.rpc("set_thread_answer", { p_thread: threadId, p_post: (postRaw ? Number(postRaw) : null) as number });
   if (error) redirect(withError(returnTo, error.message.includes("NOT_ALLOWED") ? "not_yours" : "save_failed"));
   refresh(`/discussions/${threadId}`, returnTo);
   redirect(postRaw ? `${returnTo}#post-${postRaw}` : returnTo);
@@ -184,6 +188,6 @@ export async function toggleReaction(target: "thread" | "post", id: number, emoj
   const supabase = await createClient();
   const column = target === "thread" ? "thread_id" : "post_id";
   const { data: removed } = await supabase.from("reactions").delete().eq(column, id).eq("emoji", emoji).select("id");
-  if (!removed?.length) await supabase.from("reactions").insert({ [column]: id, emoji });
+  if (!removed?.length) await supabase.from("reactions").insert(target === "thread" ? { thread_id: id, emoji } : { post_id: id, emoji });
   revalidatePath(safeNext(path));
 }
