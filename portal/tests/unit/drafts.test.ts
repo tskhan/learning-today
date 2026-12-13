@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftStorageKey, readDraft, removeLegacyDrafts, writeDraft } from "@/lib/drafts";
+import { clearDrafts, draftStorageKey, readDraft, removeLegacyDrafts, writeDraft } from "@/lib/drafts";
 
 function memoryStore() {
   const m = new Map<string, string>();
@@ -37,6 +37,16 @@ describe("drafts", () => {
     s.setItem("theme", "dark");
     removeLegacyDrafts(s);
     expect([...s.map.keys()].sort()).toEqual(["lt-draft:alice:reply-12", "theme"]);
+  });
+
+  it("logging out clears every draft on the device and nothing else", () => {
+    const s = memoryStore();
+    writeDraft("alice", "reply-5", "half a thought", s);
+    writeDraft("bob", "new-discussion", "another", s);
+    s.setItem("lt-draft:reply-12", "old");
+    s.setItem("theme", "dark");
+    clearDrafts(s);
+    expect([...s.map.keys()]).toEqual(["theme"]);
   });
 
   it("copes with storage being unavailable", () => {

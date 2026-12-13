@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { logOut } from "@/app/(auth)/actions";
+import { clearDrafts } from "@/lib/drafts";
 import { SubmitButton } from "./SubmitButton";
 
 const LINKS = [
@@ -79,7 +80,7 @@ export function Nav({ firstName, isAdmin, unreadNotices = 0 }: { firstName: stri
         <summary>{firstName}</summary>
         <div className="user-menu-panel">
           <Link href="/profile">Profile</Link>
-          <form action={logOut}>
+          <form action={logOut} onSubmit={() => clearDrafts()}>
             <SubmitButton className="link-button" pendingText="Logging out…">Log out</SubmitButton>
           </form>
         </div>
