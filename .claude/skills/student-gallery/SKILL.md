@@ -82,7 +82,7 @@ node ../check-student-gallery.mjs     # must print OK
 npm test                              # PW_CHROMIUM_PATH=/opt/pw-browsers/chromium in a cloud session
 ```
 
-`build.mjs` writes nothing unless the checker passes. It updates `student-websites.html`, `data/gallery/scores.json` and the Student websites counts in `index.html` and `README.md`, and prints a summary.
+`build.mjs` writes nothing unless the checker passes. It updates `student-websites.html`, `data/gallery/scores.json` and the Student websites counts (and the export date) in `index.html` and `README.md`, and prints a summary.
 
 ## 4. Pull request and merge
 

@@ -92,6 +92,15 @@ const READ = (tap) => {
   };
 };
 
+/** The IPv4 address an IPv6 address carries (::ffff:a.b.c.d, ::a.b.c.d, 64:ff9b::a.b.c.d, also written in hex), or null. */
+function embeddedIPv4(x) {
+  const m = /^(?:::ffff:|::|64:ff9b::)(?:(\d+\.\d+\.\d+\.\d+)|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/.exec(x);
+  if (!m) return null;
+  if (m[1]) return m[1];
+  const hi = parseInt(m[2], 16), lo = parseInt(m[3], 16);
+  return [hi >> 8, hi & 255, lo >> 8, lo & 255].join(".");
+}
+
 /** True for addresses on this machine or a private network (and cloud metadata), which no student site uses. */
 export function isPrivateAddress(ip) {
   const v = isIP(ip);
@@ -102,7 +111,8 @@ export function isPrivateAddress(ip) {
   }
   if (v === 6) {
     const x = ip.toLowerCase();
-    if (x.startsWith("::ffff:")) return isPrivateAddress(x.slice(7));
+    const v4 = embeddedIPv4(x);
+    if (v4) return isPrivateAddress(v4);
     return x === "::" || x === "::1" || /^f[cd]/.test(x) || /^fe[89ab]/.test(x);
   }
   return false;
@@ -111,7 +121,8 @@ export function isPrivateAddress(ip) {
 /**
  * Whether a link may be visited: a web address whose host is on the public internet. A chat link to
  * localhost, a private network or the cloud metadata address is never opened, so nothing from this
- * machine's network can end up in a screenshot or on the page.
+ * machine's network can end up in a screenshot or on the page. A host that doesn't exist is allowed
+ * (the visit just fails and the site is marked offline); any other lookup failure is refused.
  */
 export async function isPublicUrl(url, resolve = (h) => lookup(h, { all: true })) {
   let u;
@@ -123,9 +134,49 @@ export async function isPublicUrl(url, resolve = (h) => lookup(h, { all: true })
   try {
     const found = await resolve(host);
     return found.length > 0 && found.every((a) => !isPrivateAddress(a.address));
-  } catch {
-    return true; // Not found: the visit fails and the site is marked offline as usual.
+  } catch (e) {
+    return e?.code === "ENOTFOUND";
   }
+}
+
+/**
+ * Checks every request a page makes (the page itself, frames, pictures, scripts…) before the browser
+ * sends it, and refuses any to a non-public address. The browser follows redirects without asking
+ * again, so for pages and frames the redirect chain is walked here first, every hop checked, and the
+ * browser only goes ahead if all of them are public (the final address is checked again after the
+ * visit). Answers are kept per host, so a page with many requests looks each host up once.
+ * `trusted` (tests only) lists hosts to let through.
+ */
+export async function guardRequests(context, { trusted = [], resolve } = {}) {
+  const verdicts = new Map();
+  const allowed = (url) => {
+    let host;
+    try { host = new URL(url).host; } catch { return Promise.resolve(false); }
+    if (trusted.includes(host)) return Promise.resolve(true);
+    if (!verdicts.has(host)) verdicts.set(host, isPublicUrl(url, resolve));
+    return verdicts.get(host);
+  };
+  const chainAllowed = async (url) => {
+    for (let hop = 0; hop < 10; hop++) {
+      if (!(await allowed(url))) return false;
+      let res;
+      try {
+        res = await context.request.fetch(url, { maxRedirects: 0, failOnStatusCode: false, timeout: 15000 });
+      } catch {
+        return true; // can't be reached: the browser's own visit fails the same way
+      }
+      const location = res.status() >= 300 && res.status() < 400 ? res.headers().location : null;
+      await res.dispose();
+      if (!location) return true;
+      url = new URL(location, url).href;
+    }
+    return false;
+  };
+  await context.route("**/*", async (route) => {
+    const req = route.request();
+    const ok = req.isNavigationRequest() ? await chainAllowed(req.url()) : await allowed(req.url());
+    return ok ? route.continue() : route.abort("blockedbyclient");
+  });
 }
 
 // 64-bit difference hash of an image (9×8 grayscale), computed on a blank page's canvas.
@@ -175,10 +226,11 @@ function frameable(headers) {
   return true;
 }
 
-async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName, allowPrivate }) {
+async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName, allowPrivate, trusted }) {
   const { tap, ...options } = VIEWS[name];
   // Certificate errors are not ignored: a site visitors get a warning for is counted as offline.
   const context = await browser.newContext(options);
+  if (!allowPrivate) await guardRequests(context, { trusted });
   const page = await context.newPage();
   await page.addInitScript(INIT);
   let errors = 0, failedRequests = 0;
@@ -192,7 +244,7 @@ async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName, 
     // Wait for the page's content, then for "load" if it comes: a page that never finishes loading
     // (one stuck image) is still measured, and its speed scores low on its own.
     const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    if (!allowPrivate && !(await isPublicUrl(page.url()))) throw new Error("redirected to a private address");
+    if (!allowPrivate && !trusted.includes(new URL(page.url()).host) && !(await isPublicUrl(page.url()))) throw new Error("redirected to a private address");
     await page.waitForLoadState("load", { timeout: timeoutMs }).catch(() => {});
     await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(800);
@@ -244,13 +296,13 @@ async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName, 
 
 /**
  * Measures one site. Never throws: a site that can't be opened comes back `offline`.
- * `allowPrivate` is for the tests only, whose pages are served from this machine.
+ * `allowPrivate` and `trusted` (hosts let through) are for the tests only, whose pages are served from this machine.
  */
-export async function measureSite(browser, url, { shotsDir, timeoutMs = 30000, allowPrivate = false } = {}) {
+export async function measureSite(browser, url, { shotsDir, timeoutMs = 30000, allowPrivate = false, trusted = [] } = {}) {
   mkdirSync(shotsDir, { recursive: true });
   const slugName = createHash("sha1").update(url).digest("hex").slice(0, 12);
-  const opts = { shotsDir, timeoutMs, slugName, allowPrivate };
-  if (!allowPrivate && !(await isPublicUrl(url))) return { status: "offline", error: "not a public address" };
+  const opts = { shotsDir, timeoutMs, slugName, allowPrivate, trusted };
+  if (!allowPrivate && !trusted.includes(new URL(url).host) && !(await isPublicUrl(url))) return { status: "offline", error: "not a public address" };
   const guard = (p) => {
     let timer;
     const late = new Promise((r) => { timer = setTimeout(() => r({ status: "offline", error: "timed out" }), timeoutMs * 2 + 20000); });

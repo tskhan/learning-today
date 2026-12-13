@@ -187,6 +187,10 @@ export function checkGallery({ gallery, index = null, readme = null }) {
       const m = readme.match(re);
       if (!m || Number(m[1]) !== want) fail(`README.md ${label} says ${m?.[1] ?? "?"}, should be ${want}.`);
     }
+    // The export the gallery was built from, as the page says it.
+    const pageExport = gallery.match(/Compiled from the Batch 91 chat export of ([^.<]+)\./)?.[1];
+    const readmeExport = readme.match(/\*\*Student websites:\*\* links students posted in the same group \(export of ([^)]+)\)/)?.[1];
+    if (pageExport && readmeExport !== pageExport) fail(`README.md says the gallery comes from the export of ${readmeExport ?? "?"}; the page says ${pageExport}.`);
   }
 
   const summary = `${total} cards (${platCount.get("Lovable") ?? 0} Lovable, ${notLovable} other), ${R} rated, ${total - R} unrated`;

@@ -10,6 +10,7 @@ import { isPrivateAddress, isPublicUrl, measureSite } from "../measure.mjs";
 const SITES = new URL("./fixtures/sites/", import.meta.url);
 const TYPES = { ".html": "text/html", ".svg": "image/svg+xml" };
 let server, base, closedUrl, browser;
+let secretHits = 0;
 const shotsDir = mkdtempSync(path.join(tmpdir(), "gallery-shots-"));
 
 before(async () => {
@@ -20,6 +21,14 @@ before(async () => {
     if (site === "ownapp") { res.writeHead(302, { location: "/ownlogin/" }); res.end(); return; }
     if (site === "redirect") { res.writeHead(302, { location: `http://localhost:${server.address().port}/login/` }); res.end(); return; }
     if (site === "hang" && file === "never.png") return; // never answers
+    // A page that pulls in pictures and a frame from this machine, and one that redirects there.
+    if (site === "leaky") {
+      const inner = `http://localhost:${server.address().port}/secret/`;
+      res.writeHead(200, { "content-type": "text/html" });
+      res.end(`<!doctype html><title>Leaky</title><h1>Leaky</h1><img src="${inner}a.png" alt=""><iframe src="${inner}frame"></iframe>`);
+      return;
+    }
+    if (site === "secret") { secretHits += 1; res.writeHead(200, { "content-type": "text/plain" }); res.end("internal"); return; }
     if (!existsSync(p)) { res.writeHead(404); res.end("not found"); return; }
     const headers = { "content-type": TYPES[path.extname(p.pathname)] ?? "application/octet-stream" };
     if (site === "broken") headers["x-frame-options"] = "SAMEORIGIN";
@@ -131,10 +140,17 @@ test("re-measuring some sites adds to the run's results instead of replacing the
 test("links to this machine, a private network or cloud metadata are never opened", async () => {
   const m = await measureSite(browser, `${base}/good/`, { shotsDir, timeoutMs: 5000 });
   assert.deepEqual(m, { status: "offline", error: "not a public address" });
-  for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:10.0.0.1"]) {
+  for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:10.0.0.1",
+    "::ffff:7f00:1", "::ffff:a9fe:a9fe", "::7f00:1", "64:ff9b::a9fe:a9fe", "64:ff9b::127.0.0.1"]) {
     assert.equal(isPrivateAddress(ip), true, ip);
   }
-  for (const ip of ["8.8.8.8", "172.32.0.1", "2606:4700::1111"]) assert.equal(isPrivateAddress(ip), false, ip);
+  for (const ip of ["8.8.8.8", "172.32.0.1", "2606:4700::1111", "::ffff:808:808"]) assert.equal(isPrivateAddress(ip), false, ip);
+  // the URL parser writes these in hex ([::ffff:7f00:1]), which once slipped through
+  assert.equal(await isPublicUrl("http://[::ffff:127.0.0.1]/"), false);
+  assert.equal(await isPublicUrl("http://[::ffff:169.254.169.254]/latest/meta-data/"), false);
+  // a host that doesn't exist may be tried (it just fails); any other lookup failure is refused
+  assert.equal(await isPublicUrl("https://gone.example/", async () => { throw Object.assign(new Error("x"), { code: "ENOTFOUND" }); }), true);
+  assert.equal(await isPublicUrl("https://flaky.example/", async () => { throw Object.assign(new Error("x"), { code: "EAI_AGAIN" }); }), false);
   assert.equal(await isPublicUrl("http://localhost:3000/"), false);
   assert.equal(await isPublicUrl("https://printer.local/"), false);
   assert.equal(await isPublicUrl("https://metadata.google.internal/"), false);
@@ -142,4 +158,13 @@ test("links to this machine, a private network or cloud metadata are never opene
   assert.equal(await isPublicUrl("ftp://example.com/"), false);
   assert.equal(await isPublicUrl("https://sneaky.example/", async () => [{ address: "10.0.0.5" }]), false);
   assert.equal(await isPublicUrl("https://fine.example/", async () => [{ address: "93.184.215.14" }]), true);
+});
+
+test("a page's pictures, frames and redirects to this machine are never fetched", async () => {
+  const trusted = [new URL(base).host];
+  const m = await measureSite(browser, `${base}/leaky/`, { shotsDir, timeoutMs: 15000, trusted });
+  assert.equal(m.status, "ok");
+  assert.equal(secretHits, 0);
+  const r = await measureSite(browser, `${base}/redirect/`, { shotsDir, timeoutMs: 15000, trusted });
+  assert.equal(r.status, "offline");
 });
