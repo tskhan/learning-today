@@ -93,9 +93,11 @@ export function renderPage(model, template) {
   const sites = (n) => `${n} site${n === 1 ? "" : "s"}`;
   const cards = (list) => list.map((c, i) => cardHtml(c, i, overallRank.get(c), R)).join("");
 
+  const sameYear = model.firstPosted.slice(0, 4) === model.lastPosted.slice(0, 4);
+
   const fill = {
     total: String(total),
-    range: `${dayMonth(model.firstPosted)} to ${longDate(model.lastPosted)}`,
+    range: `${sameYear ? dayMonth(model.firstPosted) : longDate(model.firstPosted)} to ${longDate(model.lastPosted)}`,
     "other-count": String(other.length),
     split,
     chips,

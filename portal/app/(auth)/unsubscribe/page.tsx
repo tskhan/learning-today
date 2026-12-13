@@ -38,7 +38,7 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
         {member.name}, we email you twice a week, when you haven&apos;t signed in for a few days, with the classes and homework you have left.
       </p>
       <form method="post" action={`/api/unsubscribe?t=${encodeURIComponent(t)}`}>
-        <button type="submit">Unsubscribe from reminders</button>
+        <button type="submit" className="btn">Unsubscribe from reminders</button>
       </form>
     </div>
   );

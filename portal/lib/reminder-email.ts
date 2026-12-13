@@ -85,7 +85,7 @@ ${sections
   )
   .join("\n")}
 <p style="margin:20px 0 0;font-size:13px;color:#626262;">Times are Pakistan time.</p>
-<p style="margin:20px 0 0;"><a href="${escape(siteUrl)}" style="display:inline-block;background:#c45f00;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:1px;text-transform:uppercase;padding:12px 20px;border-radius:2px;">Open the portal</a></p>
+<p style="margin:20px 0 0;"><a href="${escape(siteUrl)}" style="display:inline-block;background:#b35500;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:1px;text-transform:uppercase;padding:12px 20px;border-radius:2px;">Open the portal</a></p>
 </div>
 <p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#626262;text-align:center;">You get this because you haven't signed in for a few days. <a href="${escape(unsubscribeLink)}" style="color:#626262;">Unsubscribe from these reminders</a>.</p>
 </body></html>`;

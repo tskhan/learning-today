@@ -17,8 +17,10 @@ export async function GET(request: NextRequest) {
 
   if (tokenHash && type === "recovery") {
     const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: tokenHash });
-    if (!error) {
+    const { data, error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: tokenHash });
+    if (!error && data.user) {
+      // A reset link also confirms the email, so someone who joined but hadn't confirmed is activated too.
+      await activateConfirmedJoiner(data.user.id);
       await markActive();
       return go("/reset-password");
     }

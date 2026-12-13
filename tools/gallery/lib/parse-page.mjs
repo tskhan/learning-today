@@ -15,9 +15,10 @@ export function isoFromLong(text) {
 
 export function parsePage(html) {
   const exportDate = isoFromLong(html.match(/Compiled from the Batch 91 chat export of ([^.]+)\./)[1]);
-  const range = html.match(/from (\d+ \w+) to (\d+ \w+ (\d{4}))/);
-  const firstPosted = isoFromLong(`${range[1]} ${range[3]}`);
-  const lastPosted = isoFromLong(range[2]);
+  // The first date has its own year only when it differs from the last one's.
+  const range = html.match(/from (\d+ \w+)(?: (\d{4}))? to (\d+ \w+ (\d{4}))/);
+  const firstPosted = isoFromLong(`${range[1]} ${range[2] ?? range[4]}`);
+  const lastPosted = isoFromLong(range[3]);
 
   const cards = [...html.matchAll(/<li class="site"[\s\S]*?<\/li>/g)].map(([li]) => {
     const attr = (name) => {

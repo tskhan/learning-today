@@ -17,6 +17,14 @@ test("render(parse(page)) reproduces the committed page byte for byte", () => {
   }
 });
 
+test("a date range that crosses into a new year keeps both years", () => {
+  const out = renderPage({ ...parsePage(page), firstPosted: "2026-10-20", lastPosted: "2027-01-10" }, template);
+  assert.match(out, /from 20 Oct 2026 to 10 Jan 2027\./);
+  const back = parsePage(out);
+  assert.equal(back.firstPosted, "2026-10-20");
+  assert.equal(back.lastPosted, "2027-01-10");
+});
+
 test("ranks and counts come from the cards", () => {
   const model = parsePage(page);
   model.cards = model.cards.slice(120, 135); // both sections, some unrated

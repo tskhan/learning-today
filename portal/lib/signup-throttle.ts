@@ -4,6 +4,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 export const JOIN_CODE_LIMIT = { attempts: 10, minutes: 15 } as const;
 
 /**
+ * "Send a new code" requests are counted in the same table with the same limit, under this key,
+ * so they and wrong join codes never use up each other's attempts.
+ */
+export const codeRequestKey = (ip: string): string => `code:${ip}`;
+
+/**
  * The visitor's network address. On Vercel, x-forwarded-for is set by the platform (any value
  * the visitor sends is replaced), and its first entry is the visitor. Locally there is none.
  */

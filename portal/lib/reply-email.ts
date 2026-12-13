@@ -22,8 +22,8 @@ export function buildReplyEmail({ kind, actor, threadTitle, body, link, profileL
 <html lang="en"><body style="margin:0;padding:24px 12px;background:#ededed;font-family:Arial,Helvetica,sans-serif;color:#222222;">
 <div style="max-width:560px;margin:0 auto;background:#f6f6f6;border:1px solid #cfcfcf;border-radius:8px;padding:24px;">
 <p style="margin:0 0 12px;font-size:15px;line-height:1.5;">${escape(lead)}</p>
-<blockquote style="margin:0 0 20px;padding:10px 14px;border-left:3px solid #c45f00;background:#ffffff;font-size:15px;line-height:1.55;color:#333333;">${escape(said)}</blockquote>
-<p style="margin:0;"><a href="${escape(link)}" style="display:inline-block;background:#c45f00;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:1px;text-transform:uppercase;padding:12px 20px;border-radius:2px;">Read and reply</a></p>
+<blockquote style="margin:0 0 20px;padding:10px 14px;border-left:3px solid #b35500;background:#ffffff;font-size:15px;line-height:1.55;color:#333333;">${escape(said)}</blockquote>
+<p style="margin:0;"><a href="${escape(link)}" style="display:inline-block;background:#b35500;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;letter-spacing:1px;text-transform:uppercase;padding:12px 20px;border-radius:2px;">Read and reply</a></p>
 </div>
 <p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#626262;text-align:center;"><a href="${escape(profileLink)}" style="color:#626262;">Turn reply emails off in your profile</a>.</p>
 </body></html>`;

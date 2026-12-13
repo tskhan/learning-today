@@ -7,12 +7,13 @@ export const IDLE_LIMIT_MS = 30 * 60_000;
 export const SEEN_COOKIE = "lt_seen";
 
 /**
- * True when the last-seen cookie is valid and older than the limit. A missing or unreadable cookie
- * isn't expired: the proxy sets it fresh (so a deploy or a new browser doesn't sign anyone out).
+ * True unless the last-seen cookie shows a request within the limit. A missing or unreadable cookie
+ * counts as expired: every sign-in sets it and browsers drop it after a day, so without one the
+ * member has been away longer than that.
  */
 export async function idleExpired(cookie: string | null | undefined, key: string, now = Date.now()): Promise<boolean> {
   const seen = await readSignedTime(cookie, key);
-  return seen !== null && now - seen > IDLE_LIMIT_MS;
+  return seen === null || now - seen > IDLE_LIMIT_MS;
 }
 
 /** The signing key for timestamps: derived from the server-only secret key, never sent to browsers. */
