@@ -78,3 +78,12 @@ test("unsigned, wrongly signed or replayed calls are refused", async ({ request 
   expect((await sendEvent(request, bounced(m.email), { ts: Math.floor(Date.now() / 1000) - 3600 })).status()).toBe(401);
   expect(await switches(m.id)).toEqual({ email_new_classes: true, email_replies: true, email_reminders: true });
 });
+
+test("a spam report after a bounce leaves the bounce recorded, so emails stay off", async ({ request }) => {
+  const m = await createMember();
+  expect(await (await sendEvent(request, bounced(m.email))).json()).toEqual({ applied: 1 });
+  const res = await sendEvent(request, { type: "email.complained", created_at: new Date().toISOString(), data: { to: [m.email] } });
+  expect(await res.json()).toEqual({ applied: 1 });
+  const { data } = await adminClient().from("email_problems").select("kind").eq("user_id", m.id).single();
+  expect(data!.kind).toBe("bounced");
+});

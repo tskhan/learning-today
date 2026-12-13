@@ -63,7 +63,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   }
 
   // Signed-in members are signed out after 30 minutes without a request (lib/session-idle.ts).
-  if (signedIn && !isPublic(request.nextUrl.pathname)) {
+  // The new-password page counts too: an idle browser must not be able to change the password.
+  if (signedIn && (!isPublic(request.nextUrl.pathname) || request.nextUrl.pathname === "/reset-password")) {
     const key = timeKey("seen");
     if (await idleExpired(request.cookies.get(SEEN_COOKIE)?.value, key)) {
       // Only this browser: the member may be active on another device.

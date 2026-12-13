@@ -20,6 +20,14 @@ export async function recordEmailProblem(problem: EmailProblem): Promise<number>
       .update({ email_new_classes: false, email_replies: false, email_reminders: false })
       .eq("id", user.id);
     if (offError) throw new Error(offError.message);
+    // A bounce stays recorded: a later spam report for the same address mustn't replace it (Profile
+    // lets a member turn emails back on after a spam report, but never after a bounce).
+    const { data: earlier, error: readError } = await admin.from("email_problems").select("email, kind").eq("user_id", user.id).maybeSingle();
+    if (readError) throw new Error(readError.message);
+    if (problem.kind === "complained" && earlier?.kind === "bounced" && earlier.email === email.toLowerCase()) {
+      applied += 1;
+      continue;
+    }
     const { error } = await admin
       .from("email_problems")
       .upsert({ user_id: user.id, email, kind: problem.kind, detail: problem.detail, reported_at: new Date().toISOString() });

@@ -38,11 +38,45 @@ test("every sign-in form carries a timestamp", async ({ page }) => {
     await page.goto(path);
     expect(await page.locator('form input[name="form_ts"]').count(), path).toBe(forms);
   }
-  // the new-password form only shows to someone signed in from a reset link
+  // the new-password form only shows to someone signed in from a reset link opened in this browser
+  const m = await createMember();
+  await loginAs(page, m);
+  await page.context().addCookies([{ name: "lt_recovery", value: await signedAgo(`recovery:${m.id}`, 0), url: "http://localhost:3000" }]);
+  await page.goto("/reset-password");
+  await expect(page.locator('form input[name="form_ts"]')).toHaveCount(1);
+});
+
+test("a signed-in member can't change the password without a reset link", async ({ page }) => {
   const m = await createMember();
   await loginAs(page, m);
   await page.goto("/reset-password");
-  await expect(page.locator('form input[name="form_ts"]')).toHaveCount(1);
+  await expect(page.getByText("Your reset link has expired.")).toBeVisible();
+  await expect(page.getByLabel("New password", { exact: true })).toHaveCount(0);
+});
+
+test("a reset link expires 15 minutes after it was opened, and is tied to its member", async ({ page }) => {
+  const m = await createMember();
+  const other = await createMember();
+  await loginAs(page, m);
+  const url = "http://localhost:3000";
+  await page.context().addCookies([{ name: "lt_recovery", value: await signedAgo(`recovery:${m.id}`, 16), url }]);
+  await page.goto("/reset-password");
+  await expect(page.getByText("Your reset link has expired.")).toBeVisible();
+  await page.context().addCookies([{ name: "lt_recovery", value: await signedAgo(`recovery:${other.id}`, 0), url }]);
+  await page.goto("/reset-password");
+  await expect(page.getByText("Your reset link has expired.")).toBeVisible();
+});
+
+test("an idle browser is signed out of the new-password page too", async ({ page, context }) => {
+  const m = await createMember();
+  await loginAs(page, m);
+  const url = "http://localhost:3000";
+  await context.addCookies([
+    { name: "lt_recovery", value: await signedAgo(`recovery:${m.id}`, 0), url },
+    { name: "lt_seen", value: await signedAgo("seen", 31), url },
+  ]);
+  await page.goto("/reset-password");
+  await expect(page).toHaveURL(/\/login\?timeout=1/);
 });
 
 test("a sign-in page says when it has timed out", async ({ page }) => {

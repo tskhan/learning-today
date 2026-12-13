@@ -7,6 +7,19 @@ export const IDLE_LIMIT_MS = 30 * 60_000;
 export const SEEN_COOKIE = "lt_seen";
 
 /**
+ * The httpOnly cookie a password-reset link sets: choosing a new password needs one that is under
+ * RECOVERY_LIMIT_MS old and was signed for this member (so a signed-in browser left open can't
+ * be used to change the password without the old one or the email).
+ */
+export const RECOVERY_COOKIE = "lt_recovery";
+export const RECOVERY_LIMIT_MS = 15 * 60_000;
+
+/** The key a member's recovery cookie is signed with. */
+export function recoveryKey(userId: string): string {
+  return timeKey(`recovery:${userId}`);
+}
+
+/**
  * True unless the last-seen cookie shows a request within the limit. A missing or unreadable cookie
  * counts as expired: every sign-in sets it and browsers drop it after a day, so without one the
  * member has been away longer than that.

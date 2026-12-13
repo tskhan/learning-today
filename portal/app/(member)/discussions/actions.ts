@@ -47,15 +47,14 @@ export async function createThread(_prev: FormState, fd: FormData): Promise<Form
   if (body.error !== undefined) return { error: body.error };
   const images = parseImageList(field(fd, "images"), member.id);
   if ("error" in images) return { error: images.error };
-  const classIdRaw = field(fd, "class_id");
-  const classId = classIdRaw ? Number(classIdRaw) : null;
+  const classId = positiveInt(field(fd, "class_id"));
   const topicRaw = field(fd, "topic");
   const topic = (TOPICS as readonly string[]).includes(topicRaw) ? topicRaw : "General";
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("threads")
-    .insert({ title: title.value, body_md: body.value, images: images.value, class_id: Number.isFinite(classId) ? classId : null, topic })
+    .insert({ title: title.value, body_md: body.value, images: images.value, class_id: classId, topic })
     .select("id")
     .single();
   if (error || !data) return { error: friendlyError(error) };
