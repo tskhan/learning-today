@@ -30,6 +30,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Student websites | learning-today.com</title>
 <meta name="description" content="Every website the Batch 91 students posted in the class group: 210 live links, on Lovable and other platforms.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Student websites">
+<meta property="og:description" content="Every website the Batch 91 students posted in the class group: 210 live links, on Lovable and other platforms.">
+<meta property="og:url" content="https://learning-today.com/student-websites.html">
+<meta property="og:image" content="https://learning-today.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="learning-today.com: Learn Claude by using it.">
+<meta property="og:site_name" content="learning-today.com">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 /* === TOKENS: pale sage ground, near-black ink, one green accent, no violet === */
 :root{
@@ -111,7 +121,7 @@ section{padding:var(--space-max) 0 8px}
 .shead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:28px;flex-wrap:wrap}
 h2{font:800 clamp(1.8rem,4vw,3rem)/1 var(--serif);letter-spacing:-.025em;margin:0}
 .shead span{font:500 .95rem var(--sans);color:var(--mute)}
-ul.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+ul.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
 .site a{display:block;height:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
 .site a:hover,.site a:focus-visible{transform:translateY(-2px);border-color:var(--ink)}
 .site a:active{transform:translateY(0)}
@@ -171,7 +181,7 @@ footer{padding:80px 0 64px;color:var(--mute);font:400 .9rem var(--sans)}
   .hero{padding:36px 0 44px}
   .stats{grid-template-columns:repeat(2,1fr);row-gap:18px}
   .stat{padding-right:12px}
-  ul.grid{grid-template-columns:1fr;gap:18px}
+  ul.grid{grid-template-columns:minmax(0,1fr);gap:18px}
   .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;flex-basis:100%;scrollbar-width:thin}
   .chip{white-space:nowrap}
   .controls .wrap{gap:10px}
@@ -195,7 +205,7 @@ footer{padding:80px 0 64px;color:var(--mute);font:400 .9rem var(--sans)}
 <!-- Fonts load without blocking the first paint; text shows in a fallback font for a moment, then swaps. -->
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@300;400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@300;400;500;700&display=swap"></noscript>
-<link rel="stylesheet" href="theme.css?v=2026-12-12">
+<link rel="stylesheet" href="theme.css?v=2026-12-13">
 </head>
 <body>
 <a class="skip" href="#sites">Skip to the websites</a>
@@ -240,13 +250,13 @@ footer{padding:80px 0 64px;color:var(--mute);font:400 .9rem var(--sans)}
   <a href="#sites">Websites</a><a href="#rank-overall">Overall ranking</a><a href="#rank-concept">Concept</a><a href="#rank-uniqueness">Uniqueness</a><a href="#rank-design">Design</a><a href="#rank-usability">Usability</a><a href="#how">How it was scored</a>
 </div></nav>
 
-<header class="hero"><div class="wrap" data-enter>
-  <h1>What the class <span>built.</span></h1>
+<div class="hero" role="region" aria-labelledby="hero-title"><div class="wrap" data-enter>
+  <h1 id="hero-title">What the class <span>built.</span></h1>
   <p class="lede"><b>210 websites</b> posted by Batch 91 students in the class group, from 20 Oct to 8 Dec 2026. Most were made on Lovable, 79 on other platforms. Click any card to open the live site. Each site is rated out of 100, with a <a class="inl" href="#rank-overall">ranking</a> overall and for concept, uniqueness, design and usability.</p>
   <div class="split"><div class="bar" role="img" aria-label="Websites by platform"><i class="seg lovable" style="--w:62.38%" title="Lovable: 131"></i><i class="seg netlify" style="--w:8.10%" title="Netlify: 17"></i><i class="seg base44" style="--w:1.90%" title="Base44: 4"></i><i class="seg vercel" style="--w:18.57%" title="Vercel: 39"></i><i class="seg github-pages" style="--w:1.90%" title="GitHub Pages: 4"></i><i class="seg freebuff" style="--w:0.95%" title="Freebuff: 2"></i><i class="seg bolt" style="--w:2.38%" title="Bolt: 5"></i><i class="seg custom-domain" style="--w:2.38%" title="Custom domain: 5"></i><i class="seg google-link" style="--w:1.43%" title="Google link: 3"></i></div><div class="legend"><span class="lg lovable"><b>131</b> Lovable</span><span class="lg netlify"><b>17</b> Netlify</span><span class="lg base44"><b>4</b> Base44</span><span class="lg vercel"><b>39</b> Vercel</span><span class="lg github-pages"><b>4</b> GitHub Pages</span><span class="lg freebuff"><b>2</b> Freebuff</span><span class="lg bolt"><b>5</b> Bolt</span><span class="lg custom-domain"><b>5</b> Custom domain</span><span class="lg google-link"><b>3</b> Google link</span></div></div>
-</div></header>
+</div></div>
 
-<div class="controls" id="sites"><div class="wrap">
+<div class="controls" id="sites" role="search" aria-label="Search and filter the websites"><div class="wrap">
   <input class="search" type="search" placeholder="Search by name, topic or platform" aria-label="Search the websites" autocomplete="off">
   <div class="chips" role="group" aria-label="Filter by kind of site"><button class="chip on" data-k="all">All</button><button class="chip" data-k="App or game">App or game <em>40</em></button><button class="chip" data-k="Business">Business <em>25</em></button><button class="chip" data-k="Food &amp; drink">Food &amp; drink <em>7</em></button><button class="chip" data-k="Learning">Learning <em>28</em></button><button class="chip" data-k="Other">Other <em>8</em></button><button class="chip" data-k="Portfolio">Portfolio <em>68</em></button><button class="chip" data-k="Real estate">Real estate <em>7</em></button><button class="chip" data-k="Shop">Shop <em>27</em></button></div>
   <label class="sortl">Sort <select class="sort" aria-label="Sort the websites"><option value="">Posting order</option><option value="overall">Overall rating</option><option value="concept">Concept</option><option value="uniqueness">Uniqueness</option><option value="design">Design</option><option value="usability">Usability</option></select></label>
