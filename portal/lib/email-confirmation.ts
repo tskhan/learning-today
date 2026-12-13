@@ -2,24 +2,19 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildConfirmEmail, canSendAnotherCode } from "@/lib/confirm-email";
-
-/** Same endpoint and sender as the class emails (lib/notify.ts); tests point it at a stand-in. */
-const RESEND_URL = process.env.RESEND_API_URL ?? "https://api.resend.com/emails/batch";
-const FROM = process.env.NOTIFY_FROM ?? "Batch 91 Portal <no-reply@learning-today.com>";
+import { FROM, sendBatch, siteUrl } from "@/lib/resend";
 
 export type SendResult = { ok: true } | { error: "too-soon" | "already-confirmed" | "not-found" | "failed" };
 
-/** Finds an account by email (the admin API has no direct lookup). */
+/** Finds an account by email: one lookup in the database (user_id_by_email()), then the account. */
 export async function findUserByEmail(email: string): Promise<User | null> {
   const admin = createAdminClient();
-  const wanted = email.trim().toLowerCase();
-  for (let page = 1; ; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error) throw error;
-    const hit = data.users.find((u) => u.email?.toLowerCase() === wanted);
-    if (hit) return hit;
-    if (data.users.length < 1000) return null;
-  }
+  const { data: id, error } = await admin.rpc("user_id_by_email", { p_email: email });
+  if (error) throw error;
+  if (!id) return null;
+  const { data, error: userError } = await admin.auth.admin.getUserById(id as string);
+  if (userError) throw userError;
+  return data.user ?? null;
 }
 
 /**
@@ -37,10 +32,12 @@ export async function sendConfirmationCode(user: User): Promise<SendResult> {
   const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email: user.email });
   if (error || !data.properties?.email_otp) {
     console.error("sendConfirmationCode: generateLink failed", error);
+    // Nothing was sent: let them ask again straight away.
+    await admin.auth.admin.updateUserById(user.id, { app_metadata: { ...user.app_metadata, confirm_sent_at: null } });
     return { error: "failed" };
   }
   const code = data.properties.email_otp;
-  const link = `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?token_hash=${data.properties.hashed_token}&type=email`;
+  const link = `${siteUrl()}/auth/confirm?token_hash=${data.properties.hashed_token}&type=email`;
   const name = (user.user_metadata?.full_name as string | undefined)?.split(" ")[0] || "there";
   const mail = buildConfirmEmail({ name, code, link });
 
@@ -54,12 +51,7 @@ export async function sendConfirmationCode(user: User): Promise<SendResult> {
     return { error: "failed" };
   }
   try {
-    const res = await fetch(RESEND_URL, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify([{ from: FROM, to: [user.email], ...mail }]),
-    });
-    if (!res.ok) throw new Error(`Resend answered ${res.status}: ${await res.text()}`);
+    await sendBatch(key, [{ from: FROM, to: [user.email], ...mail }]);
   } catch (e) {
     console.error("sendConfirmationCode: sending failed", e);
     // Let them ask again straight away.

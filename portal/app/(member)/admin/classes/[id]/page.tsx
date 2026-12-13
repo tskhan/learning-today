@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { positiveInt } from "@/lib/ids";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
@@ -25,12 +26,13 @@ interface Row {
 export default async function EditClassPage({ params }: { params: Promise<{ id: string }> }) {
   // Checked here as well as in the admin layout: a layout isn't re-run on every page change.
   await requireAdmin();
-  const { id } = await params;
+  const id = positiveInt((await params).id);
+  if (!id) notFound();
   const supabase = await createClient();
   const { data: cls } = await supabase
     .from("classes")
     .select("id, number, class_date, title, summary_md, summary_images, status, class_materials(id, label, url, position), homework(id, title, instructions_md, images, deadline, handin_expected, position)")
-    .eq("id", Number(id))
+    .eq("id", id)
     .maybeSingle<Row>();
   if (!cls) notFound();
   const byPos = <T extends { position: number; id: number }>(a: T, b: T) => a.position - b.position || a.id - b.id;

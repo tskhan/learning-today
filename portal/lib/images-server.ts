@@ -24,7 +24,8 @@ export async function signedImageUrls(paths: string[]): Promise<Map<string, stri
 
 /**
  * Deletes picture files nobody used: uploaded over two days ago and not in any message, class or
- * homework (say, added to a message that was never sent). Runs after uploads; at most 100 at a time.
+ * homework (say, added to a message that was never sent). Runs with the twice-weekly cron job
+ * (app/api/cron/reminders); at most 100 at a time.
  */
 export async function sweepUnusedImages(): Promise<void> {
   const { data, error } = await createAdminClient().rpc("unused_images");

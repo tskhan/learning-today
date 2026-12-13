@@ -30,6 +30,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make a fourteenth **New query** and do the same with [`20261204000001_email_problems.sql`](supabase/migrations/20261204000001_email_problems.sql). This lets the portal stop emailing addresses that bounce or report spam.
    - Make a fifteenth **New query** and do the same with [`20261213000001_uploads_through_server.sql`](supabase/migrations/20261213000001_uploads_through_server.sql). This makes every picture go through the portal's own checks. (On a portal that is already running, run it only after the matching app change is live.)
    - Make a sixteenth **New query** and do the same with [`20261213000002_draft_class_gaps.sql`](supabase/migrations/20261213000002_draft_class_gaps.sql). This keeps reactions and homework ticks off draft classes and removes an old, unused function.
+   - Make a seventeenth **New query** and do the same with [`20261213000003_counts_and_triggers.sql`](supabase/migrations/20261213000003_counts_and_triggers.sql). This keeps the admin pages' counts right as the batch grows, marks a message edited when its pictures change, and makes each class's question thread belong to the portal.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.

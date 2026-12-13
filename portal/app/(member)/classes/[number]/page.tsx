@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { positiveInt } from "@/lib/ids";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireMember } from "@/lib/auth";
@@ -42,8 +43,8 @@ export default async function ClassGuidePage({ params, searchParams }: {
   const member = await requireMember();
   const { number } = await params;
   const { edit, reply } = await searchParams;
-  const classNumber = Number(number);
-  if (!Number.isInteger(classNumber) || classNumber <= 0) notFound();
+  const classNumber = positiveInt(number);
+  if (!classNumber) notFound();
 
   const supabase = await createClient();
   const { data: cls } = await supabase

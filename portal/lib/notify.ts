@@ -1,11 +1,10 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildClassEmail } from "@/lib/class-email";
+import { allRows } from "@/lib/all-rows";
+import { userEmails } from "@/lib/user-emails";
+import { BETWEEN_CALLS_MS, FROM, PER_CALL, pause, sendBatch, siteUrl as portalUrl } from "@/lib/resend";
 
-/** Resend's batch endpoint takes up to 100 emails per call. Overridable for tests. */
-const RESEND_URL = process.env.RESEND_API_URL ?? "https://api.resend.com/emails/batch";
-const FROM = process.env.NOTIFY_FROM ?? "Batch 91 Portal <no-reply@learning-today.com>";
-const PER_CALL = 100;
 
 export type NotifyResult =
   | { status: "sent"; count: number }
@@ -23,17 +22,9 @@ interface ClassRow {
 /** Emails of active members who want class emails (emails live in Supabase Auth, not in profiles). */
 async function recipients(exclude?: string): Promise<string[]> {
   const admin = createAdminClient();
-  const { data: profiles } = await admin.from("profiles").select("id").eq("status", "active").eq("email_new_classes", true);
-  const wanted = new Set((profiles ?? []).map((p) => p.id as string));
-  if (exclude) wanted.delete(exclude);
-  const emails: string[] = [];
-  for (let page = 1; wanted.size > 0; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error) throw error;
-    for (const u of data.users) if (wanted.has(u.id) && u.email) emails.push(u.email);
-    if (data.users.length < 1000) break;
-  }
-  return emails;
+  const profiles = await allRows<{ id: string }>((from, to) => admin.from("profiles").select("id").eq("status", "active").eq("email_new_classes", true).order("id").range(from, to));
+  const ids = profiles.map((p) => p.id).filter((id) => id !== exclude);
+  return (await userEmails(ids)).map((u) => u.email);
 }
 
 /**
@@ -63,9 +54,12 @@ export async function notifyNewClass(classId: number, opts: { exclude?: string }
   }
 
   const release = () => admin.from("classes").update({ notified_at: null }).eq("id", classId).eq("notified_at", claimedAt);
+  // Once any batch went out, the claim stays even if a later one fails: retrying would email
+  // those members twice.
+  let sentAny = false;
   try {
     const to = await recipients(opts.exclude);
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://portal.learning-today.com";
+    const siteUrl = portalUrl();
     const email = buildClassEmail(
       {
         number: cls.number,
@@ -86,27 +80,22 @@ export async function notifyNewClass(classId: number, opts: { exclude?: string }
         text: email.text,
         headers: { "List-Unsubscribe": `<${siteUrl}/profile#emails>` },
       }));
-      const res = await fetch(RESEND_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
-          "Idempotency-Key": `class-${classId}-${claimedAt}-${i}`,
-        },
-        body: JSON.stringify(batch),
-      });
-      if (!res.ok) {
-        const detail = `${res.status} ${(await res.text()).slice(0, 300)}`;
+      if (i > 0) await pause(BETWEEN_CALLS_MS);
+      try {
+        await sendBatch(key, batch, `class-${classId}-${claimedAt}-${i}`);
+      } catch (e) {
+        const detail = e instanceof Error ? e.message : String(e);
         console.error("notifyNewClass: Resend refused the emails", { classId, detail });
         // Nothing went out yet: undo the claim so it can be retried. (Later batches: keep it, to never double-send.)
-        if (i === 0) await release();
+        if (!sentAny) await release();
         return { status: "failed", reason: detail };
       }
+      sentAny = true;
     }
     return { status: "sent", count: to.length };
   } catch (e) {
     console.error("notifyNewClass failed", e);
-    await release();
+    if (!sentAny) await release();
     return { status: "failed", reason: e instanceof Error ? e.message : String(e) };
   }
 }

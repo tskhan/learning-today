@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { allRows } from "@/lib/all-rows";
 import { formatDate } from "@/lib/time";
 import { setMemberRole, setMemberStatus } from "../actions";
 import { DeleteMemberForm, ResetLinkButton } from "./MemberTools";
@@ -11,32 +12,31 @@ export const metadata: Metadata = { title: "Admin: members" };
 export default async function MembersPage() {
   const me = await requireAdmin();
   const admin = createAdminClient();
-  const [profilesRes, reviewsRes, statusRes, problemsRes] = await Promise.all([
-    admin.from("profiles").select("id, full_name, role, status, joined_at").order("joined_at", { ascending: false }),
-    admin.from("class_reviews").select("user_id"),
-    admin.from("homework_status").select("user_id"),
-    admin.from("email_problems").select("user_id, email, kind, detail, reported_at"),
-  ]);
   const emails = new Map<string, string>();
   const waiting = new Set<string>(); // joined, but the email isn't confirmed yet
-  for (let page = 1; page <= 20; page++) {
-    const { data } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    for (const u of data?.users ?? []) {
-      emails.set(u.id, u.email ?? "");
-      if (!u.email_confirmed_at && u.app_metadata?.joined_with_code) waiting.add(u.id);
+  const loadUsers = async () => {
+    for (let page = 1; page <= 20; page++) {
+      const { data } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+      for (const u of data?.users ?? []) {
+        emails.set(u.id, u.email ?? "");
+        if (!u.email_confirmed_at && u.app_metadata?.joined_with_code) waiting.add(u.id);
+      }
+      if (!data || data.users.length < 1000) break;
     }
-    if (!data || data.users.length < 1000) break;
-  }
-  const count = (rows: Array<{ user_id: string }> | null) => {
-    const m = new Map<string, number>();
-    for (const r of rows ?? []) m.set(r.user_id, (m.get(r.user_id) ?? 0) + 1);
-    return m;
   };
+  // Reviews and ticks are counted in the database (admin_member_counts()), never fetched row by row,
+  // and every list is read in pages: the Data API returns at most 1,000 rows at a time.
+  type Profile = { id: string; full_name: string; role: "student" | "admin"; status: "active" | "removed"; joined_at: string };
+  const [profiles, counts, problemRows] = await Promise.all([
+    allRows<Profile>((from, to) => admin.from("profiles").select("id, full_name, role, status, joined_at").order("joined_at", { ascending: false }).order("id").range(from, to)),
+    allRows<{ user_id: string; reviewed: number; done: number }>((from, to) => admin.rpc("admin_member_counts").order("user_id").range(from, to)),
+    allRows<{ user_id: string; email: string; kind: "bounced" | "complained"; detail: string | null; reported_at: string }>((from, to) => admin.from("email_problems").select("user_id, email, kind, detail, reported_at").order("user_id").range(from, to)),
+    loadUsers(),
+  ]);
   // Bounces and spam complaints Resend reported (only for the address the member has now).
-  const problems = new Map((problemsRes.data ?? []).filter((e) => emails.get(e.user_id)?.toLowerCase() === e.email).map((e) => [e.user_id, e]));
-  const reviews = count(reviewsRes.data);
-  const done = count(statusRes.data);
-  const profiles = profilesRes.data ?? [];
+  const problems = new Map(problemRows.filter((e) => emails.get(e.user_id)?.toLowerCase() === e.email).map((e) => [e.user_id, e]));
+  const reviews = new Map(counts.map((c) => [c.user_id, c.reviewed]));
+  const done = new Map(counts.map((c) => [c.user_id, c.done]));
 
   return (
     <div className="stack">
