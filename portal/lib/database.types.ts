@@ -370,9 +370,6 @@ isOneToOne: false
               "email": string,"full_name": string,"id": string,"joined_at": string
             }[]
                            },
-"save_class":
-{ Args: { "p_class_date": string,"p_homework": Json,"p_id": number,"p_materials": Json,"p_number": number,"p_status": string,"p_summary_md": string,"p_title": string }; Returns: number
-                           },
 "save_class_with_images":
 { Args: { "p_class_date": string,"p_homework": Json,"p_id": number,"p_materials": Json,"p_number": number,"p_status": string,"p_summary_images": (string)[],"p_summary_md": string,"p_title": string }; Returns: number
                            },
