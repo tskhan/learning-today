@@ -64,7 +64,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
     <dialog ref={ref} className="modal confirm-dialog" aria-labelledby={titleId} {...({ closedby: "any" } as object)}>
       {open ? (
         <>
-          <h1 id={titleId}>{title}</h1>
+          <h2 id={titleId}>{title}</h2>
           <p>{message}</p>
           <div className="modal-actions">
             <button type="button" className="btn-quiet" autoFocus onClick={onCancel}>Cancel</button>
