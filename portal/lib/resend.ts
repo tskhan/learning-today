@@ -1,7 +1,7 @@
 import "server-only";
 
 /** Resend's batch endpoint: up to 100 emails per call. Overridable for tests (a stand-in server). */
-export const RESEND_URL = process.env.RESEND_API_URL ?? "https://api.resend.com/emails/batch";
+const RESEND_URL = process.env.RESEND_API_URL ?? "https://api.resend.com/emails/batch";
 export const FROM = process.env.NOTIFY_FROM ?? "Batch 91 Portal <no-reply@learning-today.com>";
 export const PER_CALL = 100;
 /** Resend allows 2 calls a second; waiting this long between batches keeps under it. */

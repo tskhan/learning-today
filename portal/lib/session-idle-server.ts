@@ -3,9 +3,9 @@ import { cookies } from "next/headers";
 import { signTime } from "@/lib/signed-time";
 import { SEEN_COOKIE, timeKey } from "@/lib/session-idle";
 
-export const SEEN_COOKIE_OPTIONS = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 };
+const SEEN_COOKIE_OPTIONS = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 };
 
-export async function seenValue(): Promise<string> {
+async function seenValue(): Promise<string> {
   return signTime(Date.now(), timeKey("seen"));
 }
 

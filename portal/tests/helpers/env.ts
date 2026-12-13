@@ -11,4 +11,3 @@ function required(name: string): string {
 export const SUPABASE_URL = required("NEXT_PUBLIC_SUPABASE_URL");
 export const PUBLISHABLE_KEY = required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
 export const SECRET_KEY = required("SUPABASE_SECRET_KEY");
-export const SITE_URL = env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";

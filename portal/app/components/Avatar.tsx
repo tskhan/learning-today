@@ -1,7 +1,7 @@
 const COLOURS = ["#b35500", "#3d6b4f", "#2c5d8a", "#7a3e8a", "#8a5a1e", "#a32020", "#2e6e6e", "#5b5b8a"];
 
 /** Up to two initials from a name ("Zara Qureshi" → "ZQ"). */
-export function initials(name: string): string {
+function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   const letters = (words.length > 1 ? [words[0], words[words.length - 1]] : words).map((w) => [...w][0] ?? "");
   return letters.join("").toUpperCase() || "?";

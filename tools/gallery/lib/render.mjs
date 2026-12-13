@@ -9,7 +9,7 @@ const TOP_ROWS = 20;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** HTML-escape text and attribute values the way the page always has (& < > " '). */
-export const esc = (s) =>
+const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 
 /** A tile colour from scores.json, only if it is a plain hex colour (it goes into a style attribute). */
@@ -17,7 +17,7 @@ export const safeColor = (c) => (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(c))
 
 const slug = (platform) => platform.toLowerCase().replace(/\s+/g, "-");
 const dayMonth = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
-export const longDate = (iso) => `${dayMonth(iso)} ${iso.slice(0, 4)}`;
+const longDate = (iso) => `${dayMonth(iso)} ${iso.slice(0, 4)}`;
 
 function cardHtml(c, i, overallRank, rated) {
   const s = c.scores;
