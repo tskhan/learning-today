@@ -30,7 +30,8 @@ export function ReactionBar({ target, id, summary, path }: { target: "thread" | 
       await toggleReaction(target, id, emoji, path);
     });
   };
-  // Escape closes the picker and puts the focus back on its button.
+  // Escape closes the picker and puts the focus back on its button; a click elsewhere closes it too.
+  const bar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const keys = (e: KeyboardEvent) => {
@@ -38,11 +39,18 @@ export function ReactionBar({ target, id, summary, path }: { target: "thread" | 
       setOpen(false);
       addButton.current?.focus();
     };
+    const outside = (e: PointerEvent) => {
+      if (!bar.current?.contains(e.target as Node)) setOpen(false);
+    };
     document.addEventListener("keydown", keys);
-    return () => document.removeEventListener("keydown", keys);
+    document.addEventListener("pointerdown", outside);
+    return () => {
+      document.removeEventListener("keydown", keys);
+      document.removeEventListener("pointerdown", outside);
+    };
   }, [open]);
   return (
-    <div className="reactions" aria-busy={pending || undefined}>
+    <div className="reactions" ref={bar} aria-busy={pending || undefined}>
       {shown.map((r) => (
         <button
           key={r.emoji}

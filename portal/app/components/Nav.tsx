@@ -20,6 +20,12 @@ export function Nav({ firstName, isAdmin, unreadNotices = 0 }: { firstName: stri
   const pathname = usePathname();
   // The layout isn't redrawn when moving between pages, so re-check the count on each page.
   const [notices, setNotices] = useState(unreadNotices);
+  // A fresh count from the server (after "Mark all as read", say) replaces the one shown.
+  const [counted, setCounted] = useState(unreadNotices);
+  if (counted !== unreadNotices) {
+    setCounted(unreadNotices);
+    setNotices(unreadNotices);
+  }
   const firstPath = useRef(pathname);
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
