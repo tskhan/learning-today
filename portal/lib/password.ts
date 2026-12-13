@@ -5,7 +5,7 @@
  */
 export const MIN_ALLOWED_LENGTH = 8;
 /** The length the checklist recommends. */
-export const MIN_PASSWORD_LENGTH = 10;
+const MIN_PASSWORD_LENGTH = 10;
 
 /** Words that make a password easy to guess, whatever else it has. */
 const COMMON = ["password", "passw0rd", "qwerty", "123456", "abc123", "letmein", "welcome", "iloveyou", "admin", "batch91", "piaic", "learning"];

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Site header: the learning-today.com logo (links to the main site) and an optional nav. */
-export function Logo() {
+function Logo() {
   return (
     <a className="site-logo" href="https://learning-today.com">
       <picture>

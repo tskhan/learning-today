@@ -10,7 +10,7 @@ import type { ClassRef } from "@/lib/status";
 const DAY = 24 * 60 * 60 * 1000;
 
 /** Students who haven't signed in for longer than this get a reminder. */
-export const INACTIVE_DAYS = 2;
+const INACTIVE_DAYS = 2;
 /** Nobody is reminded twice within this long, even if the job runs again. */
 const GAP_MS = 36 * 60 * 60 * 1000;
 

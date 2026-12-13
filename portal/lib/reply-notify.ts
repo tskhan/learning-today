@@ -6,7 +6,7 @@ import { BETWEEN_CALLS_MS, FROM, PER_CALL, pause, sendBatch, siteUrl } from "@/l
 import { userEmails } from "@/lib/user-emails";
 
 /** At most this many classmates are notified for @mentions in one message (each may get an email). */
-export const MAX_MENTIONS = 10;
+const MAX_MENTIONS = 10;
 
 type Kind = "reply" | "quote" | "mention";
 

@@ -14,7 +14,7 @@ export interface Member {
 }
 
 /** The signed-in member, or null. Reads the profile with the secret key so a removed member is still recognised. */
-export const getMember = cache(async (): Promise<Member | null> => {
+const getMember = cache(async (): Promise<Member | null> => {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const claims = data?.claims;

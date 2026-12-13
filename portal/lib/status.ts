@@ -80,7 +80,7 @@ export function summaryLine(p: Progress): string {
 }
 
 /** How long a class counts as new. */
-export const NEW_FOR_DAYS = 7;
+const NEW_FOR_DAYS = 7;
 
 /** A class is "new" for a member for a week after it's first published, until they've reviewed it. */
 export function isNewClass(c: Pick<ClassRef, "id" | "publishedAt">, reviewed: Set<number>, now: Date = new Date()): boolean {
