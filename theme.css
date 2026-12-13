@@ -184,10 +184,12 @@ section, .controls { scroll-margin-block-start: calc(var(--header-h) + 3.5rem); 
 :root .btn.green:hover { opacity: 0.85; }
 :root .btn.sm { min-block-size: 40px; padding: 0.5rem 1.1rem; font-size: 0.75rem; }
 
-/* ---- text links: orange, no underline until hover (overrides each page's ink-and-highlight links) ---- */
-:root :is(main, .site-footer) :is(p, dd, td, li, .note) a:not(.btn, .cta, .dlb, .shot, .nm) { color: var(--hot); text-decoration: none; background: none; }
-:root :is(main, .site-footer) :is(p, dd, td, li, .note) a:not(.btn, .cta, .dlb, .shot, .nm):hover { color: var(--hot); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; background: none; }
+/* ---- text links: orange and underlined, so they never depend on colour alone (WCAG 1.4.1); thicker on hover
+        (overrides each page's ink-and-highlight links) ---- */
+:root :is(main, .site-footer) :is(p, dd, td, li, .note) a:not(.btn, .cta, .dlb, .shot, .nm) { color: var(--hot); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; background: none; }
+:root :is(main, .site-footer) :is(p, dd, td, li, .note) a:not(.btn, .cta, .dlb, .shot, .nm):hover { color: var(--hot); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; background: none; }
 :root :is(main, .site-footer) .site a:not(.btn) { color: var(--ink); text-decoration: none; }   /* student cards stay ink */
+:root .site-footer li > a:not(.btn, .cta, .dlb, .shot, .nm):not(:hover) { text-decoration: none; }   /* the footer's link list is a menu, not running text */
 
 /* ---- footer: small grey text on the darker grey ---- */
 .site-footer { border-block-start: 0; padding-block: 2rem 2.5rem; color: var(--mute); font: 0.75rem/1.5 var(--sans); background: var(--paper2); }
