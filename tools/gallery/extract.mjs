@@ -176,8 +176,14 @@ export function mergeLinks(existing, found, removed) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  const file = args.find((a) => !a.startsWith("--"));
-  const exportDateArg = args.includes("--export-date") ? args[args.indexOf("--export-date") + 1] : null;
+  const at = args.indexOf("--export-date");
+  const exportDateArg = at >= 0 ? args[at + 1] : null;
+  // The file is the argument that is neither an option nor the date after --export-date.
+  const file = args.find((a, i) => !a.startsWith("--") && !(at >= 0 && i === at + 1));
+  if (at >= 0 && !/^\d{4}-\d{2}-\d{2}$/.test(exportDateArg ?? "")) {
+    console.error("--export-date needs a date written YYYY-MM-DD.");
+    process.exit(1);
+  }
   if (!file) {
     console.error('Usage: node tools/gallery/extract.mjs "<path to the WhatsApp export .zip or .txt>" [--export-date YYYY-MM-DD]');
     process.exit(1);

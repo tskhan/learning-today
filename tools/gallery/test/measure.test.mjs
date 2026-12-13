@@ -5,7 +5,7 @@ import { readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { measureSite } from "../measure.mjs";
+import { isPrivateAddress, measureSite } from "../measure.mjs";
 
 const SITES = new URL("./fixtures/sites/", import.meta.url);
 const TYPES = { ".html": "text/html", ".svg": "image/svg+xml" };
@@ -37,7 +37,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 const results = {};
-const measure = async (site) => (results[site] ??= await measureSite(browser, `${base}/${site}/`, { shotsDir, timeoutMs: 15000 }));
+const measure = async (site) => (results[site] ??= await measureSite(browser, `${base}/${site}/`, { shotsDir, timeoutMs: 15000, allowPrivate: true }));
 
 test("a good page is ok, usable, embeddable, and its description loses phone and email", async () => {
   const m = await measure("good");
@@ -83,7 +83,7 @@ test("a starter template is flagged", async () => {
 
 test("a site that is down is offline, quickly, without throwing", async () => {
   const t = Date.now();
-  const m = await measureSite(browser, closedUrl, { shotsDir, timeoutMs: 5000 });
+  const m = await measureSite(browser, closedUrl, { shotsDir, timeoutMs: 5000, allowPrivate: true });
   assert.equal(m.status, "offline");
   assert.ok(Date.now() - t < 15000);
 });
@@ -96,12 +96,12 @@ test("stripContacts drops whole sentences that held a phone number or email", as
 });
 
 test("a site that redirects to a sign-in page is blocked, not ranked", async () => {
-  const m = await measureSite(browser, `${base}/redirect/`, { shotsDir, timeoutMs: 10000 });
+  const m = await measureSite(browser, `${base}/redirect/`, { shotsDir, timeoutMs: 10000, allowPrivate: true });
   assert.equal(m.status, "blocked");
 });
 
 test("a page that shows its content but never fires load is still measured", async () => {
-  const m = await measureSite(browser, `${base}/hang/`, { shotsDir, timeoutMs: 5000 });
+  const m = await measureSite(browser, `${base}/hang/`, { shotsDir, timeoutMs: 5000, allowPrivate: true });
   assert.equal(m.status, "ok");
   assert.match(m.digest.text, /never finishes loading/);
 });
@@ -115,7 +115,7 @@ test("stripContacts leaves clean text alone and doesn't take years or prices for
 });
 
 test("a student's app whose first screen is its own sign-in page is measured, not blocked", async () => {
-  const m = await measureSite(browser, `${base}/ownapp/`, { shotsDir, timeoutMs: 10000 });
+  const m = await measureSite(browser, `${base}/ownapp/`, { shotsDir, timeoutMs: 10000, allowPrivate: true });
   assert.equal(m.status, "ok");
   assert.equal(m.title, "Shop workspace sign in");
 });
@@ -126,4 +126,14 @@ test("re-measuring some sites adds to the run's results instead of replacing the
   assert.deepEqual(mergeResults(before, { b: { status: "ok" } }, "2026-11-29"),
     { runAt: "2026-11-29", results: { a: { status: "ok" }, b: { status: "ok" } } });
   assert.deepEqual(mergeResults(null, { c: { status: "ok" } }, "2026-11-29"), { runAt: "2026-11-29", results: { c: { status: "ok" } } });
+});
+
+test("links to this computer or its private network are never visited", async () => {
+  for (const u of ["http://localhost:3000", "http://127.0.0.1/", "http://192.168.1.1", "http://10.0.0.5", "http://172.20.0.1",
+    "http://169.254.169.254/latest", "http://[::1]/", "http://router/", "file:///etc/passwd", "javascript:alert(1)"]) {
+    assert.equal(isPrivateAddress(u), true, u);
+  }
+  for (const u of ["https://shop.lovable.app", "https://my-site.netlify.app/about", "https://8.8.8.8/"]) assert.equal(isPrivateAddress(u), false, u);
+  const m = await measureSite(browser, `${base}/redirect/`, { shotsDir, timeoutMs: 5000 });
+  assert.equal(m.status, "offline");
 });

@@ -16,6 +16,8 @@
     function loadGA() {
       if (loaded) return;
       loaded = true;
+      // A browser asking not to be tracked (Global Privacy Control or Do Not Track) is not counted.
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RVSZ0QWH35';
@@ -28,6 +30,7 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Privacy | learning-today.com</title>
 <meta name="description" content="What learning-today.com collects, which other companies see your visit, and how to ask for a change or removal.">
 <meta property="og:type" content="website">
@@ -72,6 +75,7 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
 <link rel="stylesheet" href="theme.css?v=2026-12-13">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the content</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="site-logo" href="index.html">
@@ -108,15 +112,15 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
   </div>
 </header>
 
-<main>
+<main id="main">
   <h1>Privacy</h1>
-  <p class="updated">Last updated 4 December 2026</p>
+  <p class="updated">Last updated 13 December 2026</p>
   <p class="lede">learning-today.com is a small learner site. Its public pages have <strong>no accounts, no forms and no sign-in</strong>, so they never ask you for your name, email or any other detail. The one exception is the members-only <a href="#portal">Batch 91 Portal</a>, explained below.</p>
   <p>This page says what the site does collect, which other companies see your visit, and how to ask for something to be changed or removed.</p>
 
   <h2>Analytics</h2>
-  <p>We use Google Analytics (GA4) to count visits and see which pages are read. It records things like the page you viewed, your approximate location (country or city), your device and browser, and how you arrived. It sets cookies to do this. We do not use it to identify you.</p>
-  <p>The Google Analytics script loads only after the page has finished loading, or after you first scroll, tap or press a key. Google's own policy is at <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>. If you do not want to be counted, you can install Google's <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">opt-out browser add-on</a> or block analytics in your browser.</p>
+  <p>We use Google Analytics (GA4) to count visits and see which pages are read. It records things like the page you viewed, your approximate location (country or city), your device and browser, and how you arrived. It sets cookies to do this; they are the only cookies this site sets. We do not use it to identify you.</p>
+  <p>The Google Analytics script loads only after the page has finished loading, or after you first scroll, tap or press a key. Google's own policy is at <a href="https://policies.google.com/privacy" rel="noopener">policies.google.com/privacy</a>. It does not load at all if your browser sends Global Privacy Control or Do Not Track. If you do not want to be counted, you can also install Google's <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">opt-out browser add-on</a> or block analytics in your browser.</p>
 
   <h2>Other companies that see your visit</h2>
   <p>To show a page, your browser contacts other servers. Each of them can see your IP address and your browser details:</p>
@@ -125,7 +129,6 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
     <li><strong>The student websites page</strong> shows a live preview of each student's own website. Loading the page therefore contacts those sites too (most are hosted on Lovable, Netlify, Vercel and similar). Their own privacy policies apply.</li>
     <li><strong>Links and downloads</strong> go to PIAIC, Panaversity, Anthropic, Google Docs and other sites. Their policies apply once you leave this one.</li>
   </ul>
-  <p>This site sets no cookies of its own other than the analytics cookies above.</p>
 
   <h2>Student websites and admin photos</h2>
   <p>The student websites page links to sites that students built and posted in the class group. It shows each site's own public title and description. We remove phone numbers and email addresses that appear in those descriptions, and we do not publish who posted a link.</p>
@@ -163,6 +166,6 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
     </ul>
   </div>
 </footer>
-<script src="site.js?v=2026-11-27a" defer></script>
+<script src="site.js?v=2026-12-13" defer></script>
 </body>
 </html>

@@ -90,10 +90,36 @@ const READ = (tap) => {
   };
 };
 
+/**
+ * True for an address a student's website can't have: not http(s), or a host on this computer or
+ * its private network (localhost, 10.x, 192.168.x, 169.254.x…). Such a link, or a link redirecting
+ * to one, is never measured or screenshot, so a link posted in the chat can't capture the owner's
+ * router or local services into the gallery data.
+ */
+export function isPrivateAddress(url) {
+  let u;
+  try { u = new URL(url); } catch { return true; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return true;
+  const h = u.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || !h.includes(".") && !h.includes(":")) return true;
+  const v4 = h.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)$/);
+  if (v4) {
+    const [a, b] = [Number(v4[1]), Number(v4[2])];
+    return a === 0 || a === 10 || a === 127 || a >= 224 || (a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 198 && (b === 18 || b === 19));
+  }
+  if (h.includes(":")) return h === "::1" || h === "::" || /^(fc|fd|fe8|fe9|fea|feb)/.test(h) || h.startsWith("::ffff:");
+  return false;
+}
+
+// One blank page per browser for the image hashes, opened on first use.
+const hashPages = new WeakMap();
+
 // 64-bit difference hash of an image (9×8 grayscale), computed on a blank page's canvas.
 async function dhashOf(browser, png) {
-  const page = await browser.newPage();
-  try {
+  if (!hashPages.has(browser)) hashPages.set(browser, browser.newPage());
+  const page = await hashPages.get(browser);
+  {
     return await page.evaluate(async (b64) => {
       const img = new Image();
       img.src = `data:image/png;base64,${b64}`;
@@ -108,8 +134,6 @@ async function dhashOf(browser, png) {
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) bits += lum(x, y) > lum(x + 1, y) ? "1" : "0";
       return BigInt(`0b${bits}`).toString(16).padStart(16, "0");
     }, png.toString("base64"));
-  } finally {
-    await page.close();
   }
 }
 
@@ -136,22 +160,25 @@ function frameable(headers) {
   return true;
 }
 
-async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName }) {
+async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName, allowPrivate }) {
   const { tap, ...options } = VIEWS[name];
-  const context = await browser.newContext({ ...options, ignoreHTTPSErrors: true });
+  // Certificate errors are not ignored: a visitor's browser would refuse the page too.
+  const context = await browser.newContext(options);
   const page = await context.newPage();
   await page.addInitScript(INIT);
   let errors = 0, failedRequests = 0;
   page.on("pageerror", () => errors++);
   const counted = new Set(["document", "script", "stylesheet", "fetch", "xhr"]);
   page.on("requestfailed", (r) => { if (counted.has(r.resourceType())) failedRequests++; });
-  page.on("response", (r) => { if (r.status() >= 400 && counted.has(r.request().resourceType()) && r.request() !== mainRequest) failedRequests++; });
-  let mainRequest = null;
+  // The page's own address answering 4xx/5xx is a blocked or broken site, not a failed request.
+  const isMain = (req) => req.isNavigationRequest() && req.frame() === page.mainFrame();
+  page.on("response", (r) => { if (r.status() >= 400 && counted.has(r.request().resourceType()) && !isMain(r.request())) failedRequests++; });
   try {
     // Wait for the page's content, then for "load" if it comes: a page that never finishes loading
     // (one stuck image) is still measured, and its speed scores low on its own.
     const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
-    mainRequest = response?.request() ?? null;
+    // A public link that redirects to this computer or its network is not measured or screenshot.
+    if (!allowPrivate && isPrivateAddress(page.url())) throw new Error("redirected to a private address");
     await page.waitForLoadState("load", { timeout: timeoutMs }).catch(() => {});
     await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(800);
@@ -201,19 +228,29 @@ async function measureView(browser, url, name, { shotsDir, timeoutMs, slugName }
   }
 }
 
-/** Measures one site. Never throws: a site that can't be opened comes back `offline`. */
-export async function measureSite(browser, url, { shotsDir, timeoutMs = 30000 } = {}) {
+/**
+ * Measures one site. Never throws: a site that can't be opened comes back `offline`.
+ * `allowPrivate` is for the tests only, whose pages are served from this computer.
+ */
+export async function measureSite(browser, url, { shotsDir, timeoutMs = 30000, allowPrivate = false } = {}) {
   mkdirSync(shotsDir, { recursive: true });
   const slugName = createHash("sha1").update(url).digest("hex").slice(0, 12);
-  const opts = { shotsDir, timeoutMs, slugName };
-  const guard = (p) => Promise.race([p, new Promise((r) => setTimeout(() => r({ status: "offline", error: "timed out" }), timeoutMs * 2 + 20000))]);
+  const opts = { shotsDir, timeoutMs, slugName, allowPrivate };
+  if (!allowPrivate && isPrivateAddress(url)) return { status: "offline", error: "not a public web address" };
+  // A view that hangs past its limit counts as offline; the timer is cleared either way, so it
+  // doesn't keep the script running after the last site.
+  const guard = (p) => {
+    let timer;
+    const late = new Promise((r) => { timer = setTimeout(() => r({ status: "offline", error: "timed out" }), timeoutMs * 2 + 20000); });
+    return Promise.race([p, late]).finally(() => clearTimeout(timer));
+  };
   const desktop = await guard(measureView(browser, url, "desktop", opts));
   if (desktop.status === "offline") return { status: "offline", error: desktop.error };
   const phone = await guard(measureView(browser, url, "phone", opts));
   if (phone.status === "offline") return { status: "offline", error: phone.error };
   const r = desktop.read;
   const base = { title: r.title, description: stripContacts(r.description), embeddable: frameable(desktop.headers) };
-  if (desktop.status === "blocked") return { status: "blocked", ...base };
+  if (desktop.status === "blocked" || phone.status === "blocked") return { status: "blocked", ...base };
   const raw = { desktop: desktop.raw, phone: phone.raw };
   const words = stripContacts(r.text).split(" ");
   return {
@@ -243,7 +280,13 @@ async function pool(items, n, fn) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
   const data = path.join(root, "data/gallery");
-  const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+  const args = process.argv.slice(2);
+  const unknown = args.filter((a, i) => a !== "--only" && args[i - 1] !== "--only");
+  const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
+  if (unknown.length || (args.includes("--only") && (!only || only.startsWith("--")))) {
+    console.error("Usage: node tools/gallery/measure.mjs [--only <url>[,<url>…]]");
+    process.exit(1);
+  }
   const { links } = JSON.parse(readFileSync(path.join(data, "links.json"), "utf8"));
   const onlyList = only ? only.split(",") : null;
   const urls = links.map((l) => l.url).filter((u) => !onlyList || onlyList.includes(u));

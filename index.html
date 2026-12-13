@@ -16,6 +16,8 @@
     function loadGA() {
       if (loaded) return;
       loaded = true;
+      // A browser asking not to be tracked (Global Privacy Control or Do Not Track) is not counted.
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RVSZ0QWH35';
@@ -28,6 +30,7 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Learn Claude, hands on | learning-today.com</title>
 <meta name="description" content="Learn Claude by using it: a path from your first chat to AI agents, with the PIAIC Batch 91 course, the links the class admins posted, and the websites the class built.">
 <link rel="canonical" href="https://learning-today.com/">
@@ -195,7 +198,7 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
 .class-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6rem; margin-block-end: 1.6rem; }
 .mini-doc { display: flex; flex-direction: column; gap: 0.6rem; }
 .mini-doc .shot { margin-block-end: 0.6rem; }
-.mini-doc h3 { font-size: 1.4rem; font-weight: 800; line-height: 1.1; }
+.mini-doc h4 { font-family: var(--serif); letter-spacing: 0.01em; text-transform: uppercase; font-size: 1.4rem; font-weight: 800; line-height: 1.1; margin: 0; }
 .mini-doc p:not(.mono) { color: var(--mute); font-size: 0.97rem; }
 .mini-doc .btn { align-self: flex-start; margin-block-start: auto; }
 
@@ -374,14 +377,14 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
         </div>
       </article>
 
-      <h3 class="group-title">Class material</h3>
+      <h3 class="group-title">Class material</h4>
       <div class="class-grid">
         <article class="mini-doc">
           <a class="shot" href="https://claude.ai/artifact/HjZE9nV8mndGoQ27uruEea?sk=e3GCNOAtwTOfj25IwDJLtQ" target="_blank" rel="noopener">
             <picture><source type="image/webp" srcset="assets/previews/class-quest-360.webp 360w, assets/previews/class-quest-480.webp 480w, assets/previews/class-quest-640.webp 640w, assets/previews/class-quest-800.webp 800w, assets/previews/class-quest.webp 960w" sizes="(max-width: 860px) calc(100vw - 40px), 324px"><img src="assets/previews/class-quest.jpg" width="960" height="600" loading="lazy" alt="AI Worker Quest: a game with a pixel robot guide called Bitto, teaching Chapter 1 by playing"></picture>
           </a>
           <p class="mono">Chapter 1 game</p>
-          <h3>AI Worker Quest</h3>
+          <h4>AI Worker Quest</h4>
           <p>A game that teaches Chapter 1 in easy words. Eight levels, each hiding a secret code, then a 10-question final quiz. Ranks run from Naya Musafir to AI Ustaad.</p>
           <a class="btn solid sm" href="https://claude.ai/artifact/HjZE9nV8mndGoQ27uruEea?sk=e3GCNOAtwTOfj25IwDJLtQ" target="_blank" rel="noopener">Play the Quest</a>
         </article>
@@ -390,7 +393,7 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
             <picture><source type="image/webp" srcset="assets/previews/coding-agents-practical-360.webp 360w, assets/previews/coding-agents-practical-480.webp 480w, assets/previews/coding-agents-practical-640.webp 640w, assets/previews/coding-agents-practical-800.webp 800w, assets/previews/coding-agents-practical.webp 960w" sizes="(max-width: 860px) calc(100vw - 40px), 324px"><img src="assets/previews/coding-agents-practical.jpg" width="960" height="600" loading="lazy" alt="Title slide: Build a website with a coding agent, showing a terminal running OpenCode beside the finished page"></picture>
           </a>
           <p class="mono">Class 5 slides, 15 Nov</p>
-          <h3>Build a website with a coding agent</h3>
+          <h4>Build a website with a coding agent</h4>
           <p>20 slides on moving the AI into a folder on your own computer. Install Node.js, pick Claude Code or OpenCode, install it with npm, then give it one brief and open the website it builds.</p>
           <a class="btn solid sm" href="https://claude.ai/artifact/VoK6WtACCqGsijNXs4SS1K?sk=tYgJe9077QHkcGowqUkmTA" target="_blank" rel="noopener">Open the slides</a>
         </article>
@@ -399,7 +402,7 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
             <picture><source type="image/webp" srcset="assets/previews/claude-2-practical-360.webp 360w, assets/previews/claude-2-practical-480.webp 480w, assets/previews/claude-2-practical-640.webp 640w, assets/previews/claude-2-practical-800.webp 800w, assets/previews/claude-2-practical.webp 960w" sizes="(max-width: 860px) calc(100vw - 40px), 324px"><img src="assets/previews/claude-2-practical.jpg" width="960" height="600" loading="lazy" alt="Title slide of Claude and ChatGPT 2.0, the practical class: from download to handing AI a whole job"></picture>
           </a>
           <p class="mono">Class 5 slides, 15 Nov</p>
-          <h3>Claude and ChatGPT 2.0: the practical</h3>
+          <h4>Claude and ChatGPT 2.0: the practical</h4>
           <p>23 slides from downloading Claude to handing AI a whole job. Write a brief, let the AI work on your files, check the result. Pick a practice lab: Brightline's payment run or the Big Shaadi payment day.</p>
           <a class="btn solid sm" href="https://claude.ai/artifact/77bKtX6VwqtNxNvx39wAVy?sk=DzBLtP6Nli-szRNlP3bJbg" target="_blank" rel="noopener">Open the slides</a>
         </article>
@@ -468,19 +471,19 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
     <div class="wrap">
       <div class="section-head">
         <h2>Class resources</h2>
-        <p>Two documents built from the Batch 91 group, updated 22 Nov 2026. Open them on any device.</p>
+        <p>Two documents built from the Batch 91 group chat: the links up to 15 Nov 2026, the websites up to 9 Dec 2026. Open them on any device.</p>
       </div>
       <div class="docs">
         <article class="doc">
           <p class="mono">For every student</p>
-          <p class="big" aria-hidden="true">43</p>
+          <p class="big">43</p>
           <h3>Links shared in Class</h3>
           <p>Every link the class admins shared, with the story behind it from the chat: what to read, what to watch, what to submit. The 16 that matter most are starred.</p>
           <a class="btn solid" href="admin-links.html">Open Links shared in Class</a>
         </article>
         <article class="doc students">
           <p class="mono">Made by the class</p>
-          <p class="big" aria-hidden="true">210</p>
+          <p class="big">210</p>
           <h3>Student websites</h3>
           <p>The websites students built on Lovable and other platforms. Live previews, a search box, and a score out of 100 for concept, uniqueness, design and usability.</p>
           <a class="btn green" href="student-websites.html">Open the student websites</a>
@@ -503,7 +506,7 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
     </ul>
   </div>
 </footer>
-<script src="site.js?v=2026-11-27a" defer></script>
+<script src="site.js?v=2026-12-13" defer></script>
 <script>
 /* Hero prompt demo: types each prompt, shows its result, then moves on. Hover or keyboard focus
    pauses it; the link follows the prompt on screen. With reduced motion it stays on the first prompt. */
@@ -517,8 +520,8 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
   var steps = [
     { p: 'make a 45-second video on how plants make food', w: ['Writing a six-scene script', 'Drawing the characters in code', 'Recording a calm voiceover', 'Adding music and soft sound effects'], d: 'Rendered plants-photosynthesis.mp4 (45 s)', href: 'make-videos-with-claude.html', label: 'See a video Claude made from one plain-English prompt' },
     { p: 'build my first website', w: ['Planning the pages', 'Choosing colours and fonts', 'Writing the layout', 'Checking it on a phone'], d: 'Your site is live', href: 'student-websites.html', label: 'See the websites students built with AI' },
-    { p: 'make a game from chapter 1', w: ['Reading Chapter 1', 'Planning the game', 'Writing the game code', 'Testing it in the browser'], d: 'Class Quest is ready to play', href: '#batch-91', label: 'See the Batch 91 course, including Class Quest' },
-    { p: 'set up claude code on my laptop', w: ['Checking your computer', 'Installing Claude Code', 'Opening your project folder'], d: 'Claude Code is ready', href: '#batch-91', label: 'See the Batch 91 course, including Claude Code setup' }
+    { p: 'make a game from chapter 1', w: ['Reading Chapter 1', 'Planning the game', 'Writing the game code', 'Testing it in the browser'], d: 'Class Quest is ready to play', href: '#core', label: 'See the class material, including the Class Quest game' },
+    { p: 'set up claude code on my laptop', w: ['Checking your computer', 'Installing Claude Code', 'Opening your project folder'], d: 'Claude Code is ready', href: '#learn', label: 'See the path for learning Claude, including Claude Code' }
   ];
   var i = 0, n = steps[0].p.length, k = 99, phase = 'hold', paused = false, timer;
   // Add output lines until `count` are showing (work lines, then the result). Only new lines fade in.
@@ -544,7 +547,8 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
   demo.addEventListener('blur', function () { pause(false); });
   function show(step) { demo.href = step.href; demo.setAttribute('aria-label', step.label); }
   function tick() {
-    if (paused || document.hidden) { timer = setTimeout(tick, 400); return; }
+    if (paused) { timer = setTimeout(tick, 400); return; }
+    if (document.hidden) { timer = null; return; }
     var s = steps[i], wait;
     if (phase === 'type') {
       n++; typed.textContent = s.p.slice(0, n);
@@ -561,6 +565,10 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
     timer = setTimeout(tick, wait);
   }
   timer = setTimeout(tick, 2600);
+  // A hidden tab stops the demo outright (no timer at all) and picks it up when shown again.
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && timer === null) timer = setTimeout(tick, 400);
+  });
 })();
 </script>
 </body>

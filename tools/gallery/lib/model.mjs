@@ -10,6 +10,8 @@ export const KINDS = ["App or game", "Business", "Food & drink", "Learning", "Ot
 /** One spelling per site: https, no "www.", no query or fragment, no trailing slash. */
 export function normaliseUrl(raw) {
   const u = new URL(String(raw).trim());
+  // Only web pages: a javascript:, data: or file: address must never end up as a card's link.
+  if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error(`not a web address: ${raw}`);
   const host = u.hostname.toLowerCase().replace(/^www\./, "");
   const path = u.pathname.replace(/\/+$/, "");
   return `https://${host}${u.port ? `:${u.port}` : ""}${path}`;

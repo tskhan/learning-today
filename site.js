@@ -17,7 +17,9 @@
    It is a classic script, not a module, so the pages also work when opened from disk. */
 (function () {
   /* Popover polyfill, loaded only where the browser has no native popover. It is served from this
-     site (assets/vendor, BSD-3-Clause licence alongside) rather than a CDN, so nobody else can change it. */
+     site (assets/vendor, BSD-3-Clause licence alongside) rather than a CDN, so nobody else can change it.
+     import() resolves next to this script, whatever page loaded it, and keeps the polyfill's own
+     top-level names out of the page's global scope (a plain script tag would not). */
   if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
     import('./assets/vendor/popover-polyfill-0.5.2.min.js');
   }
@@ -50,8 +52,9 @@
     requestAnimationFrame(function () { header.classList.remove('is-measuring'); });
   }
 
+  /* Only the header is watched: measuring toggles the menu's own size, so watching the menu too
+     made every measurement report itself again. Font loads are handled below. */
   new ResizeObserver(function () { update(false); }).observe(header);
-  new ResizeObserver(function () { update(false); }).observe(menu);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { update(true); });
   /* The fonts load without blocking, so the header may first be measured in the fallback font.
      Measure again once the real fonts have swapped in, and once everything has loaded. */
@@ -134,7 +137,8 @@
   var reveal = Array.prototype.filter.call(document.querySelectorAll(REVEAL), function (el) {
     return !el.closest('.card, .site-header, .site-footer');
   });
-  watch(reveal, 0.15, function (entry) {
+  /* A tiny threshold: an element taller than the screen can never be 15% visible, and stayed hidden. */
+  watch(reveal, 0.01, function (entry) {
     if (!startsBelow(entry)) return false;
     entry.target.style.opacity = '0';
     hidden.push(entry.target);

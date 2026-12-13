@@ -49,9 +49,11 @@ export function mergeState(scores, measurements, judgments, today) {
         if (s.judged && !judgments[url]) s.rejudge = true;
       }
       if (m.title || m.description) {
-        if (m.title !== s.title || m.description !== s.description) delete s.q;
-        s.title = m.title || s.title;
-        s.description = m.description ?? "";
+        // A page that lost its title or description this time keeps the saved one.
+        const title = m.title || s.title, description = m.description || s.description || "";
+        if (title !== s.title || description !== s.description) delete s.q;
+        s.title = title;
+        s.description = description;
       }
       s.embeddable = m.embeddable;
       s.status = "ok";

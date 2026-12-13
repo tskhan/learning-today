@@ -16,6 +16,8 @@
     function loadGA() {
       if (loaded) return;
       loaded = true;
+      // A browser asking not to be tracked (Global Privacy Control or Do Not Track) is not counted.
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
       var s = document.createElement('script');
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RVSZ0QWH35';
@@ -28,6 +30,7 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Page not found | learning-today.com</title>
 <meta name="description" content="This page isn't on learning-today.com. Try the home page, the links shared in class or the student websites.">
 <meta name="robots" content="noindex">
@@ -62,6 +65,7 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
 <link rel="stylesheet" href="/theme.css?v=2026-12-13">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the content</a>
 <header class="site-header">
   <div class="header-inner">
     <a class="site-logo" href="/index.html">
@@ -98,7 +102,7 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
   </div>
 </header>
 
-<main>
+<main id="main">
   <h1>Page not found</h1>
   <p class="updated">Error 404</p>
   <p>There's no page at this address. It may have been renamed, or the link may have a typing mistake.</p>
@@ -124,6 +128,6 @@ a:hover { background: var(--hot); color: var(--onhot); text-decoration-color: tr
     </ul>
   </div>
 </footer>
-<script src="/site.js?v=2026-11-27a" defer></script>
+<script src="/site.js?v=2026-12-13" defer></script>
 </body>
 </html>
