@@ -18,7 +18,7 @@
 (function () {
   /* Popover polyfill, loaded only where the browser has no native popover. It is served from this
      site (assets/vendor, BSD-3-Clause licence alongside) rather than a CDN, so nobody else can change it. */
-  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+  if (!('popover' in HTMLElement.prototype)) {
     import('./assets/vendor/popover-polyfill-0.5.2.min.js');
   }
 
@@ -131,8 +131,13 @@
         { duration: 700, easing: EASE, delay: i * 60, fill: 'backwards' }));
     });
   }
-  var reveal = Array.prototype.filter.call(document.querySelectorAll(REVEAL), function (el) {
-    return !el.closest('.card, .site-header, .site-footer');
+  var found = document.querySelectorAll(REVEAL), chosen = new Set(found);
+  /* Not inside cards or the header and footer, and not inside another element that rises (a heading
+     in a section head): it moves with its parent instead of rising twice. */
+  var reveal = Array.prototype.filter.call(found, function (el) {
+    if (el.closest('.card, .site-header, .site-footer')) return false;
+    for (var p = el.parentElement; p; p = p.parentElement) if (chosen.has(p)) return false;
+    return true;
   });
   /* A low threshold: an element taller than the screen can never be 15% visible, so it would stay hidden. */
   watch(reveal, 0.01, function (entry) {
@@ -189,12 +194,13 @@
       return false;
     }, function () { return true; });
     function watchList(list) {
-      watch([list], 0.1, function (entry) {
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.1) return true;
+      /* A low threshold: a long list (all 203 rows) can never be 10% visible. */
+      watch([list], 0.01, function (entry) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.01) return true;
         fill(list);
         return false;
       }, function (entry) {
-        if (entry.intersectionRatio < 0.1) return false;
+        if (entry.intersectionRatio < 0.01) return false;
         fill(list);
         return true;
       });

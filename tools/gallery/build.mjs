@@ -1,6 +1,6 @@
 /* Builds student-websites.html: merges this run's measurements and judgments into
    data/gallery/scores.json, works out every score and rank, renders the page from template.html,
-   updates the Student websites counts in index.html and README.md, and runs the gallery checker.
+   updates the Student websites counts (and the export date) in index.html and README.md, and runs the gallery checker.
    Nothing is written unless the checker passes.
 
    node tools/gallery/build.mjs
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { checkGallery } from "../check-student-gallery.mjs";
 import { colorOf, hostOf, platformOf } from "./lib/model.mjs";
 import { parsePage } from "./lib/parse-page.mjs";
-import { renderPage } from "./lib/render.mjs";
+import { longDate, renderPage } from "./lib/render.mjs";
 import { designScore, needsJudging, overallScore } from "./lib/score.mjs";
 import { uniquenessScores } from "./lib/unique.mjs";
 
@@ -128,7 +128,7 @@ export function toPageModel(scores, links, today = links.exportDate) {
   return { exportDate: links.exportDate, firstPosted: dates[0], lastPosted: dates.at(-1), cards };
 }
 
-/** Puts the new totals into index.html and README.md, at the places the checker reads. */
+/** Puts the new totals (and the export date) into index.html and README.md, at the places the checker reads. */
 function updateCounts(index, readme, model) {
   const total = model.cards.length;
   const lovable = model.cards.filter((c) => c.platform === "Lovable").length;
@@ -137,7 +137,8 @@ function updateCounts(index, readme, model) {
   const newReadme = readme
     .replace(/(Student websites\*\* \()\d+( sites)/, `$1${total}$2`)
     .replace(/(A gallery of the )\d+( websites students posted \()\d+( on Lovable, )\d+( on other platforms\))/, `$1${total}$2${lovable}$3${other}$4`)
-    .replace(/(holds all )\d+( cards)/, `$1${total}$2`);
+    .replace(/(holds all )\d+( cards)/, `$1${total}$2`)
+    .replace(/(\*\*Student websites:\*\* links students posted in the same group \(export of )[^)]+(\))/, `$1${longDate(model.exportDate)}$2`);
   return { index: newIndex, readme: newReadme };
 }
 

@@ -4,7 +4,7 @@ import path from "node:path";
 
 const root = path.resolve(__dirname, "../../..");
 const read = (file: string) => readFileSync(path.join(root, file), "utf8");
-const PAGES = ["index.html", "admin-links.html", "student-websites.html", "make-videos-with-claude.html", "privacy.html"];
+const PAGES = ["index.html", "admin-links.html", "student-websites.html", "make-videos-with-claude.html", "privacy.html", "404.html", "tools/gallery/template.html"];
 
 describe("main site links to the portal", () => {
   it.each(PAGES)("%s has exactly one Batch portal link in its menu", (file) => {

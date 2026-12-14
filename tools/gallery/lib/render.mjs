@@ -17,7 +17,7 @@ export const safeColor = (c) => (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(String(c))
 
 const slug = (platform) => platform.toLowerCase().replace(/\s+/g, "-");
 const dayMonth = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
-const longDate = (iso) => `${dayMonth(iso)} ${iso.slice(0, 4)}`;
+export const longDate = (iso) => `${dayMonth(iso)} ${iso.slice(0, 4)}`;
 
 function cardHtml(c, i, overallRank, rated) {
   const s = c.scores;
