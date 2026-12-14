@@ -26,9 +26,14 @@ export async function uploadImage(fd: FormData): Promise<AttachedImage | { error
 
   const supabase = await createClient();
   // At most MAX_UPLOADS_PER_HOUR uploads an hour per member, counted from their own folder.
-  const { data: recent } = await supabase.storage
+  const { data: recent, error: listError } = await supabase.storage
     .from(IMAGE_BUCKET)
     .list(member.id, { limit: MAX_UPLOADS_PER_HOUR, sortBy: { column: "created_at", order: "desc" } });
+  if (listError) {
+    // Without the count the limit can't be checked, so the upload waits rather than skipping it.
+    console.error("uploadImage: could not count recent uploads", listError);
+    return { error: "That picture couldn't be uploaded. Please try again." };
+  }
   const hourAgo = Date.now() - 60 * 60 * 1000;
   const lastHour = (recent ?? []).filter((o) => o.created_at && Date.parse(o.created_at) > hourAgo).length;
   if (lastHour >= MAX_UPLOADS_PER_HOUR) return { error: "You've added a lot of pictures in the last hour. Please try again later." };
@@ -43,10 +48,29 @@ export async function uploadImage(fd: FormData): Promise<AttachedImage | { error
   return { path, url };
 }
 
-/** Deletes a picture the member added and then removed before sending. Only their own. */
+/**
+ * Deletes a picture the member added and then removed before sending. Only their own, and never one
+ * a saved message, discussion, class or homework still shows (that is deleted when it's taken out
+ * of the saved item, or the item is deleted).
+ */
 export async function discardImage(path: string): Promise<void> {
   const member = await requireMember();
   if (!isImagePath(path, member.id)) return;
+  if (await pictureInUse(path)) return;
   // Stored with the server's key (uploadImage), so it is deleted the same way, own folder only.
   await createAdminClient().storage.from(IMAGE_BUCKET).remove([path]);
+}
+
+/** Whether any saved message, discussion, class summary or homework lists this picture. */
+async function pictureInUse(path: string): Promise<boolean> {
+  const admin = createAdminClient();
+  const list = [path];
+  const found = await Promise.all([
+    admin.from("posts").select("id").contains("images", list).limit(1),
+    admin.from("threads").select("id").contains("images", list).limit(1),
+    admin.from("classes").select("id").contains("summary_images", list).limit(1),
+    admin.from("homework").select("id").contains("images", list).limit(1),
+  ]);
+  // If it can't be checked, keep the file: an unused one is swept up later (unused_images()).
+  return found.some((r) => r.error !== null || (r.data?.length ?? 0) > 0);
 }

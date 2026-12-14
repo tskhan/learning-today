@@ -15,7 +15,7 @@ import { activateConfirmedJoiner, findUserByEmail, sendConfirmationCode } from "
 import { isConfirmationCode } from "@/lib/confirm-email";
 import { withinFormLimit } from "@/lib/form-limit";
 import { LOGIN_LIMIT, recordFailedLogin, tooManyFailedLogins } from "@/lib/login-throttle";
-import { forgetActivity, markActive } from "@/lib/session-idle-server";
+import { endRecovery, forgetActivity, inRecovery, markActive } from "@/lib/session-idle-server";
 
 const verifyPage = (email: string, extra = "") => `/verify-email?email=${encodeURIComponent(email)}${extra}`;
 
@@ -198,7 +198,8 @@ async function setNewPasswordNow(_prev: FormState, fd: FormData): Promise<FormSt
   if (password !== confirm) return { error: "The two passwords don't match." };
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) return { error: "Your reset link has expired. Request a new one from the login page." };
+  const userId = data?.claims?.sub;
+  if (!userId || !(await inRecovery(userId))) return { error: "Your reset link has expired. Request a new one from the login page." };
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     if (error.code === "same_password") return { error: "Choose a password different from your old one." };
@@ -207,6 +208,7 @@ async function setNewPasswordNow(_prev: FormState, fd: FormData): Promise<FormSt
     }
     return { error: "We couldn't save your new password. Please try again." };
   }
+  await endRecovery();
   await markActive();
   redirect("/?reset=1");
 }

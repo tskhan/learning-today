@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { adminClient, createMember, loginAs } from "../helpers/members";
+import { adminClient, createClassFixture, createMember, loginAs } from "../helpers/members";
 import { clearOutbox, sentEmails } from "../helpers/outbox";
 
 type Member = Awaited<ReturnType<typeof createMember>>;
@@ -137,4 +137,26 @@ test("the list shows 50 discussions at a time, with Show more", async ({ page })
   await expect(page.locator(".thread-list > li")).toHaveCount(50);
   await page.getByRole("link", { name: "Show more" }).click();
   await expect.poll(() => page.locator(".thread-list > li").count()).toBeGreaterThan(50);
+});
+
+test("mentioning a student in a draft class's question thread neither notifies nor emails them", async ({ page }) => {
+  const cls = await createClassFixture({ status: "draft" });
+  await adminClient().from("classes").update({ status: "published" }).eq("id", cls.classId);
+  await adminClient().from("classes").update({ status: "draft" }).eq("id", cls.classId);
+  const { data: t } = await adminClient().from("threads").select("id").eq("class_id", cls.classId).eq("is_class_thread", true).single();
+  const stamp = Date.now();
+  const student = await createMember({ name: `Sana Student${stamp}` });
+  const fellowAdmin = await createMember({ role: "admin", name: `Ali Admin${stamp}` });
+  const admin = await createMember({ role: "admin" });
+  await loginAs(page, admin, `/discussions/${t!.id}`);
+  await page.getByLabel("Your reply").click();
+  await page.keyboard.type(`Draft note for @${student.name} and @${fellowAdmin.name} `);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(page.locator("article.post", { hasText: "Draft note" })).toBeVisible();
+
+  await expect.poll(async () => (await sentEmails(fellowAdmin.email)).length, { timeout: 15_000 }).toBe(1);
+  expect(await sentEmails(student.email)).toHaveLength(0);
+  const { data } = await adminClient().from("notifications").select("user_id").eq("thread_id", t!.id).eq("kind", "mention");
+  expect(data).toEqual([{ user_id: fellowAdmin.id }]);
 });

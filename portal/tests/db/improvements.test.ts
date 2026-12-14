@@ -94,11 +94,12 @@ describe("portal improvements (24 Nov 2026)", () => {
     expect(back).toHaveLength(1);
   });
 
-  it("general threads that mention a draft class stay visible", async () => {
-    const cls = await createClassFixture({ status: "draft" });
+  it("general threads that mention a class stay visible if it goes back to draft", async () => {
+    const cls = await createClassFixture();
     const author = await createMember();
     const { data: t, error } = await author.client.from("threads").insert({ title: "About a draft", body_md: "Hi", class_id: cls.classId }).select("id").single();
     expect(error).toBeNull();
+    await adminClient().from("classes").update({ status: "draft" }).eq("id", cls.classId);
     const other = await createMember();
     const { data } = await other.client.from("threads").select("id").eq("id", t!.id);
     expect(data).toHaveLength(1);
