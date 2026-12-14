@@ -13,6 +13,9 @@ export { siteUrl } from "@/lib/site-url";
 
 export const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+export { batchKey } from "@/lib/batch-key";
+
+
 /**
  * Sends one batch (at most PER_CALL emails). Throws on a refusal or a timeout. The idempotency key
  * makes Resend ignore a repeat of the same batch within 24 hours, so a retry never double-sends.

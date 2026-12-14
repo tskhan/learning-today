@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { adminClient, createMember, loginAs } from "../helpers/members";
+import { makePng } from "../helpers/png";
 
 type Member = Awaited<ReturnType<typeof createMember>>;
 
@@ -100,6 +101,10 @@ test("reactions show at once; Escape closes the picker", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.getByRole("group", { name: "Reactions" })).toHaveCount(0);
   await expect(add).toBeFocused();
+  // a click elsewhere closes it too
+  await add.click();
+  await page.getByRole("heading", { level: 1 }).click();
+  await expect(page.getByRole("group", { name: "Reactions" })).toHaveCount(0);
   await add.click();
   await page.getByRole("button", { name: "React with 💡" }).click();
   await expect(page.getByRole("button", { name: "💡 1" })).toHaveAttribute("aria-pressed", "true");
@@ -169,4 +174,33 @@ test("logging out clears unsent drafts from the browser", async ({ page }) => {
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/login/);
   expect(await drafts()).toEqual([]);
+});
+
+test("Mark all as read clears the bell's count straight away", async ({ page }) => {
+  const m = await createMember();
+  const other = await createMember();
+  const t = await thread(m, `Bell ${Date.now()}`);
+  await other.client.from("posts").insert({ thread_id: t, body_md: "An answer" });
+  await loginAs(page, m, "/notifications");
+  const bell = page.getByRole("link", { name: /Notifications/ }).first();
+  await expect(bell).toHaveAccessibleName("Notifications, 1 new");
+  await page.getByRole("button", { name: "Mark all as read" }).click();
+  await expect(bell).toHaveAccessibleName("Notifications");
+});
+
+test("choosing a reply to quote keeps the text and pictures already added", async ({ page }) => {
+  const m = await createMember();
+  const other = await createMember();
+  const t = await thread(m, `Quote keeps ${Date.now()}`);
+  await other.client.from("posts").insert({ thread_id: t, body_md: "Worth quoting" });
+  await loginAs(page, m, `/discussions/${t}`);
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Your reply").click();
+  await page.keyboard.type("My answer");
+  await page.locator("#reply-form input[type=file]").setInputFiles({ name: "a.png", mimeType: "image/png", buffer: makePng(320, 200, [196, 95, 0]) });
+  await expect(page.locator("#reply-form .attachments img")).toHaveCount(1);
+  await page.locator("article.post", { hasText: "Worth quoting" }).getByRole("link", { name: "Reply" }).click();
+  await expect(page.getByText("Replying to")).toBeVisible();
+  await expect(page.locator("#reply-form .attachments img")).toHaveCount(1);
+  await expect(page.getByLabel("Your reply")).toContainText("My answer");
 });

@@ -1,6 +1,6 @@
 import "server-only";
 import { allRows } from "@/lib/all-rows";
-import { BETWEEN_CALLS_MS, FROM, PER_CALL, pause, sendBatch, siteUrl as portalUrl } from "@/lib/resend";
+import { batchKey, BETWEEN_CALLS_MS, FROM, PER_CALL, pause, sendBatch, siteUrl as portalUrl } from "@/lib/resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { buildReminderEmail, reminderContent } from "@/lib/reminder-email";
 import { timeKey } from "@/lib/session-idle";
@@ -108,7 +108,7 @@ export async function sendReminders(now: Date = new Date()): Promise<ReminderRes
     if (!batch.length) continue;
     try {
       if (sent > 0) await pause(BETWEEN_CALLS_MS);
-      await sendBatch(key, batch.map((e) => e.mail), `reminders-${now.toISOString()}-${i}`);
+      await sendBatch(key, batch.map((e) => e.mail), batchKey(`reminders-${now.toISOString().slice(0, 10)}`, batch.map((e) => e.id)));
       sent += batch.length;
     } catch (e) {
       // Undo the claim so the next run tries these members again.

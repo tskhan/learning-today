@@ -116,7 +116,7 @@ function LinkDialog({ open, value, hasLink, onChange, onCancel, onRemove, onSave
               inputMode="url"
               placeholder="https://…"
               value={value}
-              autoFocus
+              data-autofocus
               onChange={(e) => onChange(e.target.value)}
               onKeyDown={(e) => {
                 // This box sits inside the message form: Enter saves the link, not the message.

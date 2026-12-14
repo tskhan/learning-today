@@ -58,6 +58,7 @@ test("pictures open large in the page: magnifier on hover, arrows, Esc and click
 
   await first.click();
   const viewer = page.getByRole("dialog", { name: "Picture 1 of 2" });
+  await expect(viewer.getByRole("button", { name: "Close" })).toBeFocused();
   await expect(viewer).toBeVisible();
   await expect(viewer.getByRole("img", { name: "Picture 1 of 2" })).toBeVisible();
   await page.keyboard.press("ArrowRight");

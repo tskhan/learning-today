@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { logOut, signOutAfterIdle } from "@/app/(auth)/actions";
 import { IDLE_LIMIT_MS } from "@/lib/session-idle";
+import { clearDrafts } from "@/lib/drafts";
 import { useModal } from "./Modal";
 
 const WARN_AT = IDLE_LIMIT_MS - 60_000; // a minute before signing out
@@ -67,6 +68,7 @@ export function SessionTimeout() {
       const idle = Date.now() - Math.max(lastActive.current, readShared());
       if (idle >= IDLE_LIMIT_MS && !leaving.current) {
         leaving.current = true;
+        clearDrafts();
         void signOutAfterIdle(window.location.pathname + window.location.search);
       } else {
         setWarning(idle >= WARN_AT);
@@ -79,14 +81,14 @@ export function SessionTimeout() {
   }, [pathname]);
 
   return (
-    <dialog ref={dialog} className="modal" aria-labelledby={titleId}>
+    <dialog ref={dialog} className="modal" aria-labelledby={titleId} {...({ closedby: "any" } as object)}>
       {warning ? (
         <>
           <h2 id={titleId}>You&apos;ll be signed out soon</h2>
           <p>You haven&apos;t done anything for 29 minutes, so the portal will sign you out in 1 minute to keep your account safe.</p>
           <div className="modal-actions">
-            <button type="button" className="btn-quiet" onClick={() => void logOut()}>Sign out</button>
-            <button type="button" className="btn" onClick={stay} autoFocus>Stay signed in</button>
+            <button type="button" className="btn-quiet" onClick={() => { clearDrafts(); void logOut(); }}>Sign out</button>
+            <button type="button" className="btn" onClick={stay} data-autofocus>Stay signed in</button>
           </div>
         </>
       ) : null}

@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { buildClassEmail } from "@/lib/class-email";
 import { allRows } from "@/lib/all-rows";
 import { userEmails } from "@/lib/user-emails";
-import { BETWEEN_CALLS_MS, FROM, PER_CALL, pause, sendBatch, siteUrl as portalUrl } from "@/lib/resend";
+import { batchKey, BETWEEN_CALLS_MS, FROM, PER_CALL, pause, sendBatch, siteUrl as portalUrl } from "@/lib/resend";
 
 
 export type NotifyResult =
@@ -40,7 +40,7 @@ export async function notifyNewClass(classId: number, opts: { exclude?: string }
   }
   const admin = createAdminClient();
   const claimedAt = new Date().toISOString();
-  const { data: cls } = await admin
+  const { data: cls, error: claimError } = await admin
     .from("classes")
     .update({ notified_at: claimedAt })
     .eq("id", classId)
@@ -48,6 +48,7 @@ export async function notifyNewClass(classId: number, opts: { exclude?: string }
     .is("notified_at", null)
     .select("number, title, class_date, summary_md, homework(id, title, deadline, position)")
     .maybeSingle<ClassRow>();
+  if (claimError) return { status: "failed", reason: claimError.message };
   if (!cls) {
     const { data: row } = await admin.from("classes").select("status").eq("id", classId).maybeSingle();
     return { status: "skipped", reason: row?.status === "published" ? "already-sent" : "not-published" };
@@ -82,7 +83,7 @@ export async function notifyNewClass(classId: number, opts: { exclude?: string }
       }));
       if (i > 0) await pause(BETWEEN_CALLS_MS);
       try {
-        await sendBatch(key, batch, `class-${classId}-${claimedAt}-${i}`);
+        await sendBatch(key, batch, batchKey(`class-${classId}`, batch.map((b) => b.to[0])));
       } catch (e) {
         const detail = e instanceof Error ? e.message : String(e);
         console.error("notifyNewClass: Resend refused the emails", { classId, detail });

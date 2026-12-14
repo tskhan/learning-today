@@ -144,6 +144,8 @@ test("the portal warns a minute before signing out, and Stay signed in keeps you
   await page.clock.fastForward(29 * MIN + 1000);
   const dialog = page.getByRole("dialog", { name: "You'll be signed out soon" });
   await expect(dialog).toBeVisible();
+  // The safe choice has the focus, so pressing Enter by habit doesn't sign anyone out.
+  await expect(dialog.getByRole("button", { name: "Stay signed in" })).toBeFocused();
   // Opening the warning isn't activity: it stays up past the next check.
   await page.clock.fastForward(20_000);
   await expect(dialog).toBeVisible();
@@ -180,4 +182,18 @@ test("a prefetch header doesn't skip the security policy or the idle sign-out", 
   const idle = await page.request.get("/classes", { headers: prefetch, maxRedirects: 0 });
   expect(idle.status()).toBe(307);
   expect(idle.headers()["location"]).toMatch(/\/login\?.*timeout=1/);
+});
+
+test("being signed out after 30 idle minutes clears unsent drafts too", async ({ page }) => {
+  await page.clock.install();
+  const m = await createMember();
+  const { data: t } = await m.client.from("threads").insert({ title: `Idle draft ${Date.now()}`, body_md: "Q" }).select("id").single();
+  await loginAs(page, m, `/discussions/${t!.id}`);
+  await page.getByLabel("Your reply").click();
+  await page.keyboard.type("Half a thought");
+  const drafts = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("lt-draft:")));
+  await expect.poll(drafts).toHaveLength(1);
+  await page.clock.fastForward(31 * MIN);
+  await expect(page).toHaveURL(/\/login\?.*timeout=1/);
+  expect(await drafts()).toEqual([]);
 });

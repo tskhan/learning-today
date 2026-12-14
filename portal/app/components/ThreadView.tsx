@@ -230,9 +230,10 @@ export async function ThreadView({ threadId, member, showTitle = true, basePath,
           />
         </div>
       ))}
-      {/* Keyed by the number of replies, so the box starts empty again after a reply is posted. */}
+      {/* Keyed by the number of replies, so the box starts empty again after a reply is posted (but
+          not by the reply being quoted: choosing one keeps the text and pictures already added). */}
       <ReplyForm
-        key={`${replies.length}-${quoting?.id ?? ""}`}
+        key={replies.length}
         threadId={thread.id}
         memberId={member.id}
         returnTo={path}

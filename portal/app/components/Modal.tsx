@@ -5,7 +5,8 @@ import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react"
  * Opens and closes a native <dialog> as a modal. The browser then handles Esc, the mobile back
  * gesture, focus (kept inside, returned to the button that opened it) and makes the page inert.
  * `closedby="any"` also closes it on a click outside; Safari doesn't support that attribute yet,
- * so the same is done by hand there (press and release both outside the dialog's box).
+ * so the same is done by hand there (press and release both outside the dialog's box). The button
+ * marked `data-autofocus` gets the focus when it opens.
  */
 export function useModal(ref: RefObject<HTMLDialogElement | null>, open: boolean, onClose: () => void) {
   const onCloseRef = useRef(onClose);
@@ -16,7 +17,12 @@ export function useModal(ref: RefObject<HTMLDialogElement | null>, open: boolean
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // React's autoFocus runs while the dialog is still closed, so the browser would focus the
+      // first button instead (Sign out, Open original). Mark the right one with data-autofocus.
+      dialog.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [ref, open]);
 
@@ -26,7 +32,7 @@ export function useModal(ref: RefObject<HTMLDialogElement | null>, open: boolean
     const closed = () => onCloseRef.current();
     dialog.addEventListener("close", closed);
     let cleanupFallback = () => {};
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
+    if (dialog.getAttribute("closedby") === "any" && !("closedBy" in HTMLDialogElement.prototype)) {
       const outside = (e: PointerEvent) => {
         const r = dialog.getBoundingClientRect();
         return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -67,7 +73,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
           <h2 id={titleId}>{title}</h2>
           <p>{message}</p>
           <div className="modal-actions">
-            <button type="button" className="btn-quiet" autoFocus onClick={onCancel}>Cancel</button>
+            <button type="button" className="btn-quiet" data-autofocus onClick={onCancel}>Cancel</button>
             <button type="button" className="btn btn-danger-solid" onClick={onConfirm}>{confirmLabel}</button>
           </div>
         </>

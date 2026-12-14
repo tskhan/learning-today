@@ -58,7 +58,7 @@ export function ImageGallery({ urls, label = "Picture" }: { urls: string[]; labe
               <span id={titleId}>{name(index)}</span>
               <span className="row">
                 <a href={urls[index]} target="_blank" rel="noopener">Open original</a>
-                <button type="button" className="viewer-close" autoFocus onClick={() => setIndex(null)} aria-label="Close">×</button>
+                <button type="button" className="viewer-close" data-autofocus onClick={() => setIndex(null)} aria-label="Close">×</button>
               </span>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed link */}

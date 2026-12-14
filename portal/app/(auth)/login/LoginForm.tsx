@@ -1,4 +1,6 @@
 "use client";
+import { useEffect } from "react";
+import { clearDrafts } from "@/lib/drafts";
 import { useKeptActionState } from "@/app/components/useKeptActionState";
 import { logIn } from "../actions";
 import { FormMessage } from "@/app/components/FormMessage";
@@ -7,6 +9,9 @@ import { SubmitButton } from "@/app/components/SubmitButton";
 
 export function LoginForm({ next, formToken }: { next: string; formToken: string }) {
   const [state, action] = useKeptActionState(logIn, ["email"]);
+  // Whoever is at this device is signed out now: no unsent text from the last member stays in the
+  // browser (a message box being closed while signing out may have saved one just after it was cleared).
+  useEffect(() => clearDrafts(), []);
   return (
     <form action={action}>
       <FormMessage state={state} />
