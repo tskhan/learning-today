@@ -3,6 +3,7 @@
 # - portal: type check + ESLint, unit tests, and a production build.
 # - portal-full (only when started by hand, Actions → CI → Run workflow): the database and browser
 #   tests against a local Supabase, the same as `cd portal && npm test` on a computer.
+#   If a browser test fails, its screenshot and trace are uploaded as `playwright-results`.
 # Browser tests send email to the stand-in server (tests/helpers/resend-standin.mjs), never to Resend.
 name: CI
 
@@ -16,9 +17,11 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request replaces its running checks. Runs on main and runs started by hand
+# are never cancelled (a merge must not stop the database and browser tests someone started).
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   site:
