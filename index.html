@@ -65,24 +65,26 @@ a { color: inherit; }
 .pinned .tag { font: 700 0.75rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--hot); }
 .pinned p { margin: 0; flex: 1 1 22rem; }
 .pinned .btn { min-block-size: 40px; padding: 0.5rem 1.1rem; font-size: 0.9rem; }
-/* class table: date, what was covered, and the documents taught from */
-#classes .section-head, .classes { max-inline-size: 60rem; margin-inline: auto; }
-.classes { inline-size: 100%; border-collapse: separate; border-spacing: 0; margin-block-start: 1rem; border: 1px solid var(--line); background: var(--paper2); border-radius: 10px; overflow: hidden; font-size: 0.875rem; line-height: 1.4; }
-.classes th, .classes td { text-align: start; vertical-align: top; padding: 0.7rem 1.1rem; border-block-end: 1px solid var(--line); }
-.classes thead th { font: 700 0.6875rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); background: var(--card); padding-block: 0.5rem; }
-.classes td:first-child { white-space: nowrap; inline-size: 1%; padding-inline: 1.1rem; font: 600 0.85rem var(--sans); color: var(--hot); }
-.classes td:nth-child(2) { inline-size: 42%; }
-.classes td a { display: block; color: var(--hot); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
-.classes td a + a { margin-block-start: 0.25rem; }
-.classes td a:hover { text-decoration-thickness: 2px; }
-.classes tbody tr:last-child > * { border-block-end: 0; }
-.classes tr.no-class td, .classes tr.no-class td:first-child { color: var(--mute); }
-.classes tr.no-class td:nth-child(2) { font-style: italic; }
+/* class timeline: date, what was covered, and the documents taught from */
+.classes { list-style: none; margin: 0; padding: 0; border-block-end: 1px solid var(--line); }
+.classes li { display: grid; grid-template-columns: 6.5rem minmax(0, 1.15fr) minmax(0, 1fr); gap: 0.5rem 2rem; align-items: start; padding-block: 1.5rem; border-block-start: 1px solid var(--line); }
+.classes time { display: flex; align-items: baseline; gap: 0.4rem; font: 700 0.75rem/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.classes time b { min-inline-size: 2.3rem; font: 500 2.25rem/1 var(--serif); letter-spacing: 0; color: var(--hot); }
+.classes h3 { font-size: 1.35rem; line-height: 1.2; }
+.classes .keep { white-space: nowrap; }
+.classes p { margin-block-start: 0.4rem; color: var(--mute); }
+.classes .refs { display: grid; gap: 0.2rem; }
+#classes .refs a { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.25rem; color: var(--ink); font-size: 0.975rem; font-weight: 500; text-decoration: none; }
+#classes .refs a::after { content: "\2197" / ""; color: var(--hot); }
+#classes .refs a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 3px; }
+.classes .no-class { padding-block: 0.7rem; align-items: baseline; }
+.classes .no-class :is(time, b, p) { margin: 0; color: var(--mute); }
+.classes .no-class b { font-size: 1.25rem; }
 @media (max-width: 760px) {
-  .classes thead { position: absolute; clip-path: inset(50%); block-size: 1px; inline-size: 1px; overflow: hidden; }
-  .classes tr { display: block; padding: 0.6rem 0.9rem; border-block-end: 1px solid var(--line); }
-  .classes td { display: block; padding: 0.15rem 0; border: 0; inline-size: auto !important; }
-  .classes td::before { content: attr(data-label) ": "; font: 700 0.6875rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+  .classes li { grid-template-columns: 1fr; padding-block: 1.25rem; }
+  .classes .no-class { grid-template-columns: 6.5rem 1fr; }
+  .classes .refs { margin-block-start: 0.35rem; }
+  #classes .refs a { padding-block: 0.5rem; }
 }
 .hero { padding-block: var(--space-max) 0; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--space-max); align-items: stretch; }
@@ -318,23 +320,74 @@ main > section:last-child, .batch, section:has(+ .batch) { padding-block-end: va
     <div class="wrap">
       <div class="section-head">
         <h2 id="classes-title">Batch 91, so far</h2>
-        <p>Sunday classes since 18 Oct 2026 (no class on 29 Nov or 6 Dec). Click a reference to read or open the material taught in that class.</p>
+        <p>Every Sunday class since 18 October 2026, with the slides and chapters taught in each one.</p>
       </div>
-      <table class="classes" aria-labelledby="classes-title">
-        <thead><tr><th scope="col">Date</th><th scope="col">Covered</th><th scope="col">Reference material</th></tr></thead>
-        <tbody>
-          <tr><td data-label="Date"><time datetime="2026-10-18">18 Oct</time></td><td data-label="Covered">Intro to AI, LLMs and agents. Students build their first websites on Lovable.</td><td data-label="Reference material"><a href="https://docs.google.com/presentation/d/118LHEYY9VezecFmWQIVnVjbVDvseOJMxsZUe9W5oWwg/edit?usp=sharing" target="_blank" rel="noopener">Slides: Agentic AI Engineering, introductory session</a></td></tr>
-          <tr><td data-label="Date"><time datetime="2026-10-25">25 Oct</time></td><td data-label="Covered">First look at the book, The AI Agent Factory, second edition.</td><td data-label="Reference material"><a href="https://agentfactory.panaversity.org/" target="_blank" rel="noopener">The AI Agent Factory, second edition</a></td></tr>
-          <tr><td data-label="Date"><time datetime="2026-11-01">1 Nov</time></td><td data-label="Covered">Chapter 1: from chatbots to AI workers.</td><td data-label="Reference material"><a href="https://claude.ai/artifact/HjZE9nV8mndGoQ27uruEea?sk=e3GCNOAtwTOfj25IwDJLtQ" target="_blank" rel="noopener">Class Quest: AI Worker Quest, the Chapter 1 game</a></td></tr>
-          <tr><td data-label="Date"><time datetime="2026-11-08">8 Nov</time></td><td data-label="Covered">Chapter 1, continued.</td><td data-label="Reference material"><a href="https://claude.ai/artifact/HjZE9nV8mndGoQ27uruEea?sk=e3GCNOAtwTOfj25IwDJLtQ" target="_blank" rel="noopener">Class Quest: AI Worker Quest, the Chapter 1 game</a></td></tr>
-          <tr><td data-label="Date"><time datetime="2026-11-15">15 Nov</time></td><td data-label="Covered">Chapter 1: The New Way of Working, and coding agents: Claude Code and OpenCode setup.</td><td data-label="Reference material"><a href="https://claude.ai/artifact/77bKtX6VwqtNxNvx39wAVy?sk=DzBLtP6Nli-szRNlP3bJbg" target="_blank" rel="noopener">Claude 2.0 Practical, Chapter 1: The New Way of Working</a><a href="https://claude.ai/artifact/VoK6WtACCqGsijNXs4SS1K?sk=tYgJe9077QHkcGowqUkmTA" target="_blank" rel="noopener">Class slides: Claude Code and OpenCode setup</a></td></tr>
-          <tr><td data-label="Date"><time datetime="2026-11-22">22 Nov</time></td><td data-label="Covered">Chapter 2: Tour of the Apps, and the commands you can use in Claude.</td><td data-label="Reference material"><a href="https://claude.ai/artifact/77bKtX6VwqtNxNvx39wAVy?sk=DzBLtP6Nli-szRNlP3bJbg" target="_blank" rel="noopener">Claude 2.0 Practical, Chapter 2: Tour of the Apps</a></td></tr>
-          <tr class="no-class"><td data-label="Date"><time datetime="2026-11-29">29 Nov</time></td><td data-label="Covered">No class this Sunday.</td><td data-label="Reference material">No new material</td></tr>
-          <tr class="no-class"><td data-label="Date"><time datetime="2026-12-06">6 Dec</time></td><td data-label="Covered">No class this Sunday.</td><td data-label="Reference material">No new material</td></tr>
-          <tr><td data-label="Date"><time datetime="2026-12-13">13 Dec</time></td><td data-label="Covered">Chapter 3: the 10-80-10 operating rhythm. You set direction, AI does the work, you check it.</td><td data-label="Reference material"><a href="https://agentfactory.panaversity.org/ai-worker-paradigm/the-10-80-10-operating-rhythm/overview/" target="_blank" rel="noopener">Chapter 3: The 10-80-10 Operating Rhythm</a><a href="https://claude.ai/artifact/77bKtX6VwqtNxNvx39wAVy?sk=DzBLtP6Nli-szRNlP3bJbg" target="_blank" rel="noopener">Claude 2.0 Practical slides</a></td></tr>
-          <tr><td data-label="Date"><time datetime="2026-12-20">20 Dec</time></td><td data-label="Covered">Markdown, and AI fluency: the 4Ds (Delegation, Description, Discernment, Diligence). Project: build a portfolio website with OpenCode.</td><td data-label="Reference material"><a href="https://docs.google.com/presentation/d/1XLX5bs6kaCDQUZqIkXbnjCjBE7UBx0lAwBD_mGzJQ1Y/edit?usp=sharing" target="_blank" rel="noopener">Class slides: AI Fluency, the 4Ds</a><a href="https://agentfactory.panaversity.org/how-ai-works/ai-fluency/overview/" target="_blank" rel="noopener">Chapter 0.3: AI Fluency</a><a href="https://agentfactory.panaversity.org/how-ai-works/markdown/overview/" target="_blank" rel="noopener">Chapter 0.2: Markdown</a><a href="https://www.markdownguide.org/cheat-sheet/" target="_blank" rel="noopener">Markdown cheat sheet</a><a href="https://www.makeareadme.com/" target="_blank" rel="noopener">Make a README</a></td></tr>
-        </tbody>
-      </table>
+      <ol class="classes" aria-labelledby="classes-title">
+        <li>
+          <time datetime="2026-10-18"><b>18</b> Oct</time>
+          <div><h3>Intro to AI, LLMs and agents</h3><p>Students build their first websites on Lovable.</p></div>
+          <div class="refs">
+          <a href="https://docs.google.com/presentation/d/118LHEYY9VezecFmWQIVnVjbVDvseOJMxsZUe9W5oWwg/edit?usp=sharing" target="_blank" rel="noopener">Slides: Agentic AI Engineering, introductory session</a>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-10-25"><b>25</b> Oct</time>
+          <div><h3>First look at the book</h3><p>The AI Agent Factory, second edition.</p></div>
+          <div class="refs">
+          <a href="https://agentfactory.panaversity.org/" target="_blank" rel="noopener">The AI Agent Factory, second edition</a>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-11-01"><b>1</b> Nov</time>
+          <div><h3>Chapter 1: From Chatbots to AI Workers</h3></div>
+          <div class="refs">
+          <a href="https://claude.ai/artifact/HjZE9nV8mndGoQ27uruEea?sk=e3GCNOAtwTOfj25IwDJLtQ" target="_blank" rel="noopener">Class Quest: AI Worker Quest, the Chapter 1 game</a>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-11-08"><b>8</b> Nov</time>
+          <div><h3>Chapter 1, continued</h3></div>
+          <div class="refs">
+          <a href="https://claude.ai/artifact/HjZE9nV8mndGoQ27uruEea?sk=e3GCNOAtwTOfj25IwDJLtQ" target="_blank" rel="noopener">Class Quest: AI Worker Quest, the Chapter 1 game</a>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-11-15"><b>15</b> Nov</time>
+          <div><h3>Chapter 1: The New Way of Working</h3><p>Also coding agents: Claude Code and OpenCode setup.</p></div>
+          <div class="refs">
+          <a href="https://claude.ai/artifact/77bKtX6VwqtNxNvx39wAVy?sk=DzBLtP6Nli-szRNlP3bJbg" target="_blank" rel="noopener">Claude 2.0 Practical, Chapter 1: The New Way of Working</a>
+          <a href="https://claude.ai/artifact/VoK6WtACCqGsijNXs4SS1K?sk=tYgJe9077QHkcGowqUkmTA" target="_blank" rel="noopener">Class slides: Claude Code and OpenCode setup</a>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-11-22"><b>22</b> Nov</time>
+          <div><h3>Chapter 2: Tour of the Apps</h3><p>Also the commands you can use in Claude.</p></div>
+          <div class="refs">
+          <a href="https://claude.ai/artifact/77bKtX6VwqtNxNvx39wAVy?sk=DzBLtP6Nli-szRNlP3bJbg" target="_blank" rel="noopener">Claude 2.0 Practical, Chapter 2: Tour of the Apps</a>
+          </div>
+        </li>
+        <li class="no-class"><time datetime="2026-11-29"><b>29</b> Nov</time><p>No class this Sunday</p></li>
+        <li class="no-class"><time datetime="2026-12-06"><b>6</b> Dec</time><p>No class this Sunday</p></li>
+        <li>
+          <time datetime="2026-12-13"><b>13</b> Dec</time>
+          <div><h3>Chapter 3: The <span class="keep">10-80-10</span> Operating Rhythm</h3><p>You set direction, AI does the work, you check it.</p></div>
+          <div class="refs">
+          <a href="https://agentfactory.panaversity.org/ai-worker-paradigm/the-10-80-10-operating-rhythm/overview/" target="_blank" rel="noopener">Chapter 3: The 10-80-10 Operating Rhythm</a>
+          <a href="https://claude.ai/artifact/77bKtX6VwqtNxNvx39wAVy?sk=DzBLtP6Nli-szRNlP3bJbg" target="_blank" rel="noopener">Claude 2.0 Practical slides</a>
+          </div>
+        </li>
+        <li>
+          <time datetime="2026-12-20"><b>20</b> Dec</time>
+          <div><h3>Markdown and AI fluency</h3><p>The 4Ds: Delegation, Description, Discernment and Diligence. Project: build a portfolio website with OpenCode.</p></div>
+          <div class="refs">
+          <a href="https://docs.google.com/presentation/d/1XLX5bs6kaCDQUZqIkXbnjCjBE7UBx0lAwBD_mGzJQ1Y/edit?usp=sharing" target="_blank" rel="noopener">Class slides: AI Fluency, the 4Ds</a>
+          <a href="https://agentfactory.panaversity.org/how-ai-works/ai-fluency/overview/" target="_blank" rel="noopener">Chapter 0.3: AI Fluency</a>
+          <a href="https://agentfactory.panaversity.org/how-ai-works/markdown/overview/" target="_blank" rel="noopener">Chapter 0.2: Markdown</a>
+          <a href="https://www.markdownguide.org/cheat-sheet/" target="_blank" rel="noopener">Markdown cheat sheet</a>
+          <a href="https://www.makeareadme.com/" target="_blank" rel="noopener">Make a README</a>
+          </div>
+        </li>
+      </ol>
     </div>
   </section>
 
