@@ -7,7 +7,8 @@ import { readRepo } from "./helpers.mjs";
 const page = readRepo("student-websites.html");
 // The page is regenerated from links.json, so its expected numbers come from there too.
 const saved = JSON.parse(readRepo("data/gallery/links.json"));
-const lastPosted = saved.links.map((l) => l.lastPosted).sort().at(-1);
+// The page dates a site by when it was first posted, so a later repost does not count.
+const lastPosted = saved.links.map((l) => l.firstPosted).sort().at(-1);
 
 test("parsePage reads the committed page", () => {
   const m = parsePage(page);
