@@ -174,8 +174,13 @@ export async function guardRequests(context, { trusted = [], resolve } = {}) {
   };
   await context.route("**/*", async (route) => {
     const req = route.request();
-    const ok = req.isNavigationRequest() ? await chainAllowed(req.url()) : await allowed(req.url());
-    return ok ? route.continue() : route.abort("blockedbyclient");
+    try {
+      const ok = req.isNavigationRequest() ? await chainAllowed(req.url()) : await allowed(req.url());
+      await (ok ? route.continue() : route.abort("blockedbyclient"));
+    } catch {
+      // The page closed while its request was being checked: refuse it, and let the run carry on.
+      await route.abort("blockedbyclient").catch(() => {});
+    }
   });
 }
 
