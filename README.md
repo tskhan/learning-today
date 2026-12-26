@@ -20,10 +20,10 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 
 ### The static site (frontend, GitHub Pages)
 
-- **Five pages** sharing one theme (`theme.css`) and one script (`site.js`): light and dark mode, condensed Oswald headings, one orange accent, links in running text underlined (not shown by colour alone), a share picture for WhatsApp and social previews, a page of its own for addresses that don't exist, and a header that shows its links inline when they fit and folds them into a menu when they do not.
+- **Six pages** sharing one theme (`theme.css`) and one script (`site.js`): light and dark mode, condensed Oswald headings, one orange accent, links in running text underlined (not shown by colour alone), a share picture for WhatsApp and social previews, a page of its own for addresses that don't exist, and a header that shows its links inline when they fit and folds them into a menu when they do not.
 - **Header:** **Sign-in** is the first menu item, outlined in orange so it stands out, followed by the Class resources dropdown, Core documents, Learn Claude, Make Videos with Claude, PIAIC Batch 91 and Enrol with PIAIC. On wide screens the bar is centred over the page content: the logo starts where the content starts and the menu ends in line with the content's buttons.
-- **Home page:** a hero with a typing demo, a pinned practice quiz, a **Batch 91 Portal** card right after the hero, the Batch 91 class timeline, five core documents with previews, a Learn Claude path, the five-quarter roadmap and Class resources.
-- **Links shared in Class**, **Student websites** (210 sites with live previews, search, kind-of-site filters, automated ratings and five rankings) and **Make Videos with Claude**, plus a privacy page that explains both the site and the portal.
+- **Home page:** a hero with a typing demo, a pinned link to the next class test, a **Batch 91 Portal** card right after the hero, the Batch 91 class timeline, five core documents with previews, a Learn Claude path, the five-quarter roadmap and Class resources.
+- **Exam 1 preparation**, **Links shared in Class**, **Student websites** (210 sites with live previews, search, kind-of-site filters, automated ratings and five rankings) and **Make Videos with Claude**, plus a privacy page that explains both the site and the portal.
 - **Student gallery generator** (`tools/gallery/`): after each WhatsApp export, the owner attaches the export in a Claude Code session; the session keeps only the links and dates (the file is deleted, never committed), measures every site, judges the new or changed ones from screenshots (no API key), builds the page and merges it once the checks pass. Unchanged sites keep their scores between exports. [`docs/student-gallery.md`](docs/student-gallery.md) sets the rules (every count, rank and filter is computed from the final list of cards; ranks count only rated sites) and `node tools/check-student-gallery.mjs` checks them.
 - Scroll reveals and count-ups (Web Animations API) that respect reduced motion, WebP images in several sizes with fallbacks, a sitemap, and `robots.txt` that keeps the portal source, `docs/` and the student gallery out of search.
 
@@ -56,8 +56,9 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 
 | Page | What it is |
 |---|---|
-| [`index.html`](index.html) | Landing page. A path for learning Claude, the PIAIC Batch 91 course details and five-quarter roadmap, five core documents with previews, and links to the two pages below. |
-| [`admin-links.html`](admin-links.html) | **Links shared in Class.** Every link the class admins posted in the Batch 91 group, each admin shown with a photo, with the story behind it from the chat and a description of the link itself. Repeated links are merged, important ones are starred, and the core course documents are labelled. It has download buttons for the Google Slides and Google Doc files, and a download for the practice CSV. |
+| [`index.html`](index.html) | Landing page. A path for learning Claude, the PIAIC Batch 91 course details and five-quarter roadmap, five core documents with previews, and links to the pages below. |
+| [`exam-prep.html`](exam-prep.html) | **Exam 1 preparation.** What the class's next test (PCAO-F Exam 1) covers, the book chapters to read, a five-step study plan, quick revision, and where to practise. |
+| [`admin-links.html`](admin-links.html) | **Links shared in Class.** The links the class admins posted in the Batch 91 group (from 23 Nov 2026 on, those useful for the course), each admin shown with a photo, with the story behind it from the chat and a description of the link itself. Repeated links are merged, important ones are starred, and the core course documents are labelled. It has download buttons for the Google Slides and Google Doc files, and a download for the practice CSV. |
 | [`student-websites.html`](student-websites.html) | A gallery of the 210 websites students posted (131 on Lovable, 79 on other platforms) with live previews, search, filters, and automated ratings out of 100 for concept, uniqueness, design and usability. Not indexed by search engines. |
 | [`make-videos-with-claude.html`](make-videos-with-claude.html) | **Make Videos with Claude.** A beginner's guide to making animated videos with Claude Code and Remotion skills: what to install, the one setup prompt, what to type for a first video, how the examples were built, tips and credits. Shows two example videos and the first video the guide walks you through. |
 | [`privacy.html`](privacy.html) | What the site collects, which other companies see a visit, and how to ask for a change or removal. |
@@ -68,6 +69,7 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 | File | Purpose |
 |---|---|
 | `index.html` | The landing page (see above). |
+| `exam-prep.html` | The Exam 1 preparation page (see above). When the teacher confirms the exam date, update the `.status` box here and the pinned note on `index.html`. |
 | `admin-links.html` | The Links shared in Class page (see above). The file keeps its original name so existing links keep working. |
 | `privacy.html` | The privacy page, linked from every page's footer. Says what the site collects (Google Analytics), which other companies see a visit (Google Fonts, the student site previews, outside links), and how to ask for a change or removal through GitHub issues. Update its date whenever the site's data use changes. |
 | `404.html` | The page GitHub Pages shows for any address that doesn't exist: the site's header and footer with links to the main pages. Not indexed. Every link and file in it is an absolute path (`/theme.css`, `/assets/...`), because it is served at whatever address was asked for. |
@@ -111,8 +113,8 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 
 ## Where the content comes from
 
-- **Course details:** the PIAIC programme page ([piaic.org](https://www.piaic.org)) and the Panaversity exam page for PCAO-F.
-- **Links shared in Class and the Batch 91 timeline:** an export of the class WhatsApp group (22 Nov 2026). Each link was matched to the conversation around it, and each document was opened and summarised.
+- **Course details:** the PIAIC programme page ([piaic.org](https://www.piaic.org)) and the Panaversity exam page for PCAO-F, which is also the source for the Exam 1 preparation page.
+- **Links shared in Class and the Batch 91 timeline:** an export of the class WhatsApp group (24 Dec 2026). Each link was matched to the conversation around it, and each document was opened and summarised.
 - **Student websites:** links students posted in the same group (export of 24 Dec 2026), plus one site added on request that was shared outside it. Titles and descriptions come from each site's own public page.
 - **Ratings:** each site was opened in headless Chrome at desktop and phone width and measured. The scores are **automated estimates, not a teacher's grade**. They read what a page does, not the effort or learning behind it.
 
