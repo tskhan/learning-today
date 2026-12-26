@@ -5,7 +5,7 @@ import { readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { isPrivateAddress, isPublicUrl, measureSite } from "../measure.mjs";
+import { guardRequests, isPrivateAddress, isPublicUrl, measureSite } from "../measure.mjs";
 
 const SITES = new URL("./fixtures/sites/", import.meta.url);
 const TYPES = { ".html": "text/html", ".svg": "image/svg+xml" };
@@ -167,4 +167,21 @@ test("a page's pictures, frames and redirects to this machine are never fetched"
   assert.equal(secretHits, 0);
   const r = await measureSite(browser, `${base}/redirect/`, { shotsDir, timeoutMs: 15000, trusted });
   assert.equal(r.status, "offline");
+});
+
+test("a request still being checked when its page closes is refused, without stopping the run", async () => {
+  const closed = () => { throw new Error("Target page, context or browser has been closed"); };
+  let handler;
+  const context = {
+    route: async (_, fn) => { handler = fn; },
+    request: { fetch: async () => ({ status: () => 200, headers: () => ({}), dispose: async () => closed() }) },
+  };
+  await guardRequests(context, { trusted: ["site.test"] });
+  const calls = [];
+  await handler({
+    request: () => ({ url: () => "https://site.test/", isNavigationRequest: () => true }),
+    continue: async () => { calls.push("continue"); },
+    abort: async () => { calls.push("abort"); closed(); },
+  });
+  assert.deepEqual(calls, ["abort"]);
 });
