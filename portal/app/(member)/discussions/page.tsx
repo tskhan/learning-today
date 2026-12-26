@@ -3,8 +3,9 @@ import Link from "next/link";
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatRelative } from "@/lib/time";
-import { TOPICS } from "@/lib/reactions";
+import { TOPICS, topicHref } from "@/lib/reactions";
 import { Avatar } from "@/app/components/Avatar";
+import { ExamPrepCard } from "@/app/components/ExamPrepCard";
 
 export const metadata: Metadata = { title: "Discussions" };
 
@@ -88,16 +89,32 @@ export default async function DiscussionsPage({ searchParams }: {
     return s ? `/discussions?${s}` : "/discussions";
   };
   const searching = Boolean(q || topic);
+  const examArea = topic === "Exam preparation";
 
   return (
     <div className="stack">
+      {examArea ? <p className="small"><Link href="/discussions">← All discussions</Link></p> : null}
       <div className="spread">
         <div>
-          <h1>Discussions</h1>
-          <p className="muted">Ask the batch anything. Most active first.</p>
+          <h1>{examArea ? "Exam preparation" : "Discussions"}</h1>
+          <p className="muted">
+            {examArea
+              ? "Ask anything about the exam, or share notes, links and tips with the batch."
+              : "Ask the batch anything. Most active first."}
+          </p>
         </div>
-        <Link className="btn" href="/discussions/new">New discussion</Link>
+        <Link className="btn" href={examArea ? topicHref("/discussions/new", "Exam preparation") : "/discussions/new"}>
+          {examArea ? "Ask or share" : "New discussion"}
+        </Link>
       </div>
+      {examArea ? (
+        <p className="notice">
+          New to the exam? The <a href="https://learning-today.com/exam-prep.html" target="_blank" rel="noopener">Exam 1 preparation page</a> has
+          what it covers, a study plan and practice questions.
+        </p>
+      ) : (
+        <ExamPrepCard />
+      )}
       {/* Keyed by the search, so "Clear" (a link, not a reload) also empties the boxes. */}
       <form key={`${q}\n${topic}`} className="discussion-search row" action="/discussions" role="search">
         {show ? <input type="hidden" name="show" value={show} /> : null}
@@ -124,7 +141,9 @@ export default async function DiscussionsPage({ searchParams }: {
         {threads.length === 0 ? (
           <div className="card">
             <p>
-              {searching
+              {examArea && !q && !show
+                ? "Nothing here yet. Ask the first question, or share something that helped you."
+                : searching
                 ? "No discussion matches that. Try other words, or start a new discussion."
                 : show === "unanswered"
                   ? "Every question has a reply. Nice work, batch."
