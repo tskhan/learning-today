@@ -1,0 +1,254 @@
+<!doctype html>
+<!-- exam-prep.html: preparation for the class's next test, PCAO-F Exam 1: format, syllabus with the book chapters, study plan, revision notes and practice links. Facts come from Panaversity's exam page; when the teacher confirms the exam date, update the .status box here and the pinned note on index.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google Analytics (GA4). The page view is queued at once, but the Google script itself
+     loads only after the page has finished loading (2.5 s later) or at the visitor's first
+     scroll, tap or key press, whichever comes first, so it does not slow the first paint. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-RVSZ0QWH35');
+  (function () {
+    /* Visitors who ask browsers not to track them (Global Privacy Control or Do Not Track) never load it. */
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+    var loaded = false;
+    function loadGA() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RVSZ0QWH35';
+      document.head.appendChild(s);
+    }
+    ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function (e) {
+      addEventListener(e, loadGA, { once: true, passive: true });
+    });
+    addEventListener('load', function () { setTimeout(loadGA, 2500); });
+  })();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam 1 preparation (PCAO-F) | learning-today.com</title>
+<meta name="description" content="Prepare for PCAO-F Exam 1 with PIAIC Batch 91: what the exam covers, the book chapters to read, a five-step study plan, and official practice questions.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Exam 1 preparation (PCAO-F)">
+<meta property="og:description" content="Prepare for PCAO-F Exam 1 with PIAIC Batch 91: what the exam covers, the book chapters to read, a five-step study plan, and official practice questions.">
+<meta property="og:url" content="https://learning-today.com/exam-prep.html">
+<meta property="og:image" content="https://learning-today.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="learning-today.com: Learn Claude by using it.">
+<meta property="og:site_name" content="learning-today.com">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learning-today.com/exam-prep.html">
+<style>
+/* Page styles for the exam page. Colours, fonts, header, buttons and footer come from theme.css. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.6 var(--sans); text-wrap: pretty; }
+main { inline-size: min(820px, 100% - 2.5rem); margin-inline: auto; padding-block: var(--space-max); }
+h1 { font-size: clamp(2.6rem, 8vw, 4.75rem); margin: 0.6rem 0 0; text-wrap: balance; }
+h2 { text-wrap: balance; margin-block-end: 0.75rem; }
+h3 { font-size: 1.35rem; line-height: 1.15; margin: 0; }
+.kicker { margin: 0; }
+.lede { max-inline-size: 58ch; margin-block: 1.25rem; font-size: 1.15rem; color: var(--mute); }
+.status { margin: 0 0 1.5rem; padding: 1rem 1.2rem; background: var(--paper2); border-inline-start: 4px solid var(--hot); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 1rem; margin-block: 2rem 0.75rem; }
+.stat { padding-block: 1rem; }
+.stat b { display: block; font-size: 2.4rem; line-height: 1.1; }
+.stat span, .small { font-size: 0.9rem; color: var(--mute); }
+.study { list-style: none; counter-reset: part; margin: 1.5rem 0 0; padding: 0; }
+.study > li { counter-increment: part; padding-block: 1.4rem; border-block-start: 1px solid var(--line); }
+.study h3::before { content: counter(part) ". "; color: var(--hot); }
+.study p { margin-block: 0.5rem; color: var(--mute); }
+.links { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+.links li { padding-block: 0.4rem; }
+.links span { margin-inline-start: 0.4rem; font-size: 0.85rem; color: var(--mute); }
+.links .done { padding: 0.1rem 0.5rem; border: 1px solid var(--line); white-space: nowrap; }
+.plan, .plain { margin: 1rem 0 0; padding-inline-start: 1.4rem; }
+:is(.plan, .plain) li { margin-block-end: 0.8rem; padding-inline-start: 0.3rem; }
+.plan li::marker { font-weight: 700; color: var(--hot); }
+.table-wrap { overflow-x: auto; }
+table { inline-size: 100%; border-collapse: collapse; }
+th, td { text-align: start; vertical-align: top; padding: 0.7rem 1rem 0.7rem 0; border-block-end: 1px solid var(--line); }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ededed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="assets/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fonts load without blocking the first paint; text shows in a fallback font for a moment, then swaps. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@300;400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@300;400;500;700&display=swap"></noscript>
+<link rel="stylesheet" href="theme.css?v=2026-12-13b">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="index.html">
+      <picture>
+        <source srcset="assets/logo-dark-1x.webp 1x, assets/logo-dark-2x.webp 2x, assets/logo-dark-3x.webp 3x" media="(prefers-color-scheme: dark)" type="image/webp">
+        <source srcset="assets/logo-dark.png" media="(prefers-color-scheme: dark)">
+        <source srcset="assets/logo-1x.webp 1x, assets/logo-2x.webp 2x, assets/logo-3x.webp 3x" type="image/webp">
+        <img src="assets/logo.png" width="219" height="50" alt="learning-today.com, home" fetchpriority="high">
+      </picture>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span>Menu</span>
+      </button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        <li><a class="portal-link" href="https://portal.learning-today.com/" rel="noopener" aria-label="Sign-in to the Batch 91 Portal">Sign-in</a></li>
+        <li class="menu-group">
+          <details>
+            <summary class="is-current">Class resources</summary>
+            <ul>
+              <li><a href="exam-prep.html" aria-current="page">Exam 1 preparation</a></li>
+              <li><a href="admin-links.html">Links shared in Class</a></li>
+              <li><a href="student-websites.html">Student websites</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="index.html#core">Core documents</a></li>
+        <li><a href="index.html#learn">Learn Claude</a></li>
+        <li><a href="make-videos-with-claude.html">Make Videos with Claude</a></li>
+        <li><a href="index.html#batch-91">PIAIC Batch 91</a></li>
+        <li><a href="https://portal.piaic.org/" rel="noopener">Enrol with PIAIC</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <p class="kicker">PIAIC Batch 91 &middot; PCAO-F Exam 1</p>
+  <h1>Prepare for <em>Exam 1</em></h1>
+  <p class="lede">The class's next test is Exam 1 of PCAO-F, Panaversity's Certified Associate: Foundations. This page says what it covers, what to read first and where to practise.</p>
+  <p class="status"><b>Exam date: not announced yet.</b> On 22 December Hamzah Syed said it would be &ldquo;probably the week after next week&rdquo;. On 24 December he told the class to prepare and said he will confirm the date. Watch the class group for it.</p>
+  <div class="actions">
+    <a class="btn solid" href="https://agentfactory.panaversity.org/appendices/exams/associate-foundations/basic-sample-exam/" target="_blank" rel="noopener">Take the sample exam</a>
+    <a class="btn ghost" href="https://agentfactory.panaversity.org/appendices/exams/associate-foundations/overview/#exam-1-basic-concepts-exam" target="_blank" rel="noopener">Read the official guide</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>35</b><span>Multiple-choice questions</span></div>
+    <div class="stat"><b>60</b><span>Minutes, on a computer</span></div>
+    <div class="stat"><b>1:43</b><span>Minutes per question</span></div>
+    <div class="stat"><b>26/35</b><span>Target in the sample exam</span></div>
+  </div>
+  <p class="small">Every question is a short work scenario. 26 of 35 is Panaversity's practice target, not a pass mark.</p>
+
+  <h2 id="study">What to study</h2>
+  <p>Exam 1 covers four parts of the book, and nothing else. Read them in this order.</p>
+  <p class="note"><b>Part I of the book is not in Exam 1.</b> That includes two chapters from class, From Chatbots to AI Workers and The 10-80-10 Operating Rhythm. They are tested in Exam 2. If time is short, study the list below first.</p>
+  <ol class="study">
+    <li>
+      <h3>Claude and ChatGPT 2.0</h3>
+      <p>Handing AI a whole job, setting its limits and checking the result. The four cases teach the judgment the questions ask for, so don't skip them.</p>
+      <ul class="links">
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/new-way-of-working/overview/" target="_blank" rel="noopener">The New Way of Working</a> <span class="done">In class, 15 Nov</span></li>
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/tour/overview/" target="_blank" rel="noopener">Tour of the Apps</a> <span class="done">In class, 22 Nov</span></li>
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/behind-the-screen/overview/" target="_blank" rel="noopener">Behind the Screen</a></li>
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/build-something/overview/" target="_blank" rel="noopener">Build Something</a></li>
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/case-1-nishas-ai-team/overview/" target="_blank" rel="noopener">Case 1: Nisha's AI Team</a></li>
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/case-2-nishas-first-client/overview/" target="_blank" rel="noopener">Case 2: Nisha's First Client</a></li>
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/case-3-nishas-firm/overview/" target="_blank" rel="noopener">Case 3: Nisha's Firm</a></li>
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/case-4-nishas-month-end/overview/" target="_blank" rel="noopener">Case 4: Nisha's Month-End</a></li>
+        <li><a href="https://agentfactory.panaversity.org/claude-and-chatgpt-2/architecture/overview/" target="_blank" rel="noopener">The Architecture</a> <span>Optional in the book, more technical</span></li>
+      </ul>
+    </li>
+    <li>
+      <h3>Part 0: How AI Works</h3>
+      <p>What happens inside the apps, and the four skills for working with them. Each chapter ends with a Check yourself page.</p>
+      <ul class="links">
+        <li><a href="https://agentfactory.panaversity.org/how-ai-works/what-ai-actually-is/overview/" target="_blank" rel="noopener">0.1 What AI Actually Is</a></li>
+        <li><a href="https://agentfactory.panaversity.org/how-ai-works/markdown/overview/" target="_blank" rel="noopener">0.2 Markdown</a> <span class="done">In class, 20 Dec</span></li>
+        <li><a href="https://agentfactory.panaversity.org/how-ai-works/ai-fluency/overview/" target="_blank" rel="noopener">0.3 AI Fluency: the 4Ds</a> <span class="done">In class, 20 Dec</span></li>
+        <li><a href="https://agentfactory.panaversity.org/how-ai-works/critical-thinking/overview/" target="_blank" rel="noopener">0.4 Critical Thinking and Judgment</a></li>
+      </ul>
+    </li>
+    <li>
+      <h3>Two short pages</h3>
+      <p>Where AI Workers came from and where they are going.</p>
+      <ul class="links">
+        <li><a href="https://agentfactory.panaversity.org/preface/" target="_blank" rel="noopener">Preface: The Text Box That Became a Worker</a></li>
+        <li><a href="https://agentfactory.panaversity.org/five-horizons/" target="_blank" rel="noopener">The Five Horizons</a></li>
+      </ul>
+    </li>
+  </ol>
+
+  <h2 id="plan">How to prepare</h2>
+  <ol class="plan">
+    <li><b>Sit the sample exam now, before you revise.</b> Sign in to the book first so your attempt is saved. You get a score for each topic area, and the page to read for every question you missed.</li>
+    <li><b>Read the pages you missed first.</b> Then work down the list above.</li>
+    <li><b>Do the Check yourself page</b> at the end of each chapter. It has flashcards and a final quiz round.</li>
+    <li><b>Try the work yourself in Claude or ChatGPT.</b> The questions describe real jobs, so practice helps more than memorising.</li>
+    <li><b>Sit the sample exam again with the clock on.</b> Aim for 26 of 35 or better. The real exam has different questions.</li>
+  </ol>
+
+  <h2 id="revise">Quick revision: the 4Ds</h2>
+  <p>Anthropic's exam guide says these four skills sit under every topic. The class studied them on 20 December.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Skill</th><th scope="col">In one word</th><th scope="col">Ask yourself</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Delegation</th><td>Decide</td><td>What should AI do, and what should stay with me?</td></tr>
+      <tr><th scope="row">Description</th><td>Explain</td><td>What does AI need to know to do this well?</td></tr>
+      <tr><th scope="row">Discernment</th><td>Check</td><td>Is the result good, and can I trust it?</td></tr>
+      <tr><th scope="row">Diligence</th><td>Own</td><td>Is this a responsible use, and will I answer for the result?</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="questions">How to choose the right answer</h2>
+  <p>The book finds five patterns behind the right answers in Anthropic's sample questions.</p>
+  <ul class="plain">
+    <li><b>Check with a separate source.</b> Asking the AI to confirm its own work is not a check.</li>
+    <li><b>Fix the part that changed.</b> If a setup that worked goes wrong, look for the old file, instruction or memory causing it.</li>
+    <li><b>Protect data before you share it.</b> Take out names and personal details before the upload, not after.</li>
+    <li><b>Match the action to the problem.</b> Be wary of answers that throw everything away or only switch to a stronger model.</li>
+    <li><b>Keep a person responsible.</b> AI drafts, and a person checks before the work goes out.</li>
+  </ul>
+
+  <h2 id="practice">Where to practise</h2>
+  <ul class="plain">
+    <li><b><a href="https://agentfactory.panaversity.org/appendices/exams/associate-foundations/basic-sample-exam/" target="_blank" rel="noopener">Official Exam 1 sample</a>.</b> 35 questions in 60 minutes, the same size as the real one. Start here.</li>
+    <li><b><a href="https://6b2abb5f4714eb5286f45a72--quiet-longma-22e230.netlify.app" target="_blank" rel="noopener">Class quiz: Claude and ChatGPT 2.0</a>.</b> 50 questions made by a class admin and shared on 22 December. It is not official, so check any answer you doubt against the book.</li>
+    <li><b><a href="https://docs.google.com/presentation/d/1XLX5bs6kaCDQUZqIkXbnjCjBE7UBx0lAwBD_mGzJQ1Y/edit?usp=sharing" target="_blank" rel="noopener">Class slides: AI Fluency, the 4Ds</a>.</b> Includes checkpoint questions with explained answers.</li>
+    <li><b><a href="https://github.com/panaversity/learn-ai-at-work" target="_blank" rel="noopener">The CCAO-F Bootcamp, steps 1 to 12</a>.</b> Hands-on practice for the Exam 1 topics. Its guide puts these steps at about 46 to 58 hours, so treat it as a longer route.</li>
+  </ul>
+
+  <h2 id="next">After Exam 1</h2>
+  <p>Exam 1 is a preparation step. Passing <b>Exam 2</b> is what earns the PCAO-F certification.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Exam</th><th scope="col">Size</th><th scope="col">Covers</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">PCAO-F Exam 1</th><td>35 questions, 60 minutes</td><td>The list on this page</td></tr>
+      <tr><th scope="row">PCAO-F Exam 2</th><td>70 questions, 120 minutes</td><td>Everything in Exam 1, plus <a href="https://agentfactory.panaversity.org/ai-worker-paradigm/overview/" target="_blank" rel="noopener">Part I</a> and <a href="https://agentfactory.panaversity.org/managing-ai-workers/overview/" target="_blank" rel="noopener">Part II</a>. Has its own <a href="https://agentfactory.panaversity.org/appendices/exams/associate-foundations/sample-exam/" target="_blank" rel="noopener">sample exam</a></td></tr>
+      <tr><th scope="row">CCAO-F (Anthropic, optional)</th><td>70 questions, 120 minutes</td><td>The 21 skills in <a href="https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946609/Claude_Certified_Associate_-_Foundations_Exam_Guide_Updated_Dec_7.pdf" target="_blank" rel="noopener">Anthropic's exam guide</a>. Only open to people at organisations in Anthropic's partner network</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">Checked against Panaversity's <a href="https://agentfactory.panaversity.org/appendices/exams/associate-foundations/overview/" target="_blank" rel="noopener">official exam page</a> on 26 December 2026. That page is the authority if anything differs.</p>
+</main>
+<footer class="site-footer">
+  <div class="foot">
+    <p>learning-today.com is an independent learner site. PIAIC and Anthropic run the official programme and exams; this site only points to them and records what one class has covered.</p>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="exam-prep.html">Exam 1 preparation</a></li>
+      <li><a href="admin-links.html">Links shared in Class</a></li>
+      <li><a href="student-websites.html">Student websites</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="https://www.piaic.org" rel="noopener">piaic.org</a></li>
+      <li><a href="https://agentfactory.piaic.org/" rel="noopener">The AI Agent Factory</a></li>
+      <li><a href="https://claude.com/download" rel="noopener">Claude</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="site.js?v=2026-12-13b" defer></script>
+</body>
+</html>
