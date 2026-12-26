@@ -5,9 +5,9 @@ import { FormMessage } from "@/app/components/FormMessage";
 import { SubmitButton } from "@/app/components/SubmitButton";
 import { Composer } from "@/app/components/Composer";
 import { keptImages } from "@/app/components/keptImages";
-import { TOPICS } from "@/lib/reactions";
+import { TOPICS, type Topic } from "@/lib/reactions";
 
-export function NewThreadForm({ classes, defaultClassId, mentionNames, memberId }: { classes: Array<{ id: number; number: number; title: string }>; defaultClassId?: number; mentionNames?: string[]; memberId: string }) {
+export function NewThreadForm({ classes, defaultClassId, defaultTopic, mentionNames, memberId }: { classes: Array<{ id: number; number: number; title: string }>; defaultClassId?: number; defaultTopic?: Topic; mentionNames?: string[]; memberId: string }) {
   const [state, action] = useKeptActionState(createThread, ["title", "body", "images", "class_id", "topic"]);
   const v = state?.values ?? {};
   return (
@@ -32,7 +32,7 @@ export function NewThreadForm({ classes, defaultClassId, mentionNames, memberId 
       />
       <div className="form-row">
         <label htmlFor="topic">Topic</label>
-        <select key={`topic-${v.topic ?? ""}`} id="topic" name="topic" defaultValue={v.topic ?? "General"}>
+        <select key={`topic-${v.topic ?? ""}`} id="topic" name="topic" defaultValue={v.topic ?? defaultTopic ?? "General"}>
           {TOPICS.map((t) => (
             <option key={t} value={t}>{t}</option>
           ))}
