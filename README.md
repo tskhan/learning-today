@@ -57,7 +57,7 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 | Page | What it is |
 |---|---|
 | [`index.html`](index.html) | Landing page. A path for learning Claude, the PIAIC Batch 91 course details and five-quarter roadmap, five core documents with previews, and links to the pages below. |
-| [`exam-prep.html`](exam-prep.html) | **Exam 1 preparation.** What the class's next test (PCAO-F Exam 1) covers, the book chapters to read, a five-step study plan, quick revision, and where to practise. |
+| [`exam-prep.html`](exam-prep.html) | **Exam 1 preparation.** What the class's next test (PCAO-F Exam 1) covers, the book chapters to read, a five-step study plan, quick revision, how to answer case-based questions, and where to practise. |
 | [`admin-links.html`](admin-links.html) | **Links shared in Class.** The links the class admins posted in the Batch 91 group (from 23 Nov 2026 on, those useful for the course), each admin shown with a photo, with the story behind it from the chat and a description of the link itself. Repeated links are merged, important ones are starred, and the core course documents are labelled. It has download buttons for the Google Slides and Google Doc files, and a download for the practice CSV. |
 | [`student-websites.html`](student-websites.html) | A gallery of the 210 websites students posted (131 on Lovable, 79 on other platforms) with live previews, search, filters, and automated ratings out of 100 for concept, uniqueness, design and usability. Not indexed by search engines. |
 | [`make-videos-with-claude.html`](make-videos-with-claude.html) | **Make Videos with Claude.** A beginner's guide to making animated videos with Claude Code and Remotion skills: what to install, the one setup prompt, what to type for a first video, how the examples were built, tips and credits. Shows two example videos and the first video the guide walks you through. |
@@ -114,7 +114,7 @@ A website for learning Claude, built around the **PIAIC Batch 91** class, in two
 ## Where the content comes from
 
 - **Course details:** the PIAIC programme page ([piaic.org](https://www.piaic.org)) and the Panaversity exam page for PCAO-F, which is also the source for the Exam 1 preparation page.
-- **Links shared in Class and the Batch 91 timeline:** an export of the class WhatsApp group (24 Dec 2026). Each link was matched to the conversation around it, and each document was opened and summarised.
+- **Links shared in Class and the Batch 91 timeline:** an export of the class WhatsApp group (27 Dec 2026). Each link was matched to the conversation around it, and each document was opened and summarised.
 - **Student websites:** links students posted in the same group (export of 24 Dec 2026), plus one site added on request that was shared outside it. Titles and descriptions come from each site's own public page.
 - **Ratings:** each site was opened in headless Chrome at desktop and phone width and measured. The scores are **automated estimates, not a teacher's grade**. They read what a page does, not the effort or learning behind it.
 
