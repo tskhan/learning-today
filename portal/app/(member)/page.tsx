@@ -5,6 +5,7 @@ import { loadProgress } from "@/lib/progress";
 import { isNewClass, summaryLine, type HomeworkRef } from "@/lib/status";
 import { greeting } from "@/lib/greeting";
 import { formatDateTime, formatRelative } from "@/lib/time";
+import { ExamPrepCard } from "@/app/components/ExamPrepCard";
 import { ClassList } from "@/app/components/ClassList";
 
 function HomeworkList({ items, className, badge }: { items: HomeworkRef[]; className: string; badge: string }) {
@@ -57,6 +58,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <span className="new-class-go" aria-hidden="true">Read it →</span>
         </Link>
       ) : null}
+
+      <ExamPrepCard />
 
       <div className="split">
         <div className="stack">

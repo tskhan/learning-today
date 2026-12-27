@@ -140,3 +140,13 @@ test("a visit that finds no description keeps the saved one", () => {
   const out = mergeState(scoresWith(site({ description: "Fresh bread daily" })), runOf(fresh({ title: "Green Leaf", description: "" })), {}, "2026-12-01");
   assert.equal(out.sites[URL1].description, "Fresh bread daily");
 });
+
+test("a platform's placeholder title is never used as the site's title", () => {
+  const url = "https://my-shop.netlify.app";
+  for (const title of ["Streamlit", "Site not found", "Login – Vercel", "404 Page not found"]) {
+    const merged = mergeState({ sites: {} }, { results: { [url]: { status: "blocked", title } } }, {}, "2026-12-26");
+    assert.equal(merged.sites[url].title, "");
+  }
+  const named = mergeState({ sites: {} }, { results: { [url]: { status: "blocked", title: "My Shop" } } }, {}, "2026-12-26");
+  assert.equal(named.sites[url].title, "My Shop");
+});

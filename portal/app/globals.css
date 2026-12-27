@@ -330,9 +330,9 @@ dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: r
 
 /* new class guides */
 .badge-new { color: #fff; background: var(--btn); border-color: var(--btn); }
-.new-class { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; color: var(--ink); border-inline-start: 4px solid var(--btn); }
-.new-class:hover { text-decoration: none; border-color: var(--btn); }
-.new-class .new-class-go { margin-inline-start: auto; color: var(--hot); font-weight: 600; }
+.new-class, .exam-card { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; color: var(--ink); border-inline-start: 4px solid var(--btn); }
+.new-class:hover, .exam-card:hover { text-decoration: none; border-color: var(--btn); }
+:is(.new-class, .exam-card) .new-class-go { margin-inline-start: auto; color: var(--hot); font-weight: 600; }
 
 /* Discussions: filters, unread rows, answers, new-since marker, notifications */
 .filters { gap: 0.4rem; }

@@ -54,6 +54,27 @@ test("a new discussion gets a topic; the list shows it and can be filtered by it
   await expect(row(page, title)).toBeVisible();
 });
 
+test("Exam preparation: open it from the dashboard, ask there, and see only exam discussions", async ({ page }) => {
+  const m = await createMember();
+  const other = `Not the exam ${Date.now()}`;
+  await thread(m, other);
+  await loginAs(page, m);
+  await page.getByRole("link", { name: /Exam preparation/ }).click();
+  await expect(page.getByRole("heading", { name: "Exam preparation", level: 1 })).toBeVisible();
+  await expect(row(page, other)).toHaveCount(0);
+  await page.getByRole("link", { name: "Ask or share" }).click();
+  await expect(page.getByLabel("Topic")).toHaveValue("Exam preparation");
+  const title = `Exam question ${Date.now()}`;
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Message").click();
+  await page.keyboard.type("Is Chapter 3 in Exam 1?");
+  await page.getByRole("button", { name: "Post discussion" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await page.goto("/discussions");
+  await page.getByRole("link", { name: /ask anything about the exam/ }).click();
+  await expect(row(page, title)).toBeVisible();
+});
+
 test("search finds discussions by title, question or reply, and Mine shows only your own", async ({ page }) => {
   const me = await createMember();
   const other = await createMember();

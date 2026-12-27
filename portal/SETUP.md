@@ -32,6 +32,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
    - Make a sixteenth **New query** and do the same with [`20261213000002_draft_class_gaps.sql`](supabase/migrations/20261213000002_draft_class_gaps.sql). This keeps reactions and homework ticks off draft classes and removes an old, unused function.
    - Make a seventeenth **New query** and do the same with [`20261213000003_counts_and_triggers.sql`](supabase/migrations/20261213000003_counts_and_triggers.sql). This keeps the admin pages' counts right as the batch grows, marks a message edited when its pictures change, and makes each class's question thread belong to the portal.
    - Make an eighteenth **New query** and do the same with [`20261213000004_draft_and_bounce_rules.sql`](supabase/migrations/20261213000004_draft_and_bounce_rules.sql). This keeps homework ticks and new discussions off draft classes, and stops a member whose emails bounced from turning them back on.
+   - Make a nineteenth **New query** and do the same with [`20261226000001_exam_preparation_topic.sql`](supabase/migrations/20261226000001_exam_preparation_topic.sql). This adds the Exam preparation area in Discussions.
 3. **Turn off open sign-ups.** Go to **Authentication → Sign In / Providers**.
    - Turn **off** "Allow new users to sign up". (People join through the portal's own form, which checks the join code.)
    - Under **Email**, turn **off** "Confirm email". Click **Save**.

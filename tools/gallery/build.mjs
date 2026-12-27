@@ -22,6 +22,9 @@ const KEEP_OFFLINE_DAYS = 60;
 const days = (a, b) => (Date.parse(b) - Date.parse(a)) / 86400000;
 const dayMonth = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
 
+// Titles of a platform's own page (sleeping app, missing site, login), not of the student's site.
+const PLACEHOLDER_TITLE = /^(streamlit|site not found|login – vercel|404\b.*)$/i;
+
 /** A readable title from an address, for sites whose page never loaded: "my-shop--x.lovable.app" → "My Shop X". */
 export function titleFromHost(host) {
   return host.split(/[./]/)[0].split("-").filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
@@ -34,7 +37,8 @@ export function titleFromHost(host) {
  */
 export function mergeState(scores, measurements, judgments, today) {
   const out = structuredClone(scores);
-  for (const [url, m] of Object.entries(measurements?.results ?? {})) {
+  for (const [url, result] of Object.entries(measurements?.results ?? {})) {
+    const m = PLACEHOLDER_TITLE.test(result.title ?? "") ? { ...result, title: "" } : result;
     const prev = out.sites[url];
     const host = hostOf(url);
     const s = prev ?? { methodVersion: 0, title: "", description: "", host, platform: platformOf(url), color: colorOf(host),

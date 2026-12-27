@@ -14,6 +14,7 @@ describe("discussion extras (30 Nov 2026)", () => {
     expect((await newThread(m.client)).topic).toBe("General");
     const t = await newThread(m.client, { topic: "Homework help" });
     expect(t.topic).toBe("Homework help");
+    expect((await newThread(m.client, { topic: "Exam preparation" })).topic).toBe("Exam preparation");
     await expect(newThread(m.client, { topic: "Memes" })).rejects.toBeTruthy();
     expect((await m.client.from("threads").update({ topic: "Tools & setup" }).eq("id", t.id)).error).toBeNull();
   });
