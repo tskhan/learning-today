@@ -109,7 +109,7 @@ export default async function DiscussionsPage({ searchParams }: {
       </div>
       {examArea ? (
         <p className="notice">
-          New to the exam? The <a href="https://learning-today.com/exam-prep.html" target="_blank" rel="noopener">Exam 1 preparation page</a> has
+          New to the exam? The <a href="https://learning-today.com/exam-prep.html" target="_blank" rel="noopener">Exam preparation page</a> has
           what it covers, a study plan and practice questions.
         </p>
       ) : (
