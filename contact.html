@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- contact.html: a form that emails the site's owner. It posts to the Batch 91 Portal's server (portal/app/api/contact/route.ts), because this site has no server of its own. Shared styles: theme.css. Shared script: site.js. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Google Analytics (GA4). The page view is queued at once, but the Google script itself
+     loads only after the page has finished loading (2.5 s later) or at the visitor's first
+     scroll, tap or key press, whichever comes first, so it does not slow the first paint. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-RVSZ0QWH35');
+  (function () {
+    /* Visitors who ask browsers not to track them (Global Privacy Control or Do Not Track) never load it. */
+    if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+    var loaded = false;
+    function loadGA() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=G-RVSZ0QWH35';
+      document.head.appendChild(s);
+    }
+    ['scroll', 'pointerdown', 'keydown', 'touchstart'].forEach(function (e) {
+      addEventListener(e, loadGA, { once: true, passive: true });
+    });
+    addEventListener('load', function () { setTimeout(loadGA, 2500); });
+  })();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact | learning-today.com</title>
+<meta name="description" content="Send a message to the person who runs learning-today.com: a question, a correction or a removal request.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Contact">
+<meta property="og:description" content="Send a message to the person who runs learning-today.com: a question, a correction or a removal request.">
+<meta property="og:url" content="https://learning-today.com/contact.html">
+<meta property="og:image" content="https://learning-today.com/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="learning-today.com: Learn Claude by using it.">
+<meta property="og:site_name" content="learning-today.com">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://learning-today.com/contact.html">
+<style>
+/* Page styles for the contact page. Colours, fonts, buttons, header and footer come from theme.css. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.65 var(--sans); text-wrap: pretty; }
+main { inline-size: min(640px, 100% - 2.5rem); margin-inline: auto; padding-block: var(--space-max) calc(var(--space-max) * 2); }
+h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { font-size: 1.2rem; color: var(--mute); margin-block: 1rem 2rem; }
+form { display: grid; gap: 1.4rem; }
+[hidden] { display: none !important; }
+label { display: block; font-weight: 600; margin-block-end: 0.35rem; }
+input, textarea { display: block; inline-size: 100%; padding: 0.7rem 0.85rem; font: 1rem/1.5 var(--sans); color: var(--ink); background: var(--card); border: 1px solid var(--mute); border-radius: 4px; }
+input { min-block-size: 48px; }
+textarea { min-block-size: 11rem; resize: vertical; }
+:is(input, textarea)[aria-invalid="true"] { border-color: var(--hot); border-width: 2px; }
+.hint { font-size: 0.9375rem; color: var(--mute); }
+.trap { position: absolute; inset-inline-start: -9999px; }
+.error { padding: 0.8rem 1rem; background: var(--paper2); border-inline-start: 4px solid var(--hot); }
+.error:empty { display: none; }
+.sent { padding: 1.4rem; background: var(--card); border-inline-start: 4px solid var(--hot); }
+.sent h2 { font-size: 1.7rem; margin: 0 0 0.3rem; }
+button[type=submit] { justify-self: start; cursor: pointer; }
+button[type=submit]:disabled { opacity: 0.65; cursor: progress; }
+</style>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ededed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="assets/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Fonts load without blocking the first paint; text shows in a fallback font for a moment, then swaps. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@300;400;500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@300;400;500;700&display=swap"></noscript>
+<link rel="stylesheet" href="theme.css?v=2026-12-13b">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="site-logo" href="index.html">
+      <picture>
+        <source srcset="assets/logo-dark-1x.webp 1x, assets/logo-dark-2x.webp 2x, assets/logo-dark-3x.webp 3x" media="(prefers-color-scheme: dark)" type="image/webp">
+        <source srcset="assets/logo-dark.png" media="(prefers-color-scheme: dark)">
+        <source srcset="assets/logo-1x.webp 1x, assets/logo-2x.webp 2x, assets/logo-3x.webp 3x" type="image/webp">
+        <img src="assets/logo.png" width="219" height="50" alt="learning-today.com, home" fetchpriority="high">
+      </picture>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <span>Menu</span>
+      </button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        <li><a class="portal-link" href="https://portal.learning-today.com/" rel="noopener" aria-label="Sign-in to the Batch 91 Portal">Sign-in</a></li>
+        <li class="menu-group">
+          <details>
+            <summary>Class resources</summary>
+            <ul>
+              <li><a href="exam-prep.html">Exam preparation</a></li>
+              <li><a href="admin-links.html">Links shared in Class</a></li>
+              <li><a href="student-websites.html">Student websites</a></li>
+            </ul>
+          </details>
+        </li>
+        <li><a href="index.html#core">Core documents</a></li>
+        <li><a href="index.html#learn">Learn Claude</a></li>
+        <li><a href="make-videos-with-claude.html">Make Videos with Claude</a></li>
+        <li><a href="index.html#batch-91">PIAIC Batch 91</a></li>
+        <li><a href="https://portal.piaic.org/" rel="noopener">Enrol with PIAIC</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <h1>Contact</h1>
+  <p class="lede">Ask a question, point out a mistake, or ask for something to be changed or removed. Your message is emailed to the person who runs this site, who can reply to you directly.</p>
+  <noscript><p class="error">This form needs JavaScript. Please turn it on in your browser and reload the page.</p></noscript>
+  <form id="contact" action="https://portal.learning-today.com/api/contact" method="post" novalidate hidden>
+    <div>
+      <label for="name">Your name</label>
+      <input id="name" name="name" autocomplete="name" maxlength="80" required>
+    </div>
+    <div>
+      <label for="email">Your email</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+    </div>
+    <div>
+      <label for="message">Your message</label>
+      <textarea id="message" name="message" maxlength="5000" required></textarea>
+    </div>
+    <!-- A trap for bots: people never see or reach it, and the server refuses a form that has it filled in. -->
+    <div class="trap" aria-hidden="true">
+      <label for="leave_empty">Leave this empty</label>
+      <input id="leave_empty" name="leave_empty" tabindex="-1" autocomplete="off">
+    </div>
+    <p class="hint">Your name, email and message are used only to read and answer you. See <a href="privacy.html#contact-form">Privacy</a>.</p>
+    <p id="form-error" class="error" role="alert"></p>
+    <button class="btn solid" type="submit">Send message</button>
+  </form>
+  <div id="sent" role="status" tabindex="-1"></div>
+</main>
+<footer class="site-footer">
+  <div class="foot">
+    <p>learning-today.com is an independent learner site. PIAIC and Anthropic run the official programme and exams; this site only points to them and records what one class has covered.</p>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="exam-prep.html">Exam preparation</a></li>
+      <li><a href="admin-links.html">Links shared in Class</a></li>
+      <li><a href="student-websites.html">Student websites</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+      <li><a href="https://www.piaic.org" rel="noopener">piaic.org</a></li>
+      <li><a href="https://agentfactory.piaic.org/" rel="noopener">The AI Agent Factory</a></li>
+      <li><a href="https://claude.com/download" rel="noopener">Claude</a></li>
+    </ul>
+  </div>
+</footer>
+<script src="site.js?v=2026-12-13b" defer></script>
+<script>
+(function () {
+  var form = document.getElementById('contact'), error = document.getElementById('form-error');
+  var button = form.querySelector('button[type=submit]');
+  var FAILED = "Your message couldn't be sent. Check your connection and try again; what you wrote is still here.";
+  form.hidden = false;
+
+  function show(message, field) {
+    error.textContent = message;
+    if (!field) return;
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', 'form-error');
+    field.focus();
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (button.disabled) return;
+    error.textContent = '';
+    ['name', 'email', 'message'].forEach(function (id) {
+      form.elements[id].removeAttribute('aria-invalid');
+      form.elements[id].removeAttribute('aria-describedby');
+    });
+    if (!form.elements.name.value.trim()) return show('Enter your name.', form.elements.name);
+    if (!form.elements.email.value.trim() || !form.elements.email.validity.valid) return show('Enter an email address like name@example.com.', form.elements.email);
+    if (!form.elements.message.value.trim()) return show('Write your message.', form.elements.message);
+
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    fetch(form.action, { method: 'POST', body: new FormData(form) })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data.ok) return show(data.error || FAILED, data.field && form.elements[data.field]);
+        form.hidden = true;
+        var sent = document.getElementById('sent');
+        sent.className = 'sent';
+        sent.innerHTML = '<h2>Message sent</h2><p>Thank you. Any reply will come to the email address you gave.</p>';
+        sent.focus();
+      })
+      .catch(function () { show(FAILED); })
+      .finally(function () { button.disabled = false; button.textContent = 'Send message'; });
+  });
+})();
+</script>
+</body>
+</html>
