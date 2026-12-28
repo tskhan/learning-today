@@ -83,6 +83,7 @@ You will copy a few keys between websites. **Never paste a key into a chat, an e
      | `RESEND_API_KEY` | a Resend API key for the confirmation and new-class emails (see step 2.6); mark it **Sensitive**. Without it nobody can finish joining |
      | `CRON_SECRET` | any long random text (for example from a password manager), marked **Sensitive**. Vercel sends it with the twice-weekly reminder job, and the portal refuses the job without it. (Added later? Add it, then redeploy.) |
      | `RESEND_WEBHOOK_SECRET` | the signing secret of the Resend webhook (see **Bounces** under Good to know), marked **Sensitive**. Without it the portal refuses Resend's bounce reports. |
+     | `CONTACT_TO` | the email address that gets messages from the contact form on learning-today.com, marked **Sensitive**. Without it the form tells visitors their message couldn't be sent. (Added later? Add it, then redeploy.) |
      | `APP_SIGNING_SECRET` | *Optional.* Any long random text, marked **Sensitive**. Signs the unsubscribe links in emails and the sign-in time limits. Without it the portal uses `SUPABASE_SECRET_KEY`, so rotating that key would break the unsubscribe links in old emails; with it, it doesn't. Adding it later signs everyone out once; old unsubscribe links keep working. |
 
 3. Click **Deploy** and wait for the confetti. Vercel gives you a temporary address ending in `.vercel.app`.
