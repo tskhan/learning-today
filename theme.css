@@ -195,7 +195,8 @@ section, .controls { scroll-margin-block-start: calc(var(--header-h) + 3.5rem); 
 .site-footer { border-block-start: 0; padding-block: 2rem 2.5rem; color: var(--mute); font: 0.75rem/1.5 var(--sans); background: var(--paper2); }
 .site-footer .foot { inline-size: var(--wrap); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1rem 3rem; }
 .site-footer .foot-note { grid-column: 1 / -1; font: 0.75rem/1.5 var(--sans); }
-.site-footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; align-content: start; }
+.site-footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.25rem; align-content: start; }
+.site-footer li > a { display: inline-flex; align-items: center; min-block-size: 1.75rem; }   /* tap targets at least 24px tall (WCAG 2.2, 2.5.8); the padding replaces the old row gap */
 :root .site-footer li a:not(.btn) { color: color-mix(in srgb, var(--ink) 80%, transparent); }
 @media (max-width: 860px) { .site-footer .foot { grid-template-columns: 1fr; } }
 @media (forced-colors: active) { .btn, .menu-button { border: 1px solid CanvasText; } }
